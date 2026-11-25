@@ -15,7 +15,6 @@ import PhaseAlignmentNotice from './PhaseAlignmentNotice.vue'
 import AiReplyWaiting from './AiReplyWaiting.vue'
 import CaseFormalSubmissions from './CaseFormalSubmissions.vue'
 import CaseClassificationRules from './CaseClassificationRules.vue'
-import CaseCategoryReference from './CaseCategoryReference.vue'
 import CaseStageGuidance from './CaseStageGuidance.vue'
 import {caseChatRequestGuide} from '../utils/caseChatRequestGuide'
 import {feedbackHistory,mergeFeedbackPages} from '../utils/caseFeedbackHistory'
@@ -340,7 +339,7 @@ onBeforeUnmount(()=>{destroyed=true;invalidate();window.removeEventListener('bef
     <button v-for="stage in stages" :key="stage.key" class="mode-tab" role="tab" :id="`${tabPrefix}-${stage.key}`" :aria-label="stage.label" :aria-controls="`${tabPrefix}-panel`" :tabindex="focusedTab===stage.key?0:-1" @focus="focusedTab=stage.key" :data-mode="stage.key" :aria-selected="activeTab===stage.key" @click="chooseStage(stage.key)"><span class="phase-tab-badge" :style="{'--stage-badge-color':`var(--code-${stage.label[0]})`}">{{stage.label[0]}}</span>{{' '}}<span>{{stage.label.slice(1).trim()}}</span></button>
    </nav>
    <div :role="formal?'tabpanel':undefined" :tabindex="formal?0:undefined" :id="`${tabPrefix}-panel`" :aria-labelledby="formal?`${tabPrefix}-${activeTab}`:undefined" class="mode-panel">
-   <CaseStageGuidance v-if="formal&&canUseTesting" :stage="activeTab" teacher/>
+   <CaseStageGuidance v-if="formal&&canUseTesting" v-show="tab==='chat'&&workspaceView==='write'" :stage="activeTab" :classifications="config.classifications||[]" :visible="tab==='chat'&&workspaceView==='write'" teacher/>
    <CaseClassificationRules v-if="formal&&course.courseRole==='teacher'&&config.canMaintainRules===true&&!experience.student" :course="course" :config="config" @saved="rulesSaved"/>
    <template v-if="tab==='review'">
     <p class="field-hint">僅查閱學生正式提交的作答與 AI 回饋；私人分析草稿不開放查閱。下方統計僅顯示聚合數字。</p>
@@ -389,7 +388,7 @@ onBeforeUnmount(()=>{destroyed=true;invalidate();window.removeEventListener('bef
      <button v-if="formal&&!trashView&&feedback&&nextStage&&tab==='chat'" type="button" class="button secondary" data-action="next-stage" @click="chooseStage(nextStage.key)">下一階段：{{nextStage.label}}</button>
     </section>
    <form v-if="tab==='chat'&&canViewWriting" v-show="!formal||workspaceView==='write'" :id="formal?`${workspaceTabId('write')}-panel`:undefined"  class="chat-composer" @submit.prevent="send">
-    <CaseStageGuidance v-if="formal&&!canUseTesting" :stage="mode"/>
+    <CaseStageGuidance v-if="formal&&!canUseTesting" :stage="mode" :classifications="config.classifications||[]" :visible="workspaceView==='write'"/>
     <h3 v-if="formal" class="phase-composer-title">{{stageLabel(mode)}} · 作答與 AI 分析</h3>
     <p v-if="formal&&course.courseRole==='student'&&!config.isPractice&&!studentPreview" class="field-hint">先取得 AI 分析並修改作答；再切換「回饋」檢閱，準備完成後按「正式提交」供教師查閱。</p>
     <p v-if="revisionParent" class="revision-notice">以 #{{revisionParentNumber}} 為基礎撰寫新版本；分析後保留既有版本。<button type="button" class="button secondary" :disabled="busy" @click="cancelRevision">取消修改</button></p>
@@ -405,7 +404,6 @@ onBeforeUnmount(()=>{destroyed=true;invalidate();window.removeEventListener('bef
     </div>
     <small v-if="canChooseModel" class="field-hint">每次提交只送至所選模型；切換保留草稿與對話，歷次回饋保留當時模型。</small>
    </form>
-   <CaseCategoryReference v-if="formal&&canViewWriting" v-show="workspaceView==='write'" :visible="workspaceView==='write'" :stage="mode" :classifications="config.classifications||[]"/>
     </div>
    </div>
    <ChatPerformanceDialog :open="!!performance" :metrics="performance?.metrics||null" :title="performance?.title" :model-name="performance?.modelName" :prompt-version="performance?.promptVersion" :initial-tab="performance?.initialTab" :can-inspect-requests="canInspectRequests" :request-inspection="canInspectRequests?performance?.requestInspection||null:null" @close="performance=null"/>

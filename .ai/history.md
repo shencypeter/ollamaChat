@@ -1,3 +1,33 @@
+## 2026-11-24 左側課程導覽以AI助教為首
+
+使用者認為個案分析AI助教才是重點，希望置於左側navbar上方。courseNavigation將原討論後的case-analysis移至課程功能第一項，新增primary標記及已安裝BrainCircuit SVG；App依標記以加粗、背景及側邊色條突出。保留上方課程名稱／返回入口及所有原功能，不改課程首頁落點、API／權限或未啟用課程行為。
+
+既有courseSections測試加入三角色順序／停用home第一／primary斷言，先紅後綠；3相關Vue與4Chrome師生1440淺／390深驗第一項、唯一路徑、active aria、其他入口仍在及無溢位通過。桌面教師／手機深色學生sidebar截圖已視檢。Vite及diff check通過，既有chunk>500KB警告保持；未重跑無關全套。唯一7173提供static index-AO2vXhI5.js／index-CXxD3b3e.css，不重啟／清Raw，無後端／DB／Prompt／模型改動，未commit/push；agents／規格同步。
+
+## 2026-11-24 問題下方與分類定義上方留白縮小
+
+使用者圈出核心問題至描述、右欄分類定義前的空白。CaseStageGuidance將描述收入guide-topics與ul同欄，使右側定義從描述首行開始；展開summary移除底padding、資源區頂margin歸零並縮小一般margin。保持24%階段欄、原文字／手機堆疊／native details與tooltip，不用負margin覆蓋內容。
+
+106相關Vue、8Chrome（師生／預覽1440淺／390深、描述與定義頂端對齊、草稿與定義互動）、Vite及diff check通過，桌面淺與手機深截圖已視檢；既有chunk>500KB警告保持。唯一7173提供static index-Bzy3R7C5.js／index-Cdi19Rq5.css，不重啟／清Raw，無後端／DB／Prompt／模型改動，未commit/push；agents／規格同步。
+
+## 2026-11-24 分類定義由方塊改行內文字
+
+使用者喜歡前輪整合位置，但希望採本階段／其他階段未提及段落的頓號文字格式。CaseCategoryReference改為粗體階段名稱＋「代碼 名稱」行內列舉，移除每項框線／背景／padding與側邊分隔線，保留定義tooltip與鍵盤／點選／Esc及安全文字輸出；不改資料篩選、AI分類、未提及判定或Prompt。
+
+既有2角色測試先驗新文字格式失敗，修復後106 Vue通過；8 Chrome驗師生／預覽1440淺／390深、零border透明底／行內排列、頓號及hover／鍵盤／收合／草稿保留，桌面與手機截圖已視檢。首輪新CSS斷言假定原生button計算display必為inline，Chromium實為inline-block；修正測試接受inline與原生inline-block，仍檢查零框透明及無溢位後通過。Vite／diff check通過，既有chunk警告保持。
+
+唯一7173提供static index-pK3lYULm.js／index-J8q91uzz.css，不重啟、不清Raw，無後端／DB／Migration／模型／Prompt變更，未commit/push。agents／規格／個案流程同步。
+
+## 2026-11-24 階段條列旁整合分類定義
+
+使用者要求將composer下方分類定義參考併入上方問題／指引，標籤放條列旁自成一欄。CaseAnalysisChat移除獨立參考卡與import，改向師生CaseStageGuidance傳現行classifications。CaseStageGuidance於各階段topics旁嵌入單階段CaseCategoryReference，教師階段欄由36%改24%、1000px以下堆疊。教師指引只於作答顯示；學生及預覽仍只本階段，沒有新增跨階段學生入口。
+
+CaseCategoryReference改為單階段標題／標籤，移除自己的四階段details，沿原課內定義／停用篩選及hover／focus／click／Esc tooltip，更新theme phase選擇器。外層指引與階段toggle及workspace可見狀態控制tooltip生命週期，避免收合後浮在頁面。原來源限制、問題／撰寫重點／學生四階段對照保留，無AI／API／DB變更。
+
+既有2角色單元測試先驗新指引內參考缺失而失敗，修復後106 Vue通過。8 Chrome通過：師生／教師學生預覽1440淺／390深、問題下方指引及標籤旁欄／手機堆疊、課內定義hover與鍵盤長文捲動／Esc、收合tooltip、草稿／正式工作區／無額外API。初次Chrome顯示舊ul margin覆寫造成10px頂端差，增CSS specificity後重跑通過；一段更新腳本初次工作目錄錯誤，已改正重跑，未算成功。桌面淺與手機深截圖已視檢。
+
+Vite建置及diff check通過，既有>500KB chunk警告保持；未重跑無關後端／全套測試。唯一7173沿PID14664提供static index-Dci5lOes.js／index-CVFXvDAh.css，不重啟／清Raw，無Migration／模型／Prompt／歷史修改，未commit/push；agents／規格及個案流程同步。
+
 ## 2026-11-24 共用錯誤紅框跟隨撰寫區
 
 使用者仍見「模型暫時無法回應」紅框於上方。檢查7173已提供前輪新bundle，發現推論catch已在下方卡片，但startRaw／loadStage等共用report仍走固定頁首error-box。CaseAnalysisChat以showComposerError判斷目前有可見撰寫區，將共用紅框放textarea及字數列下方；沒有可見composer時保持頁首fallback。兩處互斥、原教師診斷與失敗封包保護保持，不改模型或API。

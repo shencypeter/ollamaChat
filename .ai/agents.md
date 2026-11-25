@@ -1,3 +1,21 @@
+## 2026-11-24 AI助教提升為課程首要導覽（現行）
+
+依使用者要求，courseSections將已啟用的個案分析AI助教移至第一個課程功能，沿原course範圍與啟用條件。重用Lucide BrainCircuit圖示、primary metadata；App於課程標頭下突出該入口（加粗／背景／側邊色條），保留課程退出、課程內容／考試／其他功能及選取aria。未啟用仍home第一，不新增全域跨課存取或改預設落點。既有導航測試先紅後綠，3相關Vue、4Chrome師生1440淺／390深、Vite／diff check通過，兩張sidebar截圖已視檢。static index-AO2vXhI5.js／index-CXxD3b3e.css供唯一7173，不重啟／清Raw；無後端／DB／Prompt更動、未commit/push。規格與歷程同步。
+
+## 2026-11-24 縮小階段問題下方留白（現行）
+
+依截圖縮小教師展開summary底部及指引頂部間距，階段描述移入條列所在左欄，右欄分類定義上移至描述首行對齊；手機仍堆疊。106相關Vue、8Chrome師生／預覽1440淺／390深、Vite／diff check通過，淺桌面與深手機截圖已視檢。static index-Bzy3R7C5.js／index-Cdi19Rq5.css供唯一7173，不重啟／清Raw。無後端／資料／Prompt／模型變更，未commit/push；規格與歷程同步。
+
+## 2026-11-24 指引分類改頓號文字清單（現行）
+
+依使用者提供未提及列表作為視覺參考，指引旁分類定義改粗體階段名稱＋頓號分隔的「代碼 名稱」，移除按鈕框／底／padding與側邊分隔線，保留原生可聚焦button的hover／click／Esc定義。定義是撰寫參考，不套用未提及判定；原回饋本階段／其他階段未提及功能不改。2角色字串測試先紅後綠，106 Vue、8 Chrome、Vite／diff check通過，淺桌面／深手機截圖已視檢。static index-pK3lYULm.js／index-J8q91uzz.css供唯一7173，不重啟／清Raw，無後端／DB／Prompt變更、未commit/push。
+
+## 2026-11-24 分類定義併入階段撰寫指引（現行）
+
+依使用者要求，移除composer下方獨立分類定義參考卡，CaseStageGuidance每階段的條列重點旁直接嵌入同階段CaseCategoryReference；桌面並排、1000px以下上下排列，教師階段欄縮為24%以保留內容空間。教師仍可展開四階段，學生／教師學生預覽僅本階段；教師指引限作答工作區，回饋不重複顯示。分類標題沿課內啟用定義，保留hover／focus／click／Escape及安全文字輸出；收合指引／階段或離開作答關閉tooltip。無新API／Prompt／資料改動。
+
+既有2角色參考測試先驗新位置缺失而失敗；修復後106 Vue、8 Chrome師生／預覽1440淺與390深、Vite及diff check通過，桌面／手機截圖已視檢。Chrome首次發現既有ul margin覆寫造成10px頂端落差，修正CSS specificity後通過。唯一7173沿原PID14664提供static index-Dci5lOes.js／index-CVFXvDAh.css，不重啟／清Raw，未commit/push。規格／個案流程／歷程同步。
+
 ## 2026-11-24 撰寫狀態紅框統一置於輸入框下方（現行）
 
 使用者補充「模型暫時無法回應」紅框位置。除既有推論失敗教授卡外，共用error-box在可見composer時亦移到textarea／字數下方；涵蓋Raw建立失敗及模型失敗後歷程刷新失敗。回饋／唯讀／尚未取得設定時保留頁首fallback，避免錯誤消失；教師診斷權限保持。新增2Vue回歸先紅後綠，111相關Vue、6Chrome（1440淺／390深位置與原師生診斷重試）、Vite及diff check通過，手機深色截圖已視檢。static index-C_3y-H-w.js／index-D-YehcAR.css已供唯一7173，原PID14664不重啟、不清Raw。無後端／DB／Prompt／模型變更、未commit/push；規格與歷程同步。

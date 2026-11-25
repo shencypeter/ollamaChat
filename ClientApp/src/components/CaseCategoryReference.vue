@@ -7,12 +7,8 @@ const props=defineProps({stage:String,classifications:{type:Array,default:()=>[]
 const root=ref(null),tooltip=ref(null),activeCode=ref(null),position=ref({}),tooltipId=`writing-definition-${useId()}`
 let trigger=null,closeTimer=null,restoringFocus=false
 const currentPhase=computed(()=>phaseForStage(props.stage))
-const groups=computed(()=>{
- const catalog=[...classificationCatalog(props.classifications).values()].filter(item=>item.enabled!==false)
- return Object.entries(phaseNames).map(([phase,label])=>({phase,label,codes:catalog.filter(item=>item.phase===phase)})).filter(group=>group.codes.length)
-})
-const defaultPhase=computed(()=>groups.value.some(group=>group.phase===currentPhase.value)?currentPhase.value:groups.value[0]?.phase)
-const definition=computed(()=>groups.value.flatMap(group=>group.codes).find(code=>code.code===activeCode.value))
+const codes=computed(()=>[...classificationCatalog(props.classifications).values()].filter(item=>item.enabled!==false&&item.phase===currentPhase.value))
+const definition=computed(()=>codes.value.find(code=>code.code===activeCode.value))
 function cancelClose(){clearTimeout(closeTimer)}
 function close(){cancelClose();activeCode.value=null;trigger=null}
 function place(){
@@ -39,18 +35,13 @@ onBeforeUnmount(()=>{close();document.removeEventListener('pointerdown',pointerO
 </script>
 
 <template>
- <section ref="root" class="writing-category-reference" aria-label="分類定義參考" data-writing-category-reference>
-  <h3>分類定義參考</h3>
-  <p class="field-hint">滑鼠移入分類標題查看定義；也可聚焦或點選。可展開其他階段查閱。</p>
-  <details v-for="group in groups" :key="group.phase" :open="group.phase===defaultPhase" :data-reference-phase="group.phase">
-   <summary>{{group.phase}} — {{group.label}}<span v-if="group.phase===currentPhase" class="current-phase">目前階段</span></summary>
-   <div class="definition-titles"><button v-for="code in group.codes" :key="code.code" type="button" :data-reference-code="code.code" :aria-describedby="activeCode===code.code?tooltipId:undefined" @mouseenter="show(code.code,$event)" @mouseleave="leave" @focus="show(code.code,$event)" @click="inspect(code.code,$event)">{{code.code}} — {{code.label}}</button></div>
-  </details>
-  <p v-if="!groups.length" class="field-hint">此課程尚未提供分類定義。</p>
+ <section ref="root" class="writing-category-reference" :aria-label="`${currentPhase} 分類定義參考`" :data-reference-phase="currentPhase" data-writing-category-reference>
+  <h5>分類定義</h5>
+  <p class="definition-titles"><strong>{{currentPhase}} {{phaseNames[currentPhase]}}：</strong><template v-for="(code,index) in codes" :key="code.code"><template v-if="index">、</template><button type="button" :data-reference-code="code.code" :aria-label="`${code.code} ${code.label}，查看分類定義`" :aria-describedby="activeCode===code.code?tooltipId:undefined" @mouseenter="show(code.code,$event)" @mouseleave="leave" @focus="show(code.code,$event)" @click="inspect(code.code,$event)">{{code.code}} {{code.label}}</button></template><span v-if="!codes.length">尚未提供分類定義。</span></p>
   <Teleport to="body"><div v-if="definition&&visible" ref="tooltip" :id="tooltipId" role="tooltip" tabindex="0" class="writing-definition-tip" data-writing-definition-tip :style="position" @mouseenter="cancelClose" @mouseleave="leave"><strong>{{definition.code}} — {{definition.label}}</strong><p>{{categoryDefinition(definition)}}</p></div></Teleport>
  </section>
 </template>
 
 <style scoped>
-.writing-category-reference{margin-top:24px;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}.writing-category-reference h3{margin:0;font-size:1rem}.writing-category-reference>.field-hint{margin:8px 0 12px}.writing-category-reference details+details{border-top:1px solid var(--line);margin-top:6px}.writing-category-reference summary{cursor:pointer;min-height:44px;line-height:1.6;padding:10px 0;box-sizing:border-box;overflow-wrap:anywhere}.writing-category-reference summary:focus-visible,.definition-titles button:focus-visible,.writing-definition-tip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.current-phase{font-size:.75rem;margin-left:8px;color:var(--accent);white-space:nowrap}.definition-titles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.definition-titles button{min-width:0;max-width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:.85rem;line-height:1.6;white-space:normal;overflow-wrap:anywhere;text-align:left;background:transparent;color:var(--text);cursor:help}.definition-titles button:hover{border-color:var(--accent)}.writing-definition-tip{position:fixed;z-index:2000;box-sizing:border-box;overflow:auto;overflow-wrap:anywhere;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);box-shadow:0 6px 24px #0003;font-size:.85rem;line-height:1.8}.writing-definition-tip p{margin:8px 0 0}
+.writing-category-reference{min-width:0;padding-inline-start:18px}.writing-category-reference h5{margin:0;font-size:.85rem}.definition-titles button:focus-visible,.writing-definition-tip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.writing-category-reference .definition-titles{margin:8px 0 0;font-size:.85rem;line-height:2;overflow-wrap:anywhere}.definition-titles button{display:inline;min-width:0;min-height:0;max-width:100%;margin:0;border:0;border-radius:0;padding:0;font:inherit;line-height:inherit;white-space:normal;overflow-wrap:anywhere;text-align:inherit;vertical-align:baseline;background:transparent;color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px;cursor:help}.definition-titles button:hover{color:var(--definition-ink,var(--accent))}.writing-definition-tip{position:fixed;z-index:2000;box-sizing:border-box;overflow:auto;overflow-wrap:anywhere;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);box-shadow:0 6px 24px #0003;font-size:.85rem;line-height:1.8}.writing-definition-tip p{margin:8px 0 0}@media(max-width:1000px){.writing-category-reference{padding-inline-start:0}}
 </style>

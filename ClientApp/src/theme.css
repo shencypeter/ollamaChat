@@ -175,11 +175,11 @@ input::placeholder, textarea::placeholder { opacity: 1; }
 .case-analysis .chat-message .message-author { font-weight: 700; }
 .case-analysis .practice-notice { background: var(--surface-soft); border-left-color: var(--field-line); }
 .case-analysis .revision-notice { background: var(--surface-header); border-left: 3px solid var(--accent); }
-.writing-category-reference [data-reference-phase=A] { --definition-ink: var(--code-line-A); }
-.writing-category-reference [data-reference-phase=B] { --definition-ink: var(--code-line-B); }
-.writing-category-reference [data-reference-phase=C] { --definition-ink: var(--code-line-C); }
-.writing-category-reference [data-reference-phase=D] { --definition-ink: var(--code-line-D); }
-.writing-category-reference details > summary { color: var(--definition-ink); }
+.writing-category-reference[data-reference-phase=A] { --definition-ink: var(--code-line-A); }
+.writing-category-reference[data-reference-phase=B] { --definition-ink: var(--code-line-B); }
+.writing-category-reference[data-reference-phase=C] { --definition-ink: var(--code-line-C); }
+.writing-category-reference[data-reference-phase=D] { --definition-ink: var(--code-line-D); }
+.writing-category-reference h5 { color: var(--definition-ink); }
 .writing-category-reference .definition-titles button:hover { border-color: var(--definition-ink); color: var(--definition-ink); }
 
 @media (max-width: 600px) {

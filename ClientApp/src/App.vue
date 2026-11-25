@@ -86,7 +86,7 @@ async function logout() { try { await signOut(); router.replace('/login') } catc
         <template v-if="course">
           <RouterLink :to="unit?`/courses/${course.id}`:portalPath" class="course-exit" :aria-label="unit?'返回課程內容':'返回'+portalLabel"><ChevronLeft :size="20"/>{{unit?'返回課程內容':'返回'+portalLabel}}</RouterLink>
           <header class="sidebar-course"><strong>{{course.title}}</strong><span>{{course.code}} · {{course.termCode}} {{course.classLabel}}</span><b v-if="unit" class="sidebar-unit">UNIT {{unit.sortOrder}} · {{unit.name}}</b></header>
-          <RouterLink v-for="p in sections" :key="p.key" :to="{path:'/courses/'+course.id,query:{section:p.key}}" :class="{selected:section===p.key}" :aria-current="section===p.key?'page':undefined">
+          <RouterLink v-for="p in sections" :key="p.key" :to="{path:'/courses/'+course.id,query:{section:p.key}}" :class="{selected:section===p.key,'course-primary':p.primary}" :aria-current="section===p.key?'page':undefined">
             <component :is="p.icon" :size="18"/>{{p.label}} <NotificationBadge v-if="p.badge" :count="courseNotifications(course.id)[p.badge]"/>
           </RouterLink>
           <RouterLink v-if="course.canPractice && !experience.student" to="/student/courses"><GraduationCap :size="18"/>學生視角 · 我的修課</RouterLink>
@@ -117,6 +117,8 @@ async function logout() { try { await signOut(); router.replace('/login') } catc
 .sidebar-course span{font-size:.82rem;color:var(--muted)}
 .sidebar-course .sidebar-unit{padding-top:7px;border-top:1px solid var(--line);font-size:.92rem;color:var(--accent)}
 .workspace-sidebar .course-exit{color:var(--accent);font-weight:650}
+.workspace-sidebar nav .course-primary{margin:4px 0 12px;font-weight:700;background:var(--nav-hover);box-shadow:inset 3px 0 0 var(--accent)}
+.workspace-sidebar nav .course-primary.selected{background:var(--nav-selected);color:var(--nav-selected-text)}
 
 .account-control{position:relative}.account-control>button{background:transparent;color:inherit;border:0;cursor:pointer}.account-control nav{position:absolute;right:0;top:calc(100% + 8px);z-index:80;min-width:160px;padding:5px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;box-shadow:0 5px 20px #0002}.account-control nav :is(a,button){display:flex;width:100%;align-items:center;gap:10px;background:transparent;color:inherit;border:0;padding:10px;cursor:pointer;font:inherit;text-align:left}.account-control nav :is(a,button):hover{background:var(--accent-soft)}
 </style>
