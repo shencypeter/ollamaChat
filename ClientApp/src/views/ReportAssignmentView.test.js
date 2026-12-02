@@ -75,7 +75,7 @@ it('keeps optional adjustments and contribution feedback collapsed for an unadju
 })
 it('keeps student results read only and displays only the published score received from the API',async()=>{
  api.mockImplementation(async path=>path==='/reports/r'?{...structuredClone(report),courseRole:'student'}:path.endsWith('/roster')?[{name:'第一組',submitted:true,late:false,dissolved:false}]:path.endsWith('/submissions')?[{...structuredClone(submission),score:72,publishedScore:72,feedback:'已發布評語',members:[{id:'a',name:'甲',isLeader:true,self:true},{id:'b',name:'乙',isLeader:false,self:false}]}]:undefined)
- render();await flushPromises();expect(view.text()).toContain('我的已發布成績：72');expect(view.find('.report-grading').exists()).toBe(false);expect(view.find('input[type="number"]').exists()).toBe(false)
+ render();await flushPromises();expect(view.text()).toContain('我的已公布成績：72');expect(view.find('.report-grading').exists()).toBe(false);expect(view.find('input[type="number"]').exists()).toBe(false)
 })
 it('retries a failed roster load without claiming that no groups submitted',async()=>{
  api.mockResolvedValueOnce(structuredClone(report)).mockRejectedValueOnce(new Error('無法載入名單'))

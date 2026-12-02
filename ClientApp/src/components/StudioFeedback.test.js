@@ -17,10 +17,10 @@ describe('case text feedback',()=>{
   await w.setProps({answer,feedback:{...classifiedFeedback,status:'pending'}})
   expect(w.findComponent({name:'PhaseAnnotatedAnswer'}).exists()).toBe(false)
  })
- it('shows a saved-version stage check beside unchanged feedback and never reuses it for another revision',async()=>{
+ it('hides system stage checks from students while retaining teacher saved-version checks',async()=>{
   const w=mount(StudioFeedback,{props:{answer:{...answer,stage:'illnessCourse'},feedback:classifiedFeedback,classifications:[{code:'C5a',phase:'C',label:'日常功能'}]}})
   expect(w.getComponent({name:'PhaseAnnotatedAnswer'}).props('stage')).toBe('illnessCourse')
-  expect(w.get('[data-phase-alignment]').text()).toContain('目前階段：B 疾病病程');expect(w.get('[data-phase-alignment]').text()).toContain('C 功能評估結果')
+  expect(w.find('[data-phase-alignment]').exists()).toBe(false);await w.setProps({readOnly:true});expect(w.get('[data-phase-alignment]').text()).toContain('目前階段：B 疾病病程');expect(w.get('[data-phase-alignment]').text()).toContain('C 功能評估結果')
   expect(w.text()).toContain('文字');await w.setProps({answer:{...answer,id:'another',stage:'premorbid'}});expect(w.find('[data-phase-alignment]').exists()).toBe(false)
  })
  it('keeps old feedback without annotations compatible and uses the professor feedback labels',()=>{
@@ -30,6 +30,6 @@ describe('case text feedback',()=>{
   for(const label of ['已掌握的部分','可能遺漏的資料','需要更具體的地方','可能分類錯置的內容','修改建議'])expect(w.text()).toContain(label)
  })
  it('renders text safely without a grade or executable model HTML',()=>{const w=mount(StudioFeedback,{props:{feedback:{status:'completed',content:{summary:'<script>bad()</script>',supportedPoints:[],improvements:[],nextSteps:['核對原文']}},canAsk:true}});expect(w.text()).toContain('<script>bad()</script>');expect(w.find('script').exists()).toBe(false);expect(w.find('.score').exists()).toBe(false);expect(w.text()).toContain('文字回饋 · 不計分')})
- it('offers retry after timeout while explaining saved answers survive',async()=>{const w=mount(StudioFeedback,{props:{feedback:{status:'failed',errorCode:'timeout'},canAsk:true}});expect(w.get('[role="alert"]').text()).toContain('S3a');expect(w.text()).toContain('已儲存答案仍保留');await w.findAll('button').find(b=>b.text()==='重試 AI 回饋').trigger('click');expect(w.emitted('ask')).toHaveLength(1)})
+ it('offers retry after timeout while explaining saved answers survive',async()=>{const w=mount(StudioFeedback,{props:{feedback:{status:'failed',errorCode:'timeout'},canAsk:true}});expect(w.get('[role="alert"]').text()).not.toContain('S3a');expect(w.get('[role="alert" ]').text()).toContain('回饋逾時');expect(w.text()).toContain('已儲存答案仍保留');await w.findAll('button').find(b=>b.text()==='重試 AI 回饋').trigger('click');expect(w.emitted('ask')).toHaveLength(1)})
  it('keeps teacher feedback read only',()=>{const w=mount(StudioFeedback,{props:{readOnly:true,feedback:{status:'completed',content:{summary:'文字',supportedPoints:[],improvements:[],nextSteps:['核對']}}}});expect(w.find('button').exists()).toBe(false)})
 })

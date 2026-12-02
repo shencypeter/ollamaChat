@@ -2,35 +2,39 @@
 import {computed,ref,watch} from 'vue'
 import guidance from '../../../Configuration/CaseAnalysis/stage-guidance.json'
 import CaseCategoryReference from './CaseCategoryReference.vue'
-const props=defineProps({stage:String,teacher:Boolean,classifications:{type:Array,default:()=>[]},visible:{type:Boolean,default:true}})
+import {stageWritingGuide} from '../utils/stageWritingGuides'
+const props=defineProps({stage:String,writingGuidance:{type:Object,default:()=>({})},teacher:Boolean,singlePhase:Boolean,showCategories:{type:Boolean,default:true},showComparison:{type:Boolean,default:true},classifications:{type:Array,default:()=>[]},visible:{type:Boolean,default:true}})
 const expanded=ref(false),phaseOpen=ref({})
 watch(()=>props.stage,()=>{phaseOpen.value={}})
-const current=computed(()=>guidance.stages.find(item=>item.key===props.stage))
-const visibleStages=computed(()=>props.teacher?guidance.stages:current.value?[current.value]:[])
+const current=computed(()=>stageWritingGuide(props.stage,props.writingGuidance))
+const visibleStages=computed(()=>props.teacher&&!props.singlePhase?guidance.stages.map(item=>stageWritingGuide(item.key,props.writingGuidance)):current.value?[current.value]:[])
 </script>
 
 <template>
- <details class="stage-guidance" data-stage-guidance :data-guidance-audience="teacher?'teacher':'student'" @toggle.self="expanded=$event.target.open">
-  <summary>{{teacher?'教師階段說明':'本階段撰寫指引'}}<span v-if="current">{{current.phase}} {{current.title}}</span></summary>
-  <p class="guidance-source">{{guidance.sourceNote}}</p>
-  <div v-if="teacher" class="guide-column-headings" aria-hidden="true"><span>階段</span><span>核心問題與撰寫指引</span></div>
+ <details class="stage-guidance" :class="{'single-phase':singlePhase}" data-stage-guidance :data-guidance-audience="teacher?'teacher':'student'" @toggle.self="expanded=$event.target.open">
+  <summary><span class="guide-summary-label">{{teacher?'教師階段說明':'本階段撰寫指引'}}<span v-if="current">{{current.phase}} {{current.title}}</span></span><span v-if="$slots['header-actions']" class="guide-header-actions" @click.stop @keydown.stop><slot name="header-actions"/></span></summary>
+  <p class="guidance-source">{{writingGuidance?.[stage]?'本課教師已調整本階段撰寫指引。供教學參考，不代表臨床內容已驗證。':guidance.sourceNote}}</p>
+  <div v-if="teacher&&!singlePhase" class="guide-column-headings" aria-hidden="true"><span>階段</span><span>核心問題與撰寫指引</span></div>
   <template v-for="item in visibleStages" :key="item.key">
-   <details v-if="teacher" class="phase-guide" :data-guide-phase="item.phase" :open="item.key===stage" @toggle="phaseOpen[item.key]=$event.target.open">
+   <details v-if="teacher&&!singlePhase" class="phase-guide" :data-guide-phase="item.phase" :open="item.key===stage" @toggle="phaseOpen[item.key]=$event.target.open">
     <summary class="phase-summary"><span class="phase-title">{{item.phase}} {{item.title}}<small>{{item.englishTitle}}</small></span><span class="phase-core-question">{{item.coreQuestion}}</span></summary>
-    <div class="phase-guide-content"><div class="guide-resources"><div class="guide-topics"><p>{{item.description}}</p><ul><li v-for="topic in item.topics" :key="topic">{{topic}}</li></ul></div><CaseCategoryReference :stage="item.key" :classifications="classifications" :visible="visible&&expanded&&(phaseOpen[item.key]??item.key===stage)"/></div>
+    <div class="phase-guide-content"><div class="guide-resources"><div class="guide-topics"><p>{{item.description}}</p><ul><li v-for="(topic,index) in item.topics" :key="index">{{topic}}</li></ul></div><CaseCategoryReference v-if="showCategories" :stage="item.key" :classifications="classifications" :visible="visible&&expanded&&(phaseOpen[item.key]??item.key===stage)"/></div>
     <p class="writing-focus"><strong>撰寫重點：</strong>{{item.writingFocus}}</p></div>
    </details>
    <section v-else class="phase-guide" :data-guide-phase="item.phase" :aria-label="`${item.phase} ${item.title}撰寫指引`">
-    <h4>{{item.phase}} {{item.title}}<span>{{item.englishTitle}}</span></h4>
-    <div class="guide-resources"><div class="guide-topics"><p>{{item.description}}</p><ul><li v-for="topic in item.topics" :key="topic">{{topic}}</li></ul></div><CaseCategoryReference :stage="item.key" :classifications="classifications" :visible="visible&&expanded"/></div>
+    <h4>{{item.phase}} {{item.title}}<span>{{item.englishTitle}}</span></h4><p v-if="singlePhase" class="phase-core-question">{{item.coreQuestion}}</p>
+    <div class="guide-resources"><div class="guide-topics"><p>{{item.description}}</p><ul><li v-for="(topic,index) in item.topics" :key="index">{{topic}}</li></ul></div><CaseCategoryReference v-if="showCategories" :stage="item.key" :classifications="classifications" :visible="visible&&expanded"/></div>
     <p class="writing-focus"><strong>撰寫重點：</strong>{{item.writingFocus}}</p>
    </section>
   </template>
-  <table v-if="!teacher" class="phase-comparison"><caption>四階段的核心差異</caption><thead><tr><th scope="col">階段</th><th scope="col">學生需要回答的核心問題</th></tr></thead><tbody><tr v-for="item in guidance.stages" :key="item.key"><th scope="row">{{item.phase}} {{item.title}}</th><td>{{item.coreQuestion}}</td></tr></tbody></table>
+  <table v-if="!teacher&&showComparison" class="phase-comparison"><caption>四階段的核心差異</caption><thead><tr><th scope="col">階段</th><th scope="col">學生需要回答的核心問題</th></tr></thead><tbody><tr v-for="item in guidance.stages.map(stage=>stageWritingGuide(stage.key,writingGuidance))" :key="item.key"><th scope="row">{{item.phase}} {{item.title}}</th><td>{{item.coreQuestion}}</td></tr></tbody></table>
  </details>
 </template>
 
 <style scoped>
+.stage-guidance>summary{display:flex;align-items:center;gap:8px;list-style:none}.stage-guidance>summary::-webkit-details-marker{display:none}.stage-guidance>summary::before{content:'▸';display:inline-block}.stage-guidance[open]>summary::before{transform:rotate(90deg)}.stage-guidance summary .guide-summary-label{margin:0;font:inherit;color:inherit}.stage-guidance summary .guide-header-actions{margin-inline-start:auto;display:inline-flex;flex:none}
+
+.single-phase .guide-resources{grid-template-columns:minmax(0,1fr)}
 .guide-resources{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;margin:8px 0}.phase-guide-content>.guide-resources{margin-top:0}.phase-guide .guide-topics>p{margin:0 0 10px}.phase-guide[open]>.phase-summary{padding-bottom:0}.phase-guide .guide-topics>ul{margin-top:0;margin-bottom:0}@media(max-width:1000px){.guide-resources{grid-template-columns:minmax(0,1fr);gap:12px}}
 .phase-guide-content{margin-inline-start:calc(24% + 24px);min-width:0}@media(max-width:650px){.phase-guide-content{margin-inline-start:16px}}
 .guide-column-headings,.phase-guide>.phase-summary{display:grid;grid-template-columns:minmax(0,24%) minmax(0,1fr);column-gap:24px;align-items:start}.guide-column-headings{margin-top:16px;padding:12px 0;background:var(--surface-header);font-size:.8rem;font-weight:600;color:var(--muted)}.guide-column-headings>span:first-child{padding-left:16px}.phase-guide>.phase-summary{list-style:none}.phase-summary::-webkit-details-marker{display:none}.phase-summary::marker{content:''}.stage-guidance .phase-summary>.phase-title,.stage-guidance .phase-summary>.phase-core-question{display:block;margin:0;font-size:.9rem;color:var(--text)}.phase-summary>.phase-title{position:relative;padding-left:16px;font-weight:600}.phase-title::before{content:'▸';position:absolute;left:0;top:0;display:inline-block}.phase-guide[open]>.phase-summary>.phase-title::before{transform:rotate(90deg)}.phase-title small{display:block;font-size:.8rem;font-weight:400;color:var(--muted);line-height:1.7}.phase-summary>.phase-core-question{font-weight:400}@media(max-width:650px){.guide-column-headings{display:none}.phase-guide>.phase-summary{grid-template-columns:minmax(0,1fr);row-gap:4px}.phase-summary>.phase-core-question{padding-left:16px}}

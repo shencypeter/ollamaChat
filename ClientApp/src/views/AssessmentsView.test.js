@@ -16,7 +16,7 @@ it('defaults formal exams to the paper gradebook workspace and retains online ex
  const view=mount(AssessmentsView,{props:{boundCourse:{id:'c',title:'課程',status:'active'},embedded:true},global:{stubs:{OfflineExamGrades:{template:'<section data-testid="paper-grades">紙本考試全班登分</section>'},ExamManager:{template:'<section data-testid="online-manager">線上考試功能</section>'},RouterLink:true}}});await flushPromises()
  expect(view.find('[data-testid="paper-grades"]').exists()).toBe(true)
  const online=view.get('details.online-exams')
- expect(online.get('summary').text()).toBe('線上正式考試（既有功能）')
+ expect(online.get('summary').text()).toBe('線上課程考試（既有功能）')
  expect(online.attributes('open')).toBeUndefined()
  expect(online.find('[data-testid="online-manager"]').exists()).toBe(true)
  view.unmount()

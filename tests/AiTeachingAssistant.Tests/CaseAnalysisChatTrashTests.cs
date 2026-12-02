@@ -56,7 +56,7 @@ public partial class CaseAnalysisChatTests
         Assert.Equal(first,messages.Single(m=>m.Id==second).RevisesMessageId);
         Assert.Equal(before.Sessions.Single().Messages.Select(m=>m.Content),messages.Select(m=>m.Content));
         if(role=="student"){
-            Assert.Equal(403,(await Assert.ThrowsAsync<CaseChatException>(()=>f.Workflow.ReviewHistory(f.Course,f.Teacher,actor,"premorbid",default))).StatusCode);
+            Assert.Equal(2,(await f.Workflow.ReviewHistory(f.Course,f.Teacher,actor,"premorbid",default)).Sessions.Single().Messages.Count(m=>m.TrashedAt.HasValue));
             var own=await f.Workflow.History(f.Course,actor,"premorbid",default);
             Assert.Equal(2,own.Sessions.Single().Messages.Count(m=>m.TrashedAt.HasValue));
             Assert.Equal(2,(await f.Workflow.Records(f.Course,f.Teacher,default)).Single(s=>s.Id==actor).Statistics.RoundTrips);

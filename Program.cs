@@ -125,20 +125,11 @@ app.Use(async(context,next)=>
             }
         }
     }
-    if(context.Request.Headers.TryGetValue(LearnerExperience.Header,out var view) &&
-       (view!="student" || context.User.Identity?.IsAuthenticated!=true || !LearnerExperience.IsStaff(context.User)))
-    {context.Response.StatusCode=403;await context.Response.WriteAsJsonAsync(new{error="只有課程教師／助教可切換學生體驗模式。"});return;}
-    if(experience.Requested) {
-        var path=context.Request.Path;
-        // The former practice mode also had GET actions which initialized case attempts.
-        // Only the course portal's read surfaces participate in the read-only preview.
-        var allowed=path.StartsWithSegments("/api/courses") || path.StartsWithSegments("/api/assignments")
-            || path.StartsWithSegments("/api/reports") || path.StartsWithSegments("/api/notifications");
-        if(!allowed || !HttpMethods.IsGet(context.Request.Method) || experience.CourseRole is "student" or "none"){
-            context.Response.StatusCode=403;
-            await context.Response.WriteAsJsonAsync(new{error="學生視角預覽只提供任教課程的唯讀內容。"});
-            return;
-        }
+    if(context.Request.Headers.ContainsKey(LearnerExperience.Header))
+    {
+        context.Response.StatusCode=403;
+        await context.Response.WriteAsJsonAsync(new{error="學生視角功能已停用，請使用教師介面。"});
+        return;
     }
     if(experience.IsPractice &&
        ((context.GetEndpoint()?.Metadata.GetOrderedMetadata<Microsoft.AspNetCore.Authorization.IAuthorizeData>().Any(a=>!string.IsNullOrEmpty(a.Roles))??false) ||
@@ -148,7 +139,7 @@ app.Use(async(context,next)=>
     await next();
 });
 app.MapControllers();
-app.MapFallback("/api/{**path}",context=>{context.Response.StatusCode=404;return context.Response.WriteAsJsonAsync(new{error="API endpoint not found."});});
+app.MapFallback("/api/{**path}",context=>{context.Response.StatusCode=404;return context.Response.WriteAsJsonAsync(new{error="找不到要求的功能。"});});
 app.MapFallbackToFile("portal/index.html"); 
 app.Run();
 public partial class Program { }

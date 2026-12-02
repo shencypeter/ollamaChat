@@ -19,7 +19,7 @@ test('staff sees own exact wire requests including failures; students never rece
     else { expect(failure.requestInspection.requests[0].payload.messages.at(-1).content).toContain('INSPECTION_INVALID'); expect(failure.requestInspection.requests[0].rawResponse.message.content).toBe('invalid assessment JSON'); expect(JSON.stringify(failure.requestInspection.requests[0].rawResponse)).not.toContain('thinking') }
     const session = await (await request.get('/api/ai/configuration')).json(); expect(session).not.toHaveProperty('requestInspection')
   }
-  async function signIn(role) { const user = state.accounts.find(a => a.role === role); await page.goto('/login'); await page.getByLabel('電子郵件', { exact: true }).fill(user.email); await page.getByLabel('密碼', { exact: true }).fill(state.password); await page.getByRole('button', { name: '登入工作區', exact: true }).click(); await expect(page).toHaveURL(/\/$/); await page.goto('/ai') }
+  async function signIn(role) { const user = state.accounts.find(a => a.role === role); await page.goto('/login'); await page.getByLabel('電子郵件', { exact: true }).fill(user.email); await page.getByLabel('密碼', { exact: true }).fill(state.password); await page.getByRole('button', { name: '登入系統', exact: true }).click(); await expect(page).toHaveURL(/\/$/); await page.goto('/ai') }
   await signIn('Professor'); await page.getByText('系統詞與實際請求（唯讀）', { exact: true }).click()
   await expect(page.getByText('送出評閱、比較或對話後', { exact: false })).toBeVisible()
   await page.getByRole('textbox', { name: '學生作答' }).fill('INSPECTION_INVALID'); await page.getByRole('button', { name: '開始評閱', exact: true }).click()

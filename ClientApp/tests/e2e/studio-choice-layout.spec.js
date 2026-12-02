@@ -37,7 +37,7 @@ async function aligned(input){
 for(const width of [1440,390])test(`checkbox and radio labels stay aligned at ${width}px`,async({browser,baseURL})=>{
  const context=await browser.newContext({baseURL,ignoreHTTPSErrors:true,viewport:{width,height:1050}}),page=await context.newPage(),errors=[]
  page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());await fixtures(page)
- await page.goto(`/courses/${course.id}/units/u1`);await page.getByRole('button',{name:'新增測驗／作業',exact:true}).click();await page.getByRole('button',{name:'建立檔案繳交作業',exact:true}).click()
+ await page.goto(`/courses/${course.id}/units/u1`);await page.getByRole('button',{name:'新增測驗／作業',exact:true}).click();await page.getByRole('button',{name:'建立檔案作業',exact:true}).click()
  const late=page.getByRole('checkbox',{name:'允許截止後補交',exact:true});await aligned(late)
  await late.locator('..').getByText('允許截止後補交',{exact:true}).click();await expect(late).toBeChecked()
  await late.focus();await page.keyboard.press('Space');await expect(late).not.toBeChecked();expect(await late.evaluate(node=>getComputedStyle(node).outlineStyle)).toBe('solid')

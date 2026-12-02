@@ -30,12 +30,12 @@ test('resource sharing, likes, comments, profiles, public course questions and r
  await sp.getByLabel('留言',{exact:true}).fill('<b>合成留言純文字</b>');await sp.getByRole('button',{name:'送出留言'}).click();await expect(sp.locator('.interaction-text')).toHaveText('<b>合成留言純文字</b>');expect(await sp.locator('.interaction-text b').count()).toBe(0)
  expect((await write(student,rb+'/comments',{id:randomUUID(),text:'冒用',authorId:state.accounts[0].id})).status()).toBe(400)
  expect((await write(teacher,rb+'/like',{liked:true},'PUT',{headers:{'X-Portal-View':'student'}})).status()).toBe(403)
- await sp.goto(baseURL+'/learners');await expect(sp.getByRole('heading',{name:'學員檔案',exact:true})).toBeVisible();await sp.getByRole('combobox',{name:'互動課程',exact:true}).selectOption(course.id);await expect(sp.getByText('2 項資源互動；紀錄不代表理解或完課。')).toBeVisible()
+ await sp.goto(baseURL+'/learners');await expect(sp.getByRole('heading',{name:'學生資料',exact:true})).toBeVisible();await sp.getByRole('combobox',{name:'互動課程',exact:true}).selectOption(course.id);await expect(sp.getByText('2 項資源互動；紀錄不代表理解或完課。')).toBeVisible()
  const studentId=state.accounts.find(a=>a.role==='Student').id
  expect((await teacher.get(`/api/interaction-profile?student=${studentId}`)).status()).toBe(403)
  expect((await teacher.get(`/api/interaction-profile?student=${studentId}&course=${course.id}`)).status()).toBe(200)
  const tc=await browser.newContext({storageState:await teacher.storageState()}),tp=await tc.newPage();tp.on('pageerror',e=>errors.push(e.message))
- await tp.goto(baseURL+base+'?section=students');await tp.getByRole('link',{name:'學員檔案',exact:true}).click();await expect(tp.getByText('合成一般格式教材',{exact:true}).first()).toBeVisible()
+ await tp.goto(baseURL+base+'?section=students');await tp.getByRole('link',{name:'學生資料',exact:true}).click();await expect(tp.getByText('合成一般格式教材',{exact:true}).first()).toBeVisible()
  await sp.goto(baseURL+base+'?section=questions');await sp.getByLabel('提出課程問題').fill('合成未回覆即公開問題');await sp.getByRole('button',{name:'送出問題',exact:true}).click();await expect(sp.getByText('待回覆',{exact:false})).toBeVisible()
  await tp.goto(baseURL+base+'?section=questions');await expect(tp.getByText('合成未回覆即公開問題',{exact:true})).toBeVisible()
  const question=(await(await ta.get('/api'+base+'/questions')).json()).items[0]

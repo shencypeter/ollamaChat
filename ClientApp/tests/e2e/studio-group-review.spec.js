@@ -41,7 +41,7 @@ test('group PDF review selects one real submission and keeps missing groups read
  await expect(paper.locator('.report-member-grade').first()).not.toBeVisible()
  await expect(paper.getByText('成績分配：全組同分。',{exact:false})).toBeVisible()
  expect(evaluations).toEqual([])
- await expect(page.getByRole('button',{name:'全班發布成績',exact:true})).toBeDisabled()
+ await expect(page.getByRole('button',{name:'全班公布成績',exact:true})).toBeDisabled()
  await expect(page.getByRole('button',{name:'發布成績',exact:true})).toHaveCount(0)
  await page.screenshot({path:'test-results/group-review-same-score-desktop.png',fullPage:true})
 

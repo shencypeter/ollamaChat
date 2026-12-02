@@ -14,6 +14,7 @@ async function fixtures(page,staff){
   else if(path==='/courses')body=[current]
   else if(path==='/academic-calendar')body={currentTerm:'115-1',terms:['115-1'],semesters:[]}
   else if(path==='/portal-feed')body={items:[{id:'news',kind:'announcement',courseId:course.id,courseTitle:course.title,title:'期中考範圍提醒',authorName:'陳老師',occurredAt:'2026-11-13T02:00:00Z',url:`/courses/${course.id}?section=announcements&announcement=news`}],hasMore:false}
+  else if(path==='/case-dashboard/tasks')body={items:[],total:0}
   else if(path==='/portal-feed/agenda')body={items:[{id:'paper',kind:'midterm',courseId:course.id,courseTitle:course.title,title:'期中紙本考試',dueAt:'2026-11-20T01:00:00Z',url:`/courses/${course.id}?section=assessments&exam=paper`}],hasMore:false}
   else if(path.endsWith('/announcements'))body={items:[{id:'news',title:'期中考範圍提醒',body:'請複習前三單元，考後統一公布成績。',status:'published',authorName:'陳老師',publishedAt:'2026-11-13T02:00:00Z',version:1}],canManage:staff}
   else if(path.endsWith('/statistics'))body={enrolled:3,submitters:2,submissions:4,materialLearners:2}
@@ -21,7 +22,7 @@ async function fixtures(page,staff){
   else if(path.endsWith('/curriculum'))body=curriculum
   else if(path.endsWith('/units/u1'))body={...curriculum.units[0],canManage:staff,activities:curriculum.activities}
   else if(path==='/learning-history/courses')body=[{...current,term:'115-1',required:2,submitted:1,pending:0,average:0}]
-  else if(path==='/learning-history')body={total:1,items:new URL(route.request().url()).searchParams.has('todo')?[{id:'todo',title:'單元 檔案繳交作業',courseId:course.id,state:'todo',url:`/courses/${course.id}/reports/report1`,dueAt:'2026-11-15T12:00:00Z'}]:[{id:'g1',kind:'quiz',title:'觀察練習',courseId:course.id,state:'graded',score:0,maxScore:100,url:`/courses/${course.id}/quizzes/q1`}]}
+  else if(path==='/learning-history')body={total:1,items:new URL(route.request().url()).searchParams.has('todo')?[{id:'todo',title:'單元 檔案作業',courseId:course.id,state:'todo',url:`/courses/${course.id}/reports/report1`,dueAt:'2026-11-15T12:00:00Z'}]:[{id:'g1',kind:'quiz',title:'觀察練習',courseId:course.id,state:'graded',score:0,maxScore:100,url:`/courses/${course.id}/quizzes/q1`}]}
   else if(path.endsWith('/gradebook'))body={staff,items:[item],students:[{id:'ux-user',studentNumber:'115001',displayName:'林同學'}],scores:[{studentId:'ux-user',itemId:'g1',score:0,publishedScore:0}],averages:[{studentId:'ux-user',average:0}],itemAverages:[],finals:[],classAverage:0,gradedStudentCount:1,classAdjustment:0,canPublishFinal:staff}
   else if(path.endsWith('/questions'))body={items:[],total:0}
   else if(path==='/assignments/q1/submissions')body=[{id:'s1',studentName:'林同學',gradingStatus:'ungraded',submittedAt:'2026-11-13T04:00:00Z'}]
@@ -32,13 +33,13 @@ async function fixtures(page,staff){
 for(const staff of [false,true])test(`${staff?'teacher':'student'} dashboard, portal menu and grade layout`,async({browser,baseURL})=>{
  const context=await browser.newContext({baseURL,ignoreHTTPSErrors:true});const page=await context.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));await fixtures(page,staff)
  await page.goto('/');await expect(page.getByRole('heading',{name:staff?'我的授課':'我的修課',exact:true})).toBeVisible()
- await expect(page.getByRole('heading',{name:'跨課訊息',exact:true})).toBeVisible();await expect(page.getByText('期中紙本考試',{exact:true})).toBeVisible()
- const panels=page.locator('details.portal-panel'),inbox=panels.filter({has:page.getByRole('heading',{name:'跨課訊息',exact:true})})
+ await expect(page.getByRole('heading',{name:'近期活動',exact:true})).toBeVisible();await expect(page.getByText('期中紙本考試',{exact:true})).toBeVisible()
+ const panels=page.locator('details.portal-panel'),inbox=panels.filter({has:page.getByRole('heading',{name:'近期活動',exact:true})})
  await expect(panels).toHaveCount(staff?6:5)
  for(const selector of await panels.locator('summary select').all())await expect(selector).toHaveValue('5')
  await inbox.locator('summary').focus();await page.keyboard.press('Enter');await expect(inbox).toHaveJSProperty('open',false)
  const resized=page.waitForRequest(request=>request.url().includes('/api/portal-feed?')&&request.url().includes('page=1&pageSize=10'))
- await inbox.getByLabel('跨課訊息 每頁筆數',{exact:true}).selectOption('10');await resized;await expect(inbox).toHaveJSProperty('open',false);await expect(inbox.getByLabel('跨課訊息 每頁筆數',{exact:true})).toHaveValue('10')
+ await inbox.getByLabel('近期活動 每頁筆數',{exact:true}).selectOption('10');await resized;await expect(inbox).toHaveJSProperty('open',false);await expect(inbox.getByLabel('近期活動 每頁筆數',{exact:true})).toHaveValue('10')
  await expect(inbox.locator('summary')).toContainText('本頁 1 則');await expect(inbox.getByText('期中考範圍提醒',{exact:true})).not.toBeVisible()
  await expect.poll(()=>page.evaluate(scope=>localStorage.getItem(`portal:panels:v1:ux-user:${scope}:inbox`),staff?'teaching':'student')).toBe('closed')
  await page.reload();await expect(page.getByRole('heading',{name:staff?'我的授課':'我的修課',exact:true})).toBeVisible();await expect(inbox).toHaveJSProperty('open',false)
@@ -50,7 +51,7 @@ for(const staff of [false,true])test(`${staff?'teacher':'student'} dashboard, po
  const workId=staff?'grading-queue':'learning-tasks';await page.locator(`a.summary-link[href="#${workId}"]`).click();await expect(page.locator(`#${workId}`)).toHaveJSProperty('open',true)
  for(const panel of await panels.all())if(!await panel.evaluate(node=>node.open))await panel.locator('summary').click()
  await page.setViewportSize({width:1440,height:1050})
- await page.getByRole('button',{name:/帳號選單/}).click();await expect(page.getByRole('link',{name:'我的首頁（Portal）'})).toBeVisible();await page.getByRole('link',{name:'我的首頁（Portal）'}).click()
+ await page.getByRole('button',{name:/帳號選單/}).click();await expect(page.getByRole('navigation',{name:'帳號操作'}).getByRole('link',{name:'我的首頁',exact:true})).toBeVisible();await page.getByRole('navigation',{name:'帳號操作'}).getByRole('link',{name:'我的首頁',exact:true}).click()
  await page.screenshot({path:`test-results/ux-${staff?'teacher':'student'}-dashboard-desktop.png`,fullPage:true})
  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
  await page.screenshot({path:`test-results/ux-${staff?'teacher':'student'}-dashboard-mobile.png`,fullPage:true})
@@ -97,7 +98,7 @@ for(const width of [1440,390])for(const theme of ['light','dark'])test(`function
  await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo({top:0,behavior:'instant'})});await page.screenshot({path:`test-results/theme-dashboard-${width}-${theme}.png`,fullPage:true})
  await page.goto('/courses');await expect(page.getByRole('heading',{name:'我的授課',exact:true})).toBeVisible()
  if(width===390)await page.getByRole('button',{name:'開啟選單',exact:true}).click()
- const sidebar=page.getByRole('navigation',{name:'工作區導覽',exact:true})
+ const sidebar=page.getByRole('navigation',{name:'平台導覽',exact:true})
  for(const link of [sidebar.locator('a.selected'),sidebar.getByRole('link',{name:'我的學習歷程',exact:true})])expect(await contrast(link)).toBeGreaterThanOrEqual(4.5)
  if(width===390)await page.getByRole('button',{name:'關閉選單',exact:true}).click()
  await page.getByRole('button',{name:'建立課程',exact:true}).click()

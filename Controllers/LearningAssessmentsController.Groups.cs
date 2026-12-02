@@ -72,7 +72,7 @@ public sealed partial class LearningAssessmentsController
         }
         if(report.Status!="published")throw new AssignmentWorkflowException(409,"已關閉繳交。");
         if(!report.AllowLate && report.DueAt.HasValue && clock.GetUtcNow()>=report.DueAt)
-            throw new AssignmentWorkflowException(409,"已超過 檔案繳交作業截止時間。");
+            throw new AssignmentWorkflowException(409,"已超過 檔案作業截止時間。");
         Guid? group=null;string groupName="";
         if(report.SubmissionMode=="group")
         {
@@ -129,7 +129,7 @@ public sealed partial class LearningAssessmentsController
         await using var conn=await source.OpenConnectionAsync(ct);await using var tx=await conn.BeginTransactionAsync(ct);
         var report=await ReadReport(conn,id,true,ct);AssignmentPolicy.RequireStaff(report.CourseRole);
         await using var cmd=Query(conn,"UPDATE report_submissions SET returned=true,version=version+1 WHERE report_id=$1 AND id=$2 AND version=$3 AND NOT returned AND NOT is_practice AND published_score IS NULL",id,submission,version);
-        if(await cmd.ExecuteNonQueryAsync(ct)!=1)return Conflict(new{error="請確認尚未發布成績且版本正確。"});
+        if(await cmd.ExecuteNonQueryAsync(ct)!=1)return Conflict(new{error="請確認尚未公布成績且版本正確。"});
         await StudioWorkflow.Audit(conn,Actor,submission,"report.returned",ct);await tx.CommitAsync(ct);return NoContent();
     });
 

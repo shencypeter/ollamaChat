@@ -6,7 +6,7 @@ const annotation=(start,end,text,codes,status='unverified')=>({annotationId:`${s
 const props={content:'55歲病程',stage:'illnessCourse',classifications,annotations:[annotation(0,3,'55歲',['A1a'])]}
 it('describes hidden marks accurately in none mode while retaining the phase check',()=>{
  const v=mount(PhaseAlignmentNotice,{props:{...props,displayMode:'none'}})
- expect(v.text()).toContain('原文標註已隱藏');expect(v.text()).not.toContain('彩色底線');expect(v.text()).not.toContain('編碼徽章');expect(v.text()).toContain('A 病前功能')
+ expect(v.text()).toContain('原文標註已隱藏');expect(v.text()).not.toContain('彩色底線');expect(v.text()).not.toContain('分類標籤');expect(v.text()).toContain('A 病前功能')
 })
 it('does not claim underlines are already visible before categories have been selected',()=>{
  const v=mount(PhaseAlignmentNotice,{props})

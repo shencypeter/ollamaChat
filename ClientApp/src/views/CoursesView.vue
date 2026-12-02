@@ -15,11 +15,10 @@ const form=reactive({code:'',title:'',year:'',semester:'1',classLabel:''})
 const calendar=ref(null),calendarError=ref(''),year=ref(''),semester=ref('')
 const years=computed(()=>academicYears([...courses.value.map(c=>c.termCode),...(calendar.value?.terms||[])],calendar.value?.currentTerm))
 const teachingPortal=computed(()=>!props.enrolled && (auth.user.canTeach || auth.user.canCreateCourses))
-const visibleCourses=computed(()=>courses.value.filter(c=>(teachingPortal.value ? ['teacher','ta'].includes(c.courseRole) : c.courseRole==='student' && c.status!=='draft' || taughtPreview(c))&&matchesTerm(c.termCode,year.value,semester.value)))
+const visibleCourses=computed(()=>courses.value.filter(c=>(teachingPortal.value ? ['teacher','ta'].includes(c.courseRole) : c.courseRole==='student' && c.status!=='draft')&&matchesTerm(c.termCode,year.value,semester.value)))
 const roles={teacher:'授課教師',ta:'課程助教',student:'學生'}
 
-function taughtPreview(c){return props.enrolled && c.courseRole==='teacher'}
-function courseLink(c){return {path:'/courses/'+c.id,query:taughtPreview(c)?{view:'preview'}:{}}}
+function courseLink(c){return {path:'/courses/'+c.id}}
 async function load(){loading.value=true;error.value='';try{courses.value=await api(props.enrolled?'/courses?studentPortal=true':'/courses')}catch(e){error.value=e.message}finally{loading.value=false}}
 async function create(){busy.value=true;error.value='';notice.value='';try{await api('/courses',{method:'POST',body:{code:form.code,title:form.title,classLabel:form.classLabel,termCode:form.year+'-'+form.semester}});Object.assign(form,{code:'',title:'',year:'',semester:'1',classLabel:''});showForm.value=false;await loadSession(true);await load()}catch(e){error.value=e.message}finally{busy.value=false}}
 function editName(course){editingId.value=course.id;nameDraft.value=course.title;confirmDeleteId.value=null;error.value='';notice.value=''}
@@ -47,7 +46,7 @@ onMounted(async()=>{try{calendar.value=await api(`/academic-calendar${props.enro
       <label>學年度<input v-model="form.year" type="number" min="1" max="999" required/></label>
       <label>學期<select v-model="form.semester"><option value="1">上學期</option><option value="2">下學期</option><option value="S">暑修</option></select></label>
       <label>班別<input v-model="form.classLabel" maxlength="80"/></label>
-    </div><p class="field-hint">建立者成為課程擁有者；進入課程後可安排學員與相關評量。</p><button class="button primary">儲存課程</button></fieldset></form>
+    </div><p class="field-hint">建立者成為課程負責人；進入課程後可安排學生與相關評量。</p><button class="button primary">儲存課程</button></fieldset></form>
   </section>
 
   <p v-if="loading" class="empty-inline">載入課程中…</p>
@@ -55,7 +54,7 @@ onMounted(async()=>{try{calendar.value=await api(`/academic-calendar${props.enro
     <template v-if="courses.length && (year||semester)"><BookOpen :size="32"/><h2>目前篩選沒有符合的課程</h2><p>可切換學年度／學期，或選擇「所有學年度」與「所有學期」查看歷年課程。</p></template>
     <template v-else>
     <BookOpen :size="32"/><h2>{{teachingPortal?'目前沒有授課課程':'目前沒有已選修的課程'}}</h2>
-    <p>{{teachingPortal?'建立課程或請課程擁有者加入教學團隊。':(auth.user.canTeach?'這裡會顯示你任教的課程，以及你已選修並開放的課程。':'課程開放且你已加入學員名單後，就會出現在這裡。')}}</p>
+    <p>{{teachingPortal?'建立課程或請課程負責人加入教學團隊。':(auth.user.canTeach?'這裡會顯示你任教的課程，以及你已選修並開放的課程。':'課程開放且你已加入學生名單後，就會出現在這裡。')}}</p>
     </template>
   </section>
 
@@ -63,16 +62,16 @@ onMounted(async()=>{try{calendar.value=await api(`/academic-calendar${props.enro
     <article v-for="course in visibleCourses" :key="course.id" class="surface course-card">
       <div class="course-card-top"><span class="course-emblem"><BookOpen :size="24"/></span><span v-if="teachingPortal" class="status-badge">{{{draft:'草稿',active:'已公開',archived:'已封存'}[course.status]}}</span></div>
       <span class="eyebrow">{{course.code}} · {{course.termCode}} {{course.classLabel}}</span>
-      <h2 :aria-label="course.title">{{course.title}} <NotificationBadge v-if="!taughtPreview(course)" :count="courseNotifications(course.id).total" label="本課未讀通知"/></h2>
-      <div v-if="!taughtPreview(course)" class="course-notification-links">
+      <h2 :aria-label="course.title">{{course.title}} <NotificationBadge :count="courseNotifications(course.id).total" label="本課未讀通知"/></h2>
+      <div class="course-notification-links">
         <RouterLink v-if="courseNotifications(course.id).materials" :to="'/courses/'+course.id+'?section=resources'">新教材 <NotificationBadge :count="courseNotifications(course.id).materials"/></RouterLink>
-        <RouterLink v-if="courseNotifications(course.id).assignments" :to="`/courses/${course.id}`">單元新測驗／作業 <NotificationBadge :count="courseNotifications(course.id).assignments" label="新測驗與作業"/></RouterLink>
+        <RouterLink v-if="courseNotifications(course.id).assignments" :to="`/courses/${course.id}?section=home`">單元新測驗／作業 <NotificationBadge :count="courseNotifications(course.id).assignments" label="新測驗與作業"/></RouterLink>
         <RouterLink v-if="courseNotifications(course.id).questions" :to="`/courses/${course.id}?section=questions`">學生新提問 <NotificationBadge :count="courseNotifications(course.id).questions" label="學生新提問"/></RouterLink>
       </div>
-      <p class="muted">{{taughtPreview(course)?'學生視角（授課課程）':roles[course.courseRole]}}<span v-if="course.isOwner"> · 課程擁有者</span></p>
-      <div class="course-meta"><span><Users :size="15"/>{{course.studentCount}} 位學員</span><span>{{course.resourceCount}} 份教材</span></div>
+      <p class="muted">{{roles[course.courseRole]}}<span v-if="course.isOwner"> · 課程負責人</span></p>
+      <div class="course-meta"><span><Users :size="15"/>{{course.studentCount}} 位學生</span><span>{{course.resourceCount}} 份教材</span></div>
       <p v-if="teachingPortal&&course.youTubeCount>0" class="course-video-badge"><Video :size="16" aria-hidden="true"/>YouTube 影音教材・{{course.youTubeCount}} 部</p>
-      <p class="field-hint">{{course.quizCount}} 份測驗 · {{course.reportCount}} 份檔案繳交作業</p>
+      <p class="field-hint">{{course.quizCount}} 份測驗 · {{course.reportCount}} 份檔案作業</p>
 
       <div v-if="teachingPortal&&course.isOwner&&!experience.student" class="course-quick-actions" aria-label="課程快速管理">
         <button class="button secondary" type="button" :disabled="busy" @click="editName(course)"><Pencil :size="14"/>修改名稱</button>

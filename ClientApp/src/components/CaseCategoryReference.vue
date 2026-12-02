@@ -3,7 +3,7 @@ import {computed,nextTick,onBeforeUnmount,onMounted,ref,useId,watch} from 'vue'
 import {classificationCatalog,phaseForStage,phaseNames} from '../utils/caseAnnotations'
 import {categoryDefinition} from '../utils/categoryDefinitions'
 
-const props=defineProps({stage:String,classifications:{type:Array,default:()=>[]},visible:{type:Boolean,default:true}})
+const props=defineProps({stage:String,showTitle:{type:Boolean,default:true},vertical:{type:Boolean,default:false},classifications:{type:Array,default:()=>[]},visible:{type:Boolean,default:true}})
 const root=ref(null),tooltip=ref(null),activeCode=ref(null),position=ref({}),tooltipId=`writing-definition-${useId()}`
 let trigger=null,closeTimer=null,restoringFocus=false
 const currentPhase=computed(()=>phaseForStage(props.stage))
@@ -35,13 +35,14 @@ onBeforeUnmount(()=>{close();document.removeEventListener('pointerdown',pointerO
 </script>
 
 <template>
- <section ref="root" class="writing-category-reference" :aria-label="`${currentPhase} 分類定義參考`" :data-reference-phase="currentPhase" data-writing-category-reference>
-  <h5>分類定義</h5>
-  <p class="definition-titles"><strong>{{currentPhase}} {{phaseNames[currentPhase]}}：</strong><template v-for="(code,index) in codes" :key="code.code"><template v-if="index">、</template><button type="button" :data-reference-code="code.code" :aria-label="`${code.code} ${code.label}，查看分類定義`" :aria-describedby="activeCode===code.code?tooltipId:undefined" @mouseenter="show(code.code,$event)" @mouseleave="leave" @focus="show(code.code,$event)" @click="inspect(code.code,$event)">{{code.code}} {{code.label}}</button></template><span v-if="!codes.length">尚未提供分類定義。</span></p>
+ <section ref="root" class="writing-category-reference" :class="{'vertical-reference':vertical}" :aria-label="`${currentPhase} 分類定義參考`" :data-reference-phase="currentPhase" data-writing-category-reference>
+  <h5 v-if="showTitle">分類定義</h5>
+  <p class="definition-titles"><strong>{{currentPhase}} {{phaseNames[currentPhase]}}：</strong><template v-for="(code,index) in codes" :key="code.code"><template v-if="index&&!vertical">、</template><button type="button" :data-reference-code="code.code" :aria-label="`${code.code} ${code.label}，查看分類定義`" :aria-describedby="activeCode===code.code?tooltipId:undefined" @mouseenter="show(code.code,$event)" @mouseleave="leave" @focus="show(code.code,$event)" @click="inspect(code.code,$event)">{{code.code}} {{code.label}}</button></template><span v-if="!codes.length">尚未提供分類定義。</span></p>
   <Teleport to="body"><div v-if="definition&&visible" ref="tooltip" :id="tooltipId" role="tooltip" tabindex="0" class="writing-definition-tip" data-writing-definition-tip :style="position" @mouseenter="cancelClose" @mouseleave="leave"><strong>{{definition.code}} — {{definition.label}}</strong><p>{{categoryDefinition(definition)}}</p></div></Teleport>
  </section>
 </template>
 
 <style scoped>
 .writing-category-reference{min-width:0;padding-inline-start:18px}.writing-category-reference h5{margin:0;font-size:.85rem}.definition-titles button:focus-visible,.writing-definition-tip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.writing-category-reference .definition-titles{margin:8px 0 0;font-size:.85rem;line-height:2;overflow-wrap:anywhere}.definition-titles button{display:inline;min-width:0;min-height:0;max-width:100%;margin:0;border:0;border-radius:0;padding:0;font:inherit;line-height:inherit;white-space:normal;overflow-wrap:anywhere;text-align:inherit;vertical-align:baseline;background:transparent;color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px;cursor:help}.definition-titles button:hover{color:var(--definition-ink,var(--accent))}.writing-definition-tip{position:fixed;z-index:2000;box-sizing:border-box;overflow:auto;overflow-wrap:anywhere;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);box-shadow:0 6px 24px #0003;font-size:.85rem;line-height:1.8}.writing-definition-tip p{margin:8px 0 0}@media(max-width:1000px){.writing-category-reference{padding-inline-start:0}}
+.vertical-reference .definition-titles>strong{display:block;margin-bottom:8px;color:var(--text)}.vertical-reference .definition-titles button{display:block;width:fit-content;text-align:start;margin-bottom:6px;line-height:1.7}
 </style>

@@ -20,7 +20,7 @@ it('shows course and author context in the inbox and formal exams on the agenda'
  expect(view.text()).toContain('跨課訊息');expect(view.text()).toContain('王老師');expect(view.get('a[href="/courses/c?section=assessments"]').text()).toContain('期中考')
  await view.get('select[aria-label="訊息與行程課程"]').setValue('c');await flushPromises()
  expect(api.mock.calls.some(([p])=>p.includes('courseId=c')&&p.includes('view=student'))).toBe(true)
- await view.get('button[aria-label="跨課訊息 下一頁"]').trigger('click');await flushPromises()
+ await view.get('button[aria-label="近期活動 下一頁"]').trigger('click');await flushPromises()
  expect(api.mock.calls.some(([p])=>p.includes('page=2'))).toBe(true);view.unmount()
 })
 it('retains the agenda while reporting inbox failure and supports retry',async()=>{
@@ -36,7 +36,12 @@ it('defaults server messages and local agenda to five items and resets the serve
  expect(api.mock.calls.some(([path])=>path.includes('/portal-feed?')&&path.includes('pageSize=5'))).toBe(true)
  expect(v.findAll('.agenda-days li')).toHaveLength(5)
  await v.get('select[aria-label="即將到來的行程 每頁筆數"]').setValue('10');expect(v.findAll('.agenda-days li')).toHaveLength(10)
- await v.get('button[aria-label="跨課訊息 下一頁"]').trigger('click');await flushPromises()
- await v.get('select[aria-label="跨課訊息 每頁筆數"]').setValue('20');await flushPromises()
+ await v.get('button[aria-label="近期活動 下一頁"]').trigger('click');await flushPromises()
+ await v.get('select[aria-label="近期活動 每頁筆數"]').setValue('20');await flushPromises()
  expect(api.mock.calls.at(-1)[0]).toContain('page=1&pageSize=20');expect(v.findAll('.agenda-days li')).toHaveLength(10);v.unmount()
+})
+
+it('renders formal case events with version, learner, reviewer and return reason in the existing feed',async()=>{
+ api.mockImplementation(async path=>path.includes('/agenda')?{items:[]}:{items:[{id:'event',kind:'case_returned',url:'/courses/c?section=case-analysis&submission=version-1',caseActivity:{eventType:'returned',courseTitle:'個案課程',studentName:'合成同學',studentNumber:'T01',stage:'premorbid',version:1,reviewerName:'合成教師',returnReason:'補充時間依據',occurredAt:'2026-11-26T01:00:00Z'}}],hasMore:false})
+ const v=mount(PortalActivity,{props:{teaching:true},global});await flushPromises();expect(v.text()).toContain('補充時間依據');expect(v.text()).toContain('合成教師');expect(v.text()).toContain('T01');expect(v.text()).toContain('第 1 版');v.unmount()
 })

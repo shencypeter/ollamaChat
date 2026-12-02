@@ -1,4 +1,4 @@
-using AiTeachingAssistant.Models;
+﻿using AiTeachingAssistant.Models;
 using AiTeachingAssistant.Options;
 using AiTeachingAssistant.Services;
 using Microsoft.Extensions.Options;
@@ -82,7 +82,13 @@ public partial class CaseAnalysisChatTests
             if(role!="student")
             {
                 var payload=inspection.GetProperty("requests")[0].GetProperty("payload");
-                Assert.Single(payload.GetProperty("messages").EnumerateArray());Assert.False(payload.TryGetProperty("format",out _));
+                var rawMessages=payload.GetProperty("messages").EnumerateArray().ToArray();
+                Assert.Equal(2,rawMessages.Length);
+                Assert.Equal("system",rawMessages[0].GetProperty("role").GetString());
+                Assert.Equal("Respond in the language of the user's current message, unless they explicitly request another response language. For Chinese responses, use Traditional Chinese (Taiwan, zh-TW), not Simplified Chinese (zh-CN).",rawMessages[0].GetProperty("content").GetString());
+                Assert.Equal("user",rawMessages[1].GetProperty("role").GetString());
+                Assert.Equal("合成Raw作答",rawMessages[1].GetProperty("content").GetString());
+                Assert.False(payload.TryGetProperty("format",out _));
             }
             await h.Raw.ClearAll(actor,default);
             var stored=await f.Sql("SELECT string_agg(content,'') FROM case_analysis_messages WHERE session_id IN (SELECT id FROM case_analysis_sessions WHERE course_id=$1 AND student_id=$2)",f.Course,actor);
@@ -109,13 +115,13 @@ public partial class CaseAnalysisChatTests
         public InspectionTransport Transport=new();public RawChatSessions Raw;public OllamaRequestInspection Inspection;public CaseAnalysisChatController Controller;private HttpClient http;
         public InspectionHarness(Fixture fixture,Guid actor,string courseRole,bool preview=false)
         {
-            // A platform Professor enrolled only as a student must not receive a snapshot;
-            // a course TA with ordinary platform membership may inspect their own practice.
+            // Engineering administrators still need a real staff course role; a student membership cannot inspect.
             var platformStaff=courseRole=="student"||preview;
-            var context=new DefaultHttpContext{User=new ClaimsPrincipal(new ClaimsIdentity(new[]{new Claim(ClaimTypes.NameIdentifier,actor.ToString()),new Claim(ClaimTypes.Role,platformStaff?"Professor":"Member"),new Claim("can_teach",platformStaff.ToString())},"test"))};
+            var context=new DefaultHttpContext{User=new ClaimsPrincipal(new ClaimsIdentity(new[]{new Claim(ClaimTypes.NameIdentifier,actor.ToString()),new Claim(ClaimTypes.Role,"Administrator"),new Claim("can_teach",platformStaff.ToString())},"test"))};
+            context.Request.QueryString=new("?engineering=true");
             if(preview)context.Request.Headers[LearnerExperience.Header]="student";
             var accessor=new HttpContextAccessor{HttpContext=context};var experience=new LearnerExperience(accessor){CourseRole=courseRole};Inspection=new(accessor,experience);
-            var model=Microsoft.Extensions.Options.Options.Create(new OllamaOptions{Model="mock-model"});var options=Microsoft.Extensions.Options.Options.Create(new CaseChatOptions());
+            var model=Microsoft.Extensions.Options.Options.Create(CaseTestBudget.Deployed(new OllamaOptions{Model="mock-model"}));var options=Microsoft.Extensions.Options.Options.Create(CaseTestBudget.Deployed(new CaseChatOptions()));
             http=new(Transport){BaseAddress=new Uri("http://localhost:11434/")};
             var provider=new OllamaClient(http,model,Microsoft.Extensions.Logging.Abstractions.NullLogger<OllamaClient>.Instance,inspection:Inspection);
             var workflow=new CaseAnalysisChat(fixture.Db,provider,model,options,TimeProvider.System);Raw=new(TimeProvider.System,options,model);
@@ -149,7 +155,7 @@ public partial class CaseAnalysisChatTests
         var reply=history.Sessions.Single().Messages.Last();Assert.Equal(first,reply.ReplyTo);Assert.Single(reply.Annotations!);Assert.Equal(2,reply.Annotations![0].Start);
         f.Provider.Feedback="""{"feedback":"第二版回饋。","annotations":[{"start":0,"end":3,"text":"56歲","codes":["A1a"],"explanation":"年齡","status":"unverified"}]}""";
         await f.Workflow.Send(f.Course,f.Student,"premorbid",new(){RequestId=Guid.NewGuid(),Content="56歲",RevisesMessageId=first},default);
-        Assert.Equal(403,(await Assert.ThrowsAsync<CaseChatException>(()=>f.Workflow.ReviewHistory(f.Course,f.Teacher,f.Student,"premorbid",default))).StatusCode);
+        Assert.NotEmpty((await f.Workflow.ReviewHistory(f.Course,f.Teacher,f.Student,"premorbid",default)).Sessions);
         var persisted=await f.Workflow.History(f.Course,f.Student,"premorbid",default);
         Assert.Equal(new[]{"55歲","56歲"},persisted.Sessions.Single().Messages.Where(m=>m.Role=="assistant").Select(m=>m.Annotations!.Single().Text));
         await Assert.ThrowsAsync<PostgresException>(()=>f.Sql("UPDATE case_analysis_messages SET annotations='[]'::jsonb WHERE id=$1",reply.Id));
@@ -274,7 +280,7 @@ public partial class CaseAnalysisChatTests
         var send=f.Workflow.Send(f.Course,f.Student,"psychosocial",new(){RequestId=Guid.NewGuid(),Content="待回覆時退選"},default);await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
         await f.Sql("UPDATE course_members SET status='inactive' WHERE course_id=$1 AND user_id=$2",f.Course,f.Student);release.TrySetResult();
         Assert.Equal(404,(await Assert.ThrowsAsync<CaseChatException>(()=>send)).StatusCode);
-        Assert.Equal(403,(await Assert.ThrowsAsync<CaseChatException>(()=>f.Workflow.ReviewHistory(f.Course,f.Teacher,f.Student,"psychosocial",default))).StatusCode);
+        Assert.NotEmpty((await f.Workflow.ReviewHistory(f.Course,f.Teacher,f.Student,"psychosocial",default)).Sessions);
         Assert.Equal("failed",await f.Sql("SELECT response_status FROM case_analysis_messages m JOIN case_analysis_sessions s ON s.id=m.session_id WHERE s.course_id=$1 AND s.student_id=$2 AND m.role='user'",f.Course,f.Student));
         Assert.Equal(0L,await f.Sql("SELECT count(*) FROM case_analysis_messages m JOIN case_analysis_sessions s ON s.id=m.session_id WHERE s.course_id=$1 AND s.student_id=$2 AND m.role='assistant'",f.Course,f.Student));
         Assert.Equal(404,(await Assert.ThrowsAsync<CaseChatException>(()=>f.Workflow.History(f.Course,f.Student,"psychosocial",default))).StatusCode);
@@ -317,7 +323,7 @@ public partial class CaseAnalysisChatTests
     {
         await using var f=await Fixture.Create();var settings=Microsoft.Extensions.Options.Options.Create(new CaseChatOptions());var model=Microsoft.Extensions.Options.Options.Create(new OllamaOptions{Model="mock-model"});
         using var raw=new RawChatSessions(TimeProvider.System,settings,model);
-        var context=new DefaultHttpContext{User=new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier,f.Teacher.ToString())],"test"))};
+        var context=new DefaultHttpContext{User=new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier,f.Teacher.ToString()),new Claim(ClaimTypes.Role,"Administrator")],"test"))};
         var controller=new CaseAnalysisChatController(f.Workflow,raw,f.Provider,model,settings,new LearnerExperience(new HttpContextAccessor{HttpContext=context})){ControllerContext=new(){HttpContext=context}};
         var created=JsonSerializer.SerializeToElement(Assert.IsType<OkObjectResult>(await controller.CreateRaw(f.Course,default)).Value);var id=created.GetProperty("id").GetGuid();
         for(var turn=0;turn<3;turn++)Assert.IsType<OkObjectResult>(await controller.SendRaw(f.Course,id,new(){Content="Raw隔離問題"+turn},default));
@@ -333,7 +339,7 @@ public partial class CaseAnalysisChatTests
     {
         await using var f=await Fixture.Create();var settings=Microsoft.Extensions.Options.Options.Create(new CaseChatOptions());var model=Microsoft.Extensions.Options.Options.Create(new OllamaOptions{Model="mock-model"});
         using var raw=new RawChatSessions(TimeProvider.System,settings,model);
-        var context=new DefaultHttpContext{User=new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier,f.Teacher.ToString())],"test"))};
+        var context=new DefaultHttpContext{User=new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier,f.Teacher.ToString()),new Claim(ClaimTypes.Role,"Administrator")],"test"))};
         var controller=new CaseAnalysisChatController(f.Workflow,raw,f.Provider,model,settings,new LearnerExperience(new HttpContextAccessor{HttpContext=context})){ControllerContext=new(){HttpContext=context}};
         var created=JsonSerializer.SerializeToElement(Assert.IsType<OkObjectResult>(await controller.CreateRaw(f.Course,default)).Value);var id=created.GetProperty("id").GetGuid();
         var started=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);var release=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -388,11 +394,18 @@ public partial class CaseAnalysisChatTests
             foreach(var id in new[]{f.Teacher,f.Student,f.Peer,f.Ta})await f.Sql("INSERT INTO app_users(id,display_name) VALUES($1,'合成個案聊天帳號')",id);
             foreach(var id in new[]{f.Course,f.Other})await f.Sql("INSERT INTO courses(id,code,title,term_code,owner_user_id,status,case_analysis_enabled) VALUES($1,$2,'合成個案分析','115-1',$3,'active',true)",id,"CHAT-"+id.ToString("N"),f.Teacher);
             foreach(var (id,role) in new[]{(f.Teacher,"teacher"),(f.Student,"student"),(f.Peer,"student"),(f.Ta,"ta")})await f.Sql("INSERT INTO course_members(course_id,user_id,course_role) VALUES($1,$2,$3)",f.Course,id,role);
-            f.Workflow=new(f.Db,f.Provider,Microsoft.Extensions.Options.Options.Create(new OllamaOptions{Model="mock-model"}),Microsoft.Extensions.Options.Options.Create(new CaseChatOptions()),TimeProvider.System);
+            // Exercise full editable catalogs with the deployed context budget; boundary tests configure their own smaller limits.
+            using var profileConfiguration=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Configuration","Ollama","llama3.json")));
+            var context=profileConfiguration.RootElement.GetProperty("Ollama").GetProperty("AssessmentSampling").GetProperty("NumCtx").GetInt32();
+            var byteLimit=profileConfiguration.RootElement.GetProperty("CaseChat").GetProperty("MaxContextBytes").GetInt32();
+            f.Workflow=new(f.Db,f.Provider,Microsoft.Extensions.Options.Options.Create(new OllamaOptions{Model="mock-model",AssessmentSampling=new(){NumCtx=context}}),Microsoft.Extensions.Options.Options.Create(new CaseChatOptions{MaxContextBytes=byteLimit}),TimeProvider.System);
             return f;
         }
         public async ValueTask DisposeAsync()
         {
+            if(await Sql("SELECT EXISTS(SELECT 1 FROM case_formal_packages WHERE course_id=$1)",Course) is true){await Db.DisposeAsync();return;}
+            // Append-only review events are removed only by the owning test schema teardown.
+            if(await Sql("SELECT EXISTS(SELECT 1 FROM case_formal_review_events e JOIN case_formal_submissions f ON f.id=e.submission_id WHERE f.course_id=$1)",Course) is true){await Db.DisposeAsync();return;}
             await Sql("DELETE FROM audit_events WHERE entity_id=$1",Course);
             await Sql("DELETE FROM case_formal_submissions WHERE course_id=$1",Course);
             await Sql("DELETE FROM case_classification_rule_versions WHERE course_id=$1",Course);

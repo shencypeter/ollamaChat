@@ -40,7 +40,7 @@ public sealed partial class CaseAnalysisChat(NpgsqlDataSource source,IOllamaClie
         // Acquire the exclusive course lock first. Upgrading two independent SHARE
         // locks after Access would deadlock concurrent settings requests.
         await using(var gate=new NpgsqlCommand("SELECT id FROM courses WHERE id=$1 AND owner_user_id=$2 FOR UPDATE",conn))
-        {Add(gate,course,actor);if(await gate.ExecuteScalarAsync(ct) is not Guid)throw new CaseChatException(403,"只有本課程擁有者可設定個案分析功能。");}
+        {Add(gate,course,actor);if(await gate.ExecuteScalarAsync(ct) is not Guid)throw new CaseChatException(403,"只有本課程負責人可設定個案分析功能。");}
         var access=await Access(conn,course,actor,false,false,ct);
         if(access.Role!="teacher"||access.Status=="archived")throw new CaseChatException(403,"只有本課程教師可設定個案分析功能。");
         await using(var cmd=new NpgsqlCommand("UPDATE courses SET case_analysis_enabled=$2 WHERE id=$1",conn)){Add(cmd,course,enabled);await cmd.ExecuteNonQueryAsync(ct);}
@@ -52,10 +52,16 @@ public sealed partial class CaseAnalysisChat(NpgsqlDataSource source,IOllamaClie
         stage=AnalysisStageCatalog.Get(Stage(stage)).Key;var access=await Access(course,actor,false,ct);
         return page?.Paged==true?await ReadHistoryPage(course,actor,stage,access.Practice,page,ct):await ReadHistory(course,actor,stage,access.Practice,ct);
     }
-    public async Task<CaseStageHistory> ReviewHistory(Guid course,Guid actor,Guid student,string stage,CancellationToken ct)
+    public async Task<CaseStageHistory> ReviewHistory(Guid course,Guid actor,Guid student,string stage,CancellationToken ct,CaseHistoryQuery? page=null)
     {
-        stage=AnalysisStageCatalog.Get(Stage(stage)).Key;if(!(await Access(course,actor,false,ct)).CanReview)throw new CaseChatException(403,"你沒有本課個案分析紀錄的查閱權限。");
-        throw new CaseChatException(403,"學生 AI 分析草稿僅供本人查閱；請改由正式提交紀錄審閱作業。");
+        stage=AnalysisStageCatalog.Get(Stage(stage)).Key;
+        if((await Access(course,actor,false,ct)).Role!="teacher")throw new CaseChatException(403,"只有本課教師可查看學生 AI 作答歷程。");
+        await using(var conn=await source.OpenConnectionAsync(ct))
+        await using(var target=new NpgsqlCommand("SELECT EXISTS(SELECT 1 FROM course_members WHERE course_id=$1 AND user_id=$2 AND course_role='student' AND status='active') OR EXISTS(SELECT 1 FROM case_analysis_sessions WHERE course_id=$1 AND student_id=$2 AND NOT is_practice)",conn))
+        {Add(target,course,student);if(await target.ExecuteScalarAsync(ct) is not true)throw new CaseChatException(404,"找不到本課學生的 AI 作答歷程。");}
+        var result=page?.Paged==true?await ReadHistoryPage(course,student,stage,false,page,ct):await ReadHistory(course,student,stage,false,ct);
+        if((await Access(course,actor,false,ct)).Role!="teacher")throw new CaseChatException(403,"教師查閱權限已變更，請重新載入。");
+        return result;
     }
     private async Task<CaseStageHistory> ReadHistory(Guid course,Guid student,string stage,bool practice,CancellationToken ct)
     {

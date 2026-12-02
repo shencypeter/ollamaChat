@@ -57,7 +57,7 @@ it('creates paper exam settings through existing grade items with optional exam 
 it('students see only their published marks and no teacher controls',async()=>{
  const payload=book(false);payload.students=[payload.students[0]];payload.scores=[{itemId:'exam',studentId:'a',score:0,publishedScore:0,version:1}]
  const view=render(payload);await flushPromises()
- expect(view.text()).toContain('已發布');expect(view.text()).not.toContain('甲');expect(view.text()).not.toContain('乙')
+ expect(view.text()).toContain('已公布');expect(view.text()).not.toContain('甲');expect(view.text()).not.toContain('乙')
  expect(view.find('input').exists()).toBe(false);expect(view.find('[data-action="publish"]').exists()).toBe(false)
  view.unmount()
 })

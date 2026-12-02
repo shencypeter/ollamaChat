@@ -58,9 +58,9 @@ public sealed class StudioAdminController(NpgsqlDataSource source,StudioWorkflow
     [HttpPost("templates"),Authorize(Roles=PortalRoles.Administrator)]
     public async Task<IActionResult> SaveTemplate(StudioTemplateInput input,CancellationToken ct)
     {
-        if(string.IsNullOrWhiteSpace(input.Body))return BadRequest(new{error="模板不可空白。"});await using var conn=await source.OpenConnectionAsync(ct);await using var tx=await conn.BeginTransactionAsync(ct);
+        if(string.IsNullOrWhiteSpace(input.Body))return BadRequest(new{error="範本不可空白。"});await using var conn=await source.OpenConnectionAsync(ct);await using var tx=await conn.BeginTransactionAsync(ct);
         await using(var gate=new NpgsqlCommand("SELECT pg_advisory_xact_lock(741026008)",conn))await gate.ExecuteNonQueryAsync(ct);
-        await using(var version=new NpgsqlCommand("SELECT max(version_no) FROM studio_templates",conn)){if((int)(await version.ExecuteScalarAsync(ct))! != input.ExpectedVersion)return Conflict(new{error="模板已更新，請重新載入。"});}
+        await using(var version=new NpgsqlCommand("SELECT max(version_no) FROM studio_templates",conn)){if((int)(await version.ExecuteScalarAsync(ct))! != input.ExpectedVersion)return Conflict(new{error="範本已更新，請重新載入。"});}
         Guid id;await using(var cmd=new NpgsqlCommand("INSERT INTO studio_templates(version_no,body,created_by) SELECT max(version_no)+1,$1,$2 FROM studio_templates RETURNING id",conn)){cmd.Parameters.AddWithValue(input.Body);cmd.Parameters.AddWithValue(Actor);id=(Guid)(await cmd.ExecuteScalarAsync(ct))!;}
         await StudioWorkflow.Audit(conn,Actor,id,"studio.template.created",ct);await tx.CommitAsync(ct);return Ok(new{id});
     }

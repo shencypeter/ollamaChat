@@ -120,7 +120,7 @@ public sealed class CourseUnitsController(NpgsqlDataSource source, LearnerExperi
         if(input.UnitIds.Distinct().Count()!=input.UnitIds.Length)return BadRequest(new{error="單元排序不可重複。"});
         await using var conn=await source.OpenConnectionAsync(ct);await using var tx=await conn.BeginTransactionAsync(ct);if(await Role(conn,course,true,ct) is null)return Forbid();
         await using(var gate=new NpgsqlCommand("SELECT id FROM courses WHERE id=$1 FOR UPDATE",conn)){gate.Parameters.AddWithValue(course);await gate.ExecuteScalarAsync(ct);}
-        await using(var count=new NpgsqlCommand("SELECT count(*) FROM course_units WHERE course_id=$1 AND id=ANY($2)",conn)){count.Parameters.AddWithValue(course);count.Parameters.AddWithValue(input.UnitIds);if((long)(await count.ExecuteScalarAsync(ct))! != input.UnitIds.Length || input.UnitIds.Length!=(long)(await Scalar(conn,"SELECT count(*) FROM course_units WHERE course_id=$1",course,ct))!)return BadRequest(new{error="請提交本課程完整的單元排序。"});}
+        await using(var count=new NpgsqlCommand("SELECT count(*) FROM course_units WHERE course_id=$1 AND id=ANY($2)",conn)){count.Parameters.AddWithValue(course);count.Parameters.AddWithValue(input.UnitIds);if((long)(await count.ExecuteScalarAsync(ct))! != input.UnitIds.Length || input.UnitIds.Length!=(long)(await Scalar(conn,"SELECT count(*) FROM course_units WHERE course_id=$1",course,ct))!)return BadRequest(new{error="請提供本課程完整的單元排序。"});}
         await using var cmd=new NpgsqlCommand("UPDATE course_units u SET sort_order=x.ord,updated_at=now() FROM unnest($2::uuid[]) WITH ORDINALITY x(id,ord) WHERE u.course_id=$1 AND u.id=x.id",conn);cmd.Parameters.AddWithValue(course);cmd.Parameters.AddWithValue(input.UnitIds);await cmd.ExecuteNonQueryAsync(ct);
         await Audit(conn,course,"course.units.reordered",ct);await tx.CommitAsync(ct);return NoContent();
     }
@@ -156,7 +156,7 @@ public sealed class CourseUnitsController(NpgsqlDataSource source, LearnerExperi
         try{await CourseUnitActivityOrder.LockAsync(conn,course,[id],ct);}catch(ArgumentException){return NotFound();}
         var existing=(await Activities(conn,course,true,id,ct)).Select(item=>new ActivityKey(item.Kind,item.Id)).ToArray();
         static string Key(ActivityKey item)=>$"{(item.Kind is "quiz" or "assignment"?"assignment":item.Kind)}:{item.Id}";
-        if(existing.Length!=requested.Count || !existing.Select(Key).Order().SequenceEqual(requested.Select(Key).Order()))return BadRequest(new{error="請提交此單元完整且不重複的活動排序。"});
+        if(existing.Length!=requested.Count || !existing.Select(Key).Order().SequenceEqual(requested.Select(Key).Order()))return BadRequest(new{error="請提供此單元完整且不重複的活動排序。"});
         try{await CourseUnitActivityOrder.ReorderAsync(conn,course,id,requested,ct);}catch(ArgumentException e){return BadRequest(new{error=e.Message});}
         await Audit(conn,id,"course.unit.activities_reordered",ct);await tx.CommitAsync(ct);return NoContent();
     }

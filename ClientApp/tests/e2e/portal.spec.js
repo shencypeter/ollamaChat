@@ -42,7 +42,7 @@ test('authentication, CSRF, course membership and role restrictions use the real
 
 test('Vue workspace supports themes, roles, all assessment modes, structured feedback and mobile',async({page})=>{
   const errors=[];page.on('pageerror',error=>errors.push(error.message))
-  await page.goto('/login');await page.getByLabel('電子郵件',{exact:true}).fill(professor.email);await page.getByLabel('密碼',{exact:true}).fill(state.password);await page.getByRole('button',{name:'登入工作區',exact:true}).click()
+  await page.goto('/login');await page.getByLabel('電子郵件',{exact:true}).fill(professor.email);await page.getByLabel('密碼',{exact:true}).fill(state.password);await page.getByRole('button',{name:'登入系統',exact:true}).click()
   await expect(page.getByRole('heading',{name:'試教授，歡迎回來'})).toBeVisible()
   await page.screenshot({path:'test-results/overview-light.png',fullPage:true,animations:'disabled'})
   await page.getByRole('button',{name:'切換深色模式'}).click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark')
@@ -59,7 +59,7 @@ test('Vue workspace supports themes, roles, all assessment modes, structured fee
   await page.getByRole('tab',{name:'一般對話'}).click();await expect(page.getByRole('heading',{name:'從一個好問題開始'})).toBeVisible()
   await page.getByRole('textbox',{name:'傳送訊息',exact:true}).fill('對話測試問題');await page.getByRole('button',{name:'傳送訊息',exact:true}).click();await expect(page.getByText('對話測試回應',{exact:true})).toBeVisible()
   await page.getByRole('button',{name:'切換深色模式'}).click();await page.screenshot({path:'test-results/ai-chat-dark.png',fullPage:true,animations:'disabled'})
-  await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'開啟導覽'}).click();await page.getByRole('navigation',{name:'工作區導覽'}).getByRole('link',{name:'我的課程'}).click();await expect(page.getByRole('heading',{name:'教學與學習，從這裡展開。'})).toBeVisible()
+  await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'開啟導覽'}).click();await page.getByRole('navigation',{name:'平台導覽'}).getByRole('link',{name:'我的課程'}).click();await expect(page.getByRole('heading',{name:'教學與學習，從這裡展開。'})).toBeVisible()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true)
   await page.screenshot({path:'test-results/mobile-dark.png',fullPage:true,animations:'disabled'});expect(errors).toEqual([])
 })

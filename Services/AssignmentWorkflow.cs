@@ -265,7 +265,7 @@ public sealed partial class AssignmentWorkflow(NpgsqlDataSource source, TimeProv
     {
         await using var conn=await source.OpenConnectionAsync(ct);var a=await Load(conn,id,actor,false,ct);AssignmentPolicy.RequireStaff(a.CourseRole);
         await using var cmd=new NpgsqlCommand("SELECT student_user_id FROM submissions WHERE id=$1 AND assignment_id=$2 AND status='submitted' AND student_user_id IS NOT NULL AND NOT is_practice",conn);Add(cmd,submission);Add(cmd,id);
-        if(await cmd.ExecuteScalarAsync(ct) is not Guid student)throw new AssignmentWorkflowException(404,"找不到已提交的作答。");
+        if(await cmd.ExecuteScalarAsync(ct) is not Guid student)throw new AssignmentWorkflowException(404,"找不到已繳交的作答。");
         return await LoadSubmission(conn,a,student,ct);
     }
 }

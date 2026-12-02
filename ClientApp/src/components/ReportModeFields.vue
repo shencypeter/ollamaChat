@@ -13,7 +13,7 @@ async function loadGroups(){
 onMounted(loadGroups)
 </script>
 <template>
- <p class="field-hint">檔案繳交作業目前僅接受 PDF，單檔最多 20 MB；其他格式請先轉換為 PDF。</p>
+ <p class="field-hint">檔案作業目前僅接受 PDF，單檔最多 20 MB；其他格式請先轉換為 PDF。</p>
  <label>繳交方式<select v-model="form.submissionMode"><option value="individual">個人作業</option><option value="group">小組作業</option></select></label>
  <label class="choice-label"><input type="checkbox" v-model="form.allowLate"><span class="choice-text">允許截止後補交</span></label>
  <fieldset v-if="form.submissionMode==='group'" class="report-group-options">

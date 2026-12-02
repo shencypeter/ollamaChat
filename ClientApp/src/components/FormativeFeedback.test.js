@@ -33,7 +33,7 @@ describe('private formative feedback', () => {
     api.mockResolvedValueOnce([]).mockImplementationOnce(() => new Promise((_, fail) => { reject = fail }))
     wrapper = mount(FormativeFeedback, { props }); await flushPromises(); await wrapper.get('button').trigger('click')
     expect(api).toHaveBeenLastCalledWith('/assignments/a/questions/q/ai-feedback', { method: 'POST', body: { expectedVersion: 1, answerRevisionId: 'r1' } })
-    expect(wrapper.text()).toContain('你仍可修改、儲存或直接提交'); reject(new Error('timeout')); await flushPromises()
+    expect(wrapper.text()).toContain('你仍可修改、儲存或直接繳交'); reject(new Error('timeout')); await flushPromises()
     expect(wrapper.text()).toContain('草稿仍保留'); expect(wrapper.props('editorText')).toBe('saved')
   })
   it('displays persisted failures and never renders staff inspection or raw response fields', async () => {
@@ -52,7 +52,7 @@ describe('student submission actions', () => {
   it('removes draft and submission actions in student preview', async () => {
     api.mockImplementation(path => Promise.resolve(path === '/assignments/a' ? { id: 'a', courseId: 'c', courseRole: 'student', courseStatus: 'active', status: 'published', isPractice: true, title: 'synthetic', questions: [question] } : path.endsWith('/my-submission') ? own : []))
     wrapper = mount(AssignmentView, { global: { stubs: { RouterLink: { template: '<a><slot /></a>' }, TeachingPanel: true } } }); await flushPromises()
-    const submit = wrapper.findAll('button').find(b => b.text() === '提交給教師／助教')
+    const submit = wrapper.findAll('button').find(b => b.text() === '繳交給教師／助教')
     expect(submit).toBeUndefined();expect(wrapper.findAll('button').some(b=>b.text()==='儲存草稿')).toBe(false)
     expect(wrapper.findAll('button').some(b => b.text() === '請 AI 提供回饋')).toBe(false)
   })
@@ -61,8 +61,8 @@ describe('student submission actions', () => {
     wrapper = mount(AssignmentView, { global: { stubs: { RouterLink: { template: '<a><slot /></a>' }, TeachingPanel: true } } }); await flushPromises()
     const buttons = wrapper.findAll('button'); expect(buttons.some(b => b.text() === '儲存草稿')).toBe(true); expect(buttons.some(b => b.text() === '請 AI 提供回饋')).toBe(false)
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
-    await buttons.find(b => b.text() === '提交給教師／助教').trigger('click')
-    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('提交後不可修改'))
+    await buttons.find(b => b.text() === '繳交給教師／助教').trigger('click')
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('繳交後不可修改'))
     expect(api.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(0)
   })
   it('warns for stale feedback while never requiring a successful AI grade', () => {

@@ -50,7 +50,7 @@ it('shows a separate accessible remove action only for explicitly removable atte
  const v=view({options:[{...options[0],removable:true},{...options[1],removable:false},options[2]]})
  const remove=v.get('[data-remove-round="new"]')
  expect(remove.element.tagName).toBe('BUTTON');expect(remove.text()).toBe('×')
- expect(remove.attributes('aria-label')).toBe('將 #3 移至垃圾桶');expect(remove.attributes('title')).toBe('移至垃圾桶')
+ expect(remove.attributes('aria-label')).toBe('刪除 #3');expect(remove.attributes('title')).toBe('刪除作答')
  expect(remove.element.parentElement).toBe(v.get('[data-round="new"]').element.parentElement)
  expect(v.find('[data-round] [data-remove-round]').exists()).toBe(false)
  expect(v.find('[data-remove-round="middle"]').exists()).toBe(false)

@@ -32,7 +32,7 @@ it('retains successful teacher work when another course fails and excludes archi
     if (path.includes('/bad/')) throw new Error('服務中斷')
     if (path.includes('/questions')) return { items: [] }
     if (path.includes('/curriculum')) return { activities: [{ id: 'a', title: '文字作業', kind: 'assignment', status: 'published' }] }
-    return [{ id: 's', studentName: '合成測試學員', gradingStatus: 'pending_essay', submittedAt: '2026-11-13T01:00:00Z' }]
+    return [{ id: 's', studentName: '合成測試學生', gradingStatus: 'pending_essay', submittedAt: '2026-11-13T01:00:00Z' }]
   }, true)
   expect(data.pending[0]).toMatchObject({ title: '文字作業', count: 1, url: '/courses/ok/assignments/a' })
   expect(data.unavailable).toMatchObject({ grading: true, discussions: true })

@@ -13,6 +13,9 @@ namespace AiTeachingAssistant.Controllers;
 public sealed class CaseAnalysisChatController(CaseAnalysisChat workflow,RawChatSessions raw,IOllamaClient provider,IOptions<OllamaOptions> model,IOptions<CaseChatOptions> options,LearnerExperience experience,OllamaRequestInspection? inspection=null,ICaseChatModels? models=null):ControllerBase
 {
     private Guid Actor=>Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private bool Administrator=>User.Identity?.IsAuthenticated==true&&User.IsInRole(PortalRoles.Administrator);
+    private bool Engineering=>Administrator&&Request.Query.TryGetValue("engineering",out var value)&&value.Count==1&&bool.TryParse(value[0],out var enabled)&&enabled;
+    private void RequireRawUser(){if(User.Identity?.IsAuthenticated!=true)throw new CaseChatException(403,"請先登入後使用 AI 對話測試。");}
     private async Task<IActionResult> Run(Func<Task<object>> action,Guid? failureCourse=null,CancellationToken ct=default)
     {
         try{return Ok(await action());}
@@ -24,7 +27,7 @@ public sealed class CaseAnalysisChatController(CaseAnalysisChat workflow,RawChat
                 {
                     // Recheck course role after the failing call; platform role alone
                     // cannot expose diagnostics or a captured request in student POV.
-                    var staff=!experience.IsPractice&&(await workflow.Access(failureCourse.Value,Actor,false,ct)).Practice;
+                    var staff=Engineering&&!experience.IsPractice&&(await workflow.Access(failureCourse.Value,Actor,false,ct)).Practice;
                     if(!staff)inspection?.DisableConversationCapture();
                     else if(error.Diagnostic is not null||error.StatusCode>=500)
                         return StatusCode(error.StatusCode,new{error=error.Message,diagnostic=error.Diagnostic??new CaseChatFailure("unknown_failure","系統未取得可進一步辨識的失敗原因；未確認模型拒答。"),requestInspection=await AuthorizedInspection(failureCourse.Value,ct)});
@@ -37,12 +40,13 @@ public sealed class CaseAnalysisChatController(CaseAnalysisChat workflow,RawChat
     private void WritableView(){if(experience.IsPractice)throw new CaseChatException(403,"學生視角預覽為唯讀，請返回教師模式試聊。");}
     private async Task PrepareInspection(Guid course,string version,CancellationToken ct)
     {
+        if(!Engineering||experience.IsPractice){inspection?.DisableConversationCapture();return;}
         if(inspection is not null)inspection.EnableConversationCapture(await workflow.Access(course,Actor,true,ct),version);
     }
     private async Task<OllamaInspection?> AuthorizedInspection(Guid course,CancellationToken ct)
     {
         if(inspection?.Current is not {} captured)return null;
-        if(experience.IsPractice||!(await workflow.Access(course,Actor,false,ct)).Practice){inspection.DisableConversationCapture();return null;}
+        if(!Engineering||experience.IsPractice||!(await workflow.Access(course,Actor,false,ct)).Practice){inspection.DisableConversationCapture();return null;}
         return captured;
     }
     private async Task<object> WithInspection(Guid course,CaseStageHistory result,CancellationToken ct)
@@ -55,9 +59,10 @@ public sealed class CaseAnalysisChatController(CaseAnalysisChat workflow,RawChat
         var access=await workflow.Access(course,Actor,false,ct,false);
         var canChooseModel=models is not null&&access.Practice&&access.Enabled&&access.Status=="active"&&!experience.IsPractice;
         return new{enabled=access.Enabled,canChat=access.Enabled&&access.Status=="active"&&!experience.IsPractice,canReview=access.Enabled&&access.CanReview&&!experience.IsPractice,modelName=model.Value.Model,canChooseModel,modelProfiles=canChooseModel?models!.Profiles:null,defaultModelProfile=model.Value.Profile,
-            stages=AnalysisStageCatalog.All.Where(s=>s.Stage!=AnalysisStage.GeneralChat).Select(s=>new{s.Key,s.Label}),classifications=await workflow.Classifications(course,Actor,ct),maximumMessageCharacters=options.Value.MaxMessageCharacters,isPractice=access.Practice,canInspectRequests=access.Practice&&!experience.IsPractice,
+            stages=AnalysisStageCatalog.All.Where(s=>s.Stage!=AnalysisStage.GeneralChat).Select(s=>new{s.Key,s.Label}),classifications=await workflow.Classifications(course,Actor,ct),writingGuidance=await workflow.WritingGuides(course,Actor,ct),maximumMessageCharacters=options.Value.MaxMessageCharacters,isPractice=access.Practice,canInspectRequests=access.Practice&&Engineering&&!experience.IsPractice,
             canUseTesting=access.Practice&&!experience.IsPractice,canSubmitFormal=access.Role=="student"&&access.Enabled&&access.Status=="active"&&!experience.IsPractice,canMaintainRules=access.Role=="teacher"&&access.Status!="archived"&&!experience.IsPractice,
-            canReviewFormal=access.Enabled&&(access.Role=="teacher"||access.Role=="ta"&&!access.Restrictions.Contains("grading"))&&!experience.IsPractice};
+            canReviewFormal=access.Enabled&&(access.Role=="teacher"||access.Role=="ta"&&!access.Restrictions.Contains("grading"))&&!experience.IsPractice,
+            canReviewDrafts=access.Enabled&&access.Role=="teacher"&&!experience.IsPractice};
     });
     public sealed class SettingsInput{public bool Enabled{get;set;}}
     [HttpPut("settings")]
@@ -79,34 +84,54 @@ public sealed class CaseAnalysisChatController(CaseAnalysisChat workflow,RawChat
     [HttpGet("submissions")]
     public Task<IActionResult> FormalSubmissions(Guid course,CancellationToken ct)=>Run(async()=>{WritableView();return await workflow.FormalSubmissions(course,Actor,ct);});
     [HttpPost("submissions")]
-    public Task<IActionResult> SubmitFormal(Guid course,CaseFormalSubmissionInput input,CancellationToken ct)=>Run(async()=>{WritableView();return await workflow.SubmitFormal(course,Actor,input,ct);});
+    public Task<IActionResult> SubmitFormal(Guid course,CaseFormalSubmissionInput input,CancellationToken ct)=>LegacyFormalWrite();
     [CourseCapability("grading"),HttpPost("submissions/{submission:guid}/return")]
-    public Task<IActionResult> ReturnFormal(Guid course,Guid submission,CaseFormalReturnInput input,CancellationToken ct)=>Run(async()=>{WritableView();return await workflow.ReturnFormal(course,Actor,submission,input.Reason,ct);});
+    public Task<IActionResult> ReturnFormal(Guid course,Guid submission,CaseFormalReturnInput input,CancellationToken ct)=>LegacyFormalWrite();
+    [CourseCapability("grading"),HttpPost("submissions/{submission:guid}/accept")]
+    public Task<IActionResult> AcceptFormal(Guid course,Guid submission,CaseFormalReviewInput input,CancellationToken ct)=>LegacyFormalWrite();
+    [CourseCapability("grading"),HttpPost("submissions/{submission:guid}/comments")]
+    public Task<IActionResult> CommentFormal(Guid course,Guid submission,CaseFormalReviewInput input,CancellationToken ct)=>LegacyFormalWrite();
+    private Task<IActionResult> LegacyFormalWrite()=>Task.FromResult<IActionResult>(StatusCode(409,new{error="單階段繳交與審閱已停止，請改用 ABCD 彙整繳交及整份審閱。"}));
+
+    [HttpGet("packages")]
+    public Task<IActionResult> Packages(Guid course,CancellationToken ct)=>Run(async()=>{WritableView();return await workflow.FormalPackages(course,Actor,ct);});
+    [HttpGet("packages/choices/{message:guid}")]
+    public Task<IActionResult> PackageChoice(Guid course,Guid message,CancellationToken ct)=>Run(async()=>{WritableView();return await workflow.PackageChoice(course,Actor,message,ct);});
+    [HttpPost("packages")]
+    public Task<IActionResult> SubmitPackage(Guid course,CaseFormalPackageInput input,CancellationToken ct)=>Run(async()=>{WritableView();return await workflow.SubmitPackage(course,Actor,input,ct);});
+    [CourseCapability("grading"),HttpPost("packages/{package:guid}/return")]
+    public Task<IActionResult> ReturnPackage(Guid course,Guid package,CaseFormalPackageReturnInput input,CancellationToken ct)=>Run(async()=>{WritableView();return await workflow.ReturnPackage(course,Actor,package,input.Reason,ct,input.ExpectedDraftVersion);});
+    [CourseCapability("grading"),HttpPost("packages/{package:guid}/accept")]
+    public Task<IActionResult> AcceptPackage(Guid course,Guid package,CaseFormalPackageReviewInput input,CancellationToken ct)=>Run(async()=>{WritableView();return await workflow.ReviewPackage(course,Actor,package,new(){RequestId=input.RequestId,Comment=input.Comment},true,ct,input.ExpectedDraftVersion);});
+    [CourseCapability("grading"),HttpPut("packages/{package:guid}/draft")]
+    public Task<IActionResult> SavePackageDraft(Guid course,Guid package,CaseFormalPackageDraftInput input,CancellationToken ct)=>Run(async()=>{WritableView();return await workflow.SavePackageDraft(course,Actor,package,input,ct);});
+    [CourseCapability("grading"),HttpPost("packages/{package:guid}/comments")]
+    public Task<IActionResult> CommentPackage(Guid course,Guid package,CaseFormalReviewInput input,CancellationToken ct)=>Run(async()=>{WritableView();return await workflow.ReviewPackage(course,Actor,package,input,false,ct);});
 
     [EnableRateLimiting("case-chat"),HttpPost("raw/sessions")]
     public Task<IActionResult> CreateRaw(Guid course,CancellationToken ct,[FromBody(EmptyBodyBehavior=Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Allow)] CaseChatModelSelection? selection=null)=>Run(async()=>{
-        WritableView();var access=await workflow.Access(course,Actor,true,ct);if(!access.Practice)throw new CaseChatException(403,"純聊天測試僅供本課教師與助教使用。");CaseChatModelChoice? choice=null;
+        RequireRawUser();WritableView();var access=await workflow.Access(course,Actor,true,ct);if(!access.Practice)throw new CaseChatException(403,"純聊天測試需要本課教師或助教權限。");CaseChatModelChoice? choice=null;
         if(selection?.ModelProfile is {} key){choice=models?.Select(key).Choice??throw new CaseChatException(503,"此環境暫時無法選擇其他模型。");}
         return new{id=raw.Create(course,Actor,choice)};
     });
     [EnableRateLimiting("case-chat"),HttpPost("raw/sessions/{session:guid}/messages"),RequestSizeLimit(64*1024)]
     public Task<IActionResult> SendRaw(Guid course,Guid session,RawChatInput input,CancellationToken ct)=>Run(async()=>{
-        WritableView();var access=await workflow.Access(course,Actor,true,ct);if(!access.Practice)throw new CaseChatException(403,"純聊天測試僅供本課教師與助教使用。");var choice=raw.GetChoice(course,Actor,session);
+        RequireRawUser();WritableView();var access=await workflow.Access(course,Actor,true,ct);if(!access.Practice)throw new CaseChatException(403,"純聊天測試需要本課教師或助教權限。");var choice=raw.GetChoice(course,Actor,session);
         var runtime=input.ModelProfile is {} key?models?.Select(key)??throw new CaseChatException(503,"此環境暫時無法選擇其他模型。")
             :choice is null?null:models?.FromChoice(choice)??throw new CaseChatException(503,"此環境暫時無法選擇其他模型。");
         var selectedProvider=runtime?.Provider??provider;
         await PrepareInspection(course,"raw-chat-no-system",ct);
-        return await WithInspection(course,await raw.Send(course,Actor,session,input.Content,selectedProvider,ct,async token=>{var current=await workflow.Access(course,Actor,true,token);if(current.Practice!=access.Practice)throw new CaseChatException(403,"課程角色已變更，未保留純聊天回覆。");},runtime?.Choice),ct);
+        return await WithInspection(course,await raw.Send(course,Actor,session,input.Content,selectedProvider,ct,async token=>{RequireRawUser();var current=await workflow.Access(course,Actor,true,token);if(current.Practice!=access.Practice)throw new CaseChatException(403,"課程角色已變更，未保留純聊天回覆。");},runtime?.Choice),ct);
     },course,ct);
     // Deletion is bound to the authenticated owner even after withdrawal. It never
     // exposes content and must remain possible when course access was revoked.
     [HttpDelete("raw/sessions/{session:guid}")]
-    public Task<IActionResult> ClearRaw(Guid course,Guid session,CancellationToken ct)=>Run(async()=>{await raw.Clear(course,Actor,session,ct);return new{cleared=true};});
+    public Task<IActionResult> ClearRaw(Guid course,Guid session,CancellationToken ct)=>Run(async()=>{RequireRawUser();await raw.Clear(course,Actor,session,ct);return new{cleared=true};});
     [HttpDelete("raw/sessions")]
-    public Task<IActionResult> ResetRaw(CancellationToken ct)=>Run(async()=>{await raw.ClearAll(Actor,ct);return new{cleared=true};});
+    public Task<IActionResult> ResetRaw(CancellationToken ct)=>Run(async()=>{RequireRawUser();await raw.ClearAll(Actor,ct);return new{cleared=true};});
 
     [CourseCapability("statistics"),HttpGet("records")]
     public Task<IActionResult> Records(Guid course,CancellationToken ct)=>Run(async()=>{if(experience.IsPractice)throw new CaseChatException(403,"預覽不可查閱學生紀錄。");return new{students=await workflow.Records(course,Actor,ct)};});
     [CourseCapability("statistics"),HttpGet("records/{student:guid}/{stage}")]
-    public Task<IActionResult> StudentHistory(Guid course,Guid student,string stage,CancellationToken ct)=>Run(async()=>{if(experience.IsPractice)throw new CaseChatException(403,"預覽不可查閱學生紀錄。");return await workflow.ReviewHistory(course,Actor,student,stage,ct);});
+    public Task<IActionResult> StudentHistory(Guid course,Guid student,string stage,CancellationToken ct,[FromQuery] CaseHistoryQuery? query=null)=>Run(async()=>{if(experience.IsPractice)throw new CaseChatException(403,"預覽不可查閱學生紀錄。");return await workflow.ReviewHistory(course,Actor,student,stage,ct,query);});
 }

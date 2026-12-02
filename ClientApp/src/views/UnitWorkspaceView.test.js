@@ -17,7 +17,7 @@ function render(){return mount(UnitWorkspaceView,{global:{stubs:{RouterLink:{nam
 
 it('shows a mixed activity path and canonical links',async()=>{
  const view=render();await flushPromises();expect(view.text()).toContain('資料探索');expect(view.text()).toContain('探索講義');expect(view.text()).toContain('概念檢核');expect(view.text()).toContain('分析報告')
- expect(view.findAllComponents({name:'RouterLink'}).map(x=>x.props('to'))).toEqual(expect.arrayContaining(['/courses/c','/courses/c/materials/m','/courses/c/quizzes/q','/courses/c/reports/r']))
+ expect(view.findAllComponents({name:'RouterLink'}).map(x=>x.props('to'))).toEqual(expect.arrayContaining(['/courses/c?section=home','/courses/c/materials/m','/courses/c/quizzes/q','/courses/c/reports/r']))
 })
 
 it('reorders the complete activity list for a teacher',async()=>{
@@ -39,5 +39,5 @@ it('preserves unrestricted assistant activity creation without unit reordering',
 })
 
 it('shows a safe return when the unit cannot be loaded',async()=>{
- api.mockRejectedValue(new Error('找不到單元'));const view=render();await flushPromises();expect(view.text()).toContain('找不到單元');expect(view.findComponent({name:'RouterLink'}).props('to')).toBe('/courses/c')
+ api.mockRejectedValue(new Error('找不到單元'));const view=render();await flushPromises();expect(view.text()).toContain('找不到單元');expect(view.findComponent({name:'RouterLink'}).props('to')).toBe('/courses/c?section=home')
 })

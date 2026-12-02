@@ -1,3 +1,369 @@
+## 2026-12-01 教師審閱操作左右分組（現行）
+
+教師評語輸入區下方，「暫存評語」靠左；「確認完成／退回」成組靠右，保持成功綠勾與危險紅叉。窄畫面可換行，正式審閱操作維持右對齊。只改CaseFormalPackages結構與CSS，私人暫存、發布、停用條件及權限不變。
+
+16項彙整Vue、3項Chrome桌面／手機深色模式完整流程與響應版面、Vite build及diff check通過；瀏覽器驗證暫存左緣、退回右緣及操作位於textarea下方。7173實際JS路徑及SHA256與新建置一致，不重啟、不另開環境，無DB／API／模型變更，未commit／push。同步更新三份.ai與既有彙整規格；既有bundle大小提示保留。
+
+## 2026-12-01 教師審閱按鈕色彩與圖示（現行）
+
+正式繳交的教師審閱操作「確認完成」採成功綠底白字與勾號，「退回」採危險紅底白字與叉號，沿用已安裝的 Lucide 圖示；桌面、手機及深色模式保持清楚辨識。既有暫存評語、確認／退回流程、停用條件與權限保持，只調整顯示。
+
+16項彙整Vue、3項Chrome桌面／手機完整審閱流程及響應版面、Vite build與diff check通過；既有bundle大小提示保持。Chrome同時檢查圖示及按鈕實際色彩。7173實際JS路徑及SHA256等於最新建置，不重啟、不另開環境，無後端／DB／Migration／模型變更，未commit／push。同步更新三份.ai及既有彙整規格。
+
+## 2026-12-01 補正：決定前的舊評語也只供教師回填（現行）
+
+依使用者再次確認，接受／退回前的教師評語僅為可覆寫的暫存，不可出現在學生API或訊息歷史。唯讀盤點實際DB發現2筆submitted作業仍有舊機制的comment紀錄（只查數量，未輸出文字），因此補強舊資料讀取，而不只保護新私人草稿。
+
+FormalPackages依原sequence_no判斷審閱時間順序：第一次正式accepted／returned之前的comment一律不放進師生Reviews；尚待審閱且沒有新reviewDraft時，只對有權教師／助教以最後一筆舊comment回填ReviewDraft(version0)。第一次暫存寫入原私人草稿表，之後仍以package_id主鍵更新同一行，不累加評語訊息。正式確認／退回發布當次textarea最終內容；先前暫存文字不因有了正式決定而重新冒到學生歷史。已經正式決定之後才寫下的舊公開附註仍保持原可見性。原始舊資料完全不刪／不改、不另建Migration或回填真實資料，教師可持續覆寫私人草稿；內部version只用於競態防護。
+
+新增非空舊comment測試先紅，確認原API確有暴露；修正後168項相關隔離DB／授權／快照／Dashboard測試全過，含同時間不同sequence、教師回填、學生序列化不含文字、反覆暫存只有一行、決定只公開最後評語及正式決定後的舊附註保留。16項彙整Vue及3項Chrome桌面／手機完整流程通過；C#測試0警告錯誤、正常VS/MSBuild含Vite與diffcheck通過，既有bundle提示保持。隔離schema已清除。
+
+核對並停止原專案7173 PID33332，原bin hidden重啟唯一7173 PID33892；登入200、bundle與新建置一致、stderr空。只有後端讀取投影與測試／規格補正，無生產資料寫入／Migration／模型變更，不另開環境、未代交／代審或commit／push。重啟清除Raw暫存，持久歷史保持。這節取代前節未區分正式決定前後之舊comment可見性的描述。
+
+## 2026-12-01 Review：最新作答預覽、私人評語與首頁分流（現行）
+
+依12/01會議附件，學生「彙整繳交」改「繳交預覽」：沿原四／二／一欄直接顯示伺服器解析的ABCD最新未刪除作答、編號及時間，移除手選下拉。最新作答本身須完成AI回饋（失敗／等待中不默默退回較舊成功版）。前端送expectedLatest freshness map，後端自行解析最新並拒絕舊非空Selections；過期預覽409。歷史瀏覽、Diff、修改此版本產生新作答及不可變package快照保持；退回後只修A即自動更新A、沿用BCD。未送出的本頁文字不算持久化最新作答。
+
+每次繳交新增一份可更新的私人教師評語草稿，供原有權審閱的教師／助教共用，expectedVersion避免覆蓋。暫存不改submitted、不增加公開review事件、不改待辦／通知，學生DTO完全省略reviewDraft。確認完成／退回同交易發布目前textarea內容並清除草稿；退回原因仍必填。已有草稿時省略expectedDraftVersion也409，防舊客戶端刪掉別人新草稿；無草稿舊呼叫相容。舊公開comment/review歷史不刪、不回填為草稿，舊comments寫API409引導暫存。草稿回填、ABCD切換保留、父層同步同一學生不清空、409保留輸入及重新載入前捨棄確認均已驗證。
+
+048_case_package_review_drafts.sql僅新增私人草稿表及完整性觸發器；原review表為append-only無法用作單筆可改草稿，沒有重建或清空既有DB。實際仍PostgreSQL／SQL Migration，非附件泛稱SQLServer／EF。已套用現有DB048；既有course/member/assignment/submission/grade/chat/formal/rule資料fingerprints前後相同，新表沒有虛構草稿。
+
+教師首頁上方分開「個案分析待審閱／一般作業待批改／課程問答待回覆」，新teaching-summary由伺服器依成員、課程、TA評分權及學期計算；個案卡位於首屏並直接連待審學生指定版本。Tasks沿原最新submitted投影，draft仍待審，accepted／returned未重交排除，重交增加；活動歷史保留正式事件，draft不列入。中英文Dashboard資源同步，/tasks的firstTaskUrl不受目前分頁影響。
+
+個案介面文案去除重複「整份」，教師查閱入口稱「歷史作答」，真正AI回饋名稱保留。四種助教設定modal關閉鈕移footer，原儲存／還原／驗證／焦點保持。Ollama空回覆、格式／請求／截斷／重複等既有驗證與重試沿用；有效已完成但annotations=[]新增中性說明，不判學生不合格、不按速度判錯。Prompt、四模型profile及原文標註解析不改。
+
+驗證：587全Vue通過；484一般後端通過／134 DB opt-in略過，另167相關隔離DB／授權／來源／提示／Dashboard回歸全過（與一般有重疊不相加）。048非空升級及rerun保持歷史fingerprints與公開舊comment、不虛構draft；隔離schema已清除。42項Chrome師生桌面／手機／歷史／完整流程全過，另3項重跑含截圖（重疊），Dashboard及預覽已視檢。原過時單階段寫入E2E改為保留歷史唯讀的回歸，新ABCD E2E接手正式生命週期。C#測試／helper0警告錯誤、正常VS/MSBuild含Vite通過，既有bundle提示保持，diffcheck通過。
+
+核對並停止原7173專案PID30556，套048及正常重建後原bin hidden重啟唯一7173 PID33332；login200、匿名summary/packages401、live JS路徑／SHA256等於最新bundle、stderr空。沒有另開環境；重啟清除Raw暫存，DB歷史保持。沒有真實模型呼叫、真實課程代交／代審或commit／push；教授臨床判斷及12/15真實帳號UAT待人工驗收。詳[需求對照與交付](../docs/review-2026-12-01.md)。同步更新規格／角色／用語及本次計畫，歷史舊決策保留。
+
+## 2026-12-01 學生 ABCD 彙整選版響應欄位（現行）
+
+依使用者要求，學生彙整繳交的四階段版本選擇與原文預覽改為獨立格狀群組，寬畫面四欄，中等寬度 A／B、C／D 兩列，窄畫面單欄。依彙整區實際可用寬度（具名 CSS container query）決定欄數，不單看螢幕，保留側邊欄時也不擠壓長文。可用寬度大於1100px四欄、620–1100px兩欄、620px以下單欄；卡片保留完整純文字換行、原版本選單與自動預覽。整份狀態及繳交按鈕留在格狀群組下方，不混入任何單階段欄。
+
+只有 CaseFormalPackages 學生選版區的結構／CSS 改動，教師名冊及正式快照版面不變，選版、四階段就緒、整份提交／退回／重交規則、API、授權及DB均不變。15項既有彙整Vue與3項Chrome通過，含桌面／手機整份生命週期，以及1920四欄、1440兩欄、900／390窄容器單欄、縮放保留四份選版與預覽、不自動提交、不橫向溢出；兩種欄數截圖已視檢。先紅確認原一欄，再綠驗證新排版；測試將900px期望調為依側欄後實際窄容器的一欄，保持可讀性。Vite build與diff check通過，既有bundle提示保持。7173 login200、live JS路徑與SHA256等於本次建置，不重啟、不另開環境。無Migration／後端／模型修改，未寫真實資料、代交／代審或commit／push。同步更新三份.ai與既有彙整規格。
+
+## 2026-12-01 個案分析課程預設進入 AI 助教（現行）
+
+依使用者要求，直接開啟 /courses/{id} 且未指定 section 時，若課程 caseAnalysisEnabled=true，預設顯示「個案分析 AI 助教」。教師仍先進「學生作答歷程」，學生沿原「作答」入口；一般未啟用課程維持課程內容。不是按課程名稱猜測，不自動啟用任何課程或修改資料庫。
+
+CourseDetailView 與 App 側邊欄／麵包屑共用 resolveCourseSection，確保內容及選取狀態一致。明確的 home／units（相容別名）、設定、討論、歷史正式版本等 section／深連結保留原目的地；無效或未授權 section 維持 home fallback，單元及其他活動頁不套用課程預設。單元頁與左側「返回課程內容」、設定的「課程內容與單元」、課程卡片的單元作業通知均改明確 section=home，以免被新預設帶至助教。一般課程入口／課程名稱麵包屑則採新預設。
+
+571 項全 Vue、4 項 Chrome 師生桌面／手機入口與明確內容回歸、Vite build 及 diff check 通過；測試包含 teacher／TA／student 預設、未啟用課程、內容別名與權限 fallback。原單元返回連結測試已同步驗證 section=home，API mock 仍使用原無 query 資料端點。只有前端導覽改變，無後端／Migration／API／Prompt／授權變更，沒有真實模型呼叫、資料寫入或代交／代審。7173 login200，live JS 路徑與內容 SHA256 等於最新建置，不重啟、不另開環境；既有 bundle 提示保留。未 commit／push。同步更新三份 .ai 及既有課程規格。
+
+## 2026-12-01 課內階段撰寫說明可編輯（現行）
+
+教師「AI 助教設定」的「教師階段說明」標題右側新增齒輪選單「編輯階段說明」，沿原視窗風格逐階段修改核心問題、階段說明、參考面向（每行一項）及撰寫重點。首次帶入 stage-guidance.json 原文；已有課內文字則帶入已儲存版本。ABCD 名稱、英文名稱及平台安全／分類碼／模型設定不開放在此修改。學生唯讀顯示本課設定，頁籤內核心問題同步更新；未送草稿、其他階段／課程與既有紀錄不被覆寫。已儲存的課內指引使用教師調整來源提示，預設仍留原來源聲明。
+
+資料沿用既有 append-only case_classification_rule_versions.teaching_guidance JSON，每階段加可選 writingGuide（coreQuestion／description／topics／writingFocus），無新欄位、Migration 或既有資料回填。PUT /api/courses/{course}/case-analysis/rules/guidance/{stage} 使用同一課程 advisory lock、expectedVersion 及更新版本；僅本課 teacher 可寫，TA／student／跨課／封存拒絕，學生視角仍由既有 controller guard 拒絕。讀取由既有 config API 新增 writingGuidance 投影，僅含可公開給本課學生的撰寫指引，不暴露教師補充／完整提示。其他分類、教學補充及模型提示的保存保留 writingGuide；audit 只記版本／階段／操作者，不存文字。
+
+核心問題 300 字，說明及撰寫重點各 2,000 字，參考面向 1–20 項且每項 200 字，合計 16,000 UTF-8 bytes；驗證控制字元／無效 UTF-16，前端純文字輸出，不允許欄位注入模型設定。沿既有整份 teaching_guidance 的 66,000 bytes DB 限制，所有新版本插入前以 jsonb::text 同算法預檢，超出回 400 並回滾，不擴大儲存限制。
+
+後續新輪 system 透過 CaseTeachingRules.Append 帶入 writingGuide，明確為本階段最新教學參考，取代預設指引、不是個案事實／必填項或新分類；平台輸出及安全邊界優先。B 修復只從當輪原 prompt_snapshot 取該指引及回饋補充，沒有讀最新規則；原失敗輪重試保持舊快照，新輪使用新設定。未設定 writingGuide 時提示字串及預設雜湊保持，Raw 不注入指引；四個 Ollama profile 的 SHA256 完全不變。沒有呼叫真實模型或驗證臨床品質。
+
+編輯視窗支援未儲存捨棄確認、409 保留文字／重新載入、預設內容帶入、帳號／課程變更清除與忽略晚到回應、Escape／焦點返回。只開視窗不寫 DB，點儲存才新增設定版本。
+
+驗證：564 項全 Vue、484 項一般後端通過／122 DB opt-in 略過；另 155 項隔離規則／授權／模型／歷史測試全通過（與一般測試重疊，不相加），含新增持久化、課程及階段隔離、版本衝突、超過 66KB 回滾、舊 snapshot 重試與四模型實際 HTTP mock 封包／Raw 隔離。非空舊資料升級、rerun 與歷史 fingerprints 通過，獨立 group_test schema 已清除。34 項 Chrome 師生桌面／手機與整份流程通過，教師儲存後重載仍正確、學生只有唯讀指引；桌面截圖已視檢。C# 測試/helper 0 警告錯誤，Vite 及正常 VS/MSBuild 通過，既有 bundle 提示保持，diff check 通過。第一次正常建置被原 exe 鎖住，核對 PID20680 確為本專案唯一7173後依既有授權停止，重建成功並原 bin hidden 啟動 PID30556。login200、匿名rules401、live JS 路徑／SHA256 對應最新建置、stderr 空；沒有另開環境。重啟清除 Raw 暫存，DB歷史不變。未代存生產規則、未代交／代審、未 commit／push。同步更新三份 .ai、chat／Ollama規格及本次計畫。
+
+## 2026-12-01 AI 助教設定選單化（現行）
+
+依使用者要求，教師 AI 助教設定的「分類定義」標題右側改為齒輪選單，選取「編輯分類定義」開啟原逐項編輯視窗；定義收合時也可操作齒輪，不會連帶展開定義。ABCD 每個階段標籤旁新增獨立下拉箭頭，提供「模型提示詞」及「教學規則」，移除原頁面下方的編輯按鈕及共用補充標籤。此節取代 11/30 編輯按鈕移至表單下方與分類定義內 actions slot 的目前入口安排。
+
+編輯目標階段與目前作答階段分開；從 A 開 B 設定仍保留 A 草稿及選取狀態。原三個 modal、逐模型選擇、未儲存提示、版本衝突及儲存後套用流程保持，新增可選 headless 入口重用既有視窗。僅原 canMaintainRules 的本課教師顯示入口；學生、助教及無維護權教師不出現可寫選單，沒有改變後端授權。
+
+CaseSettingsMenu 使用既有 Lucide 圖示／主題；浮層依視窗定位，避免窄畫面橫向頁籤裁切。支援方向鍵、Home／End、Escape、點外關閉與 modal 關閉返回原觸發鈕；手機自動捲動時重新定位，避免剛開選單即消失。頁籤與設定箭頭是同層按鈕，沒有巢狀 button。
+
+558 項全 Vue 測試、30 項 Chrome 桌面／手機流程與 Vite build 通過，含未選階段編輯保留作答、齒輪不展開定義、鍵盤焦點返回、窄畫面選單不裁切、逐模型提示／教學規則／分類保存與整份繳交回歸。首次手機測試發現自動捲動造成選單消失，改重新定位並加入捲動回歸後全數通過。既有 bundle 大小提示保持。確認 7173 login 200、live JS 路徑與 SHA256 均等於本次建置，不重啟、不另開環境。無後端／DB／Migration／API／Prompt 內容異動，未呼叫真實模型、未改真實課程設定或代交／代審，未 commit／push。同步更新三份 .ai 文件、既有個案分析規格及本次計畫。
+
+## 2026-12-01 分類設定直接帶入 Ollama tag 判讀資料（現行）
+
+依使用者補充，所有新階段分析都將有效分類代碼、名稱、說明及關鍵詞帶入 Ollama 的既有 system 分類目錄；未保存課內規則（catalog 0）的課程也會使用 category-definitions.json 說明，初始目錄標示設定檔版本。此節取代前節「初始版0只有教授保存後才送說明」的現行效力。教授非空說明優先；舊空白原名分類以設定檔補足，改名／新碼不套錯預設，停用及父子啟用狀態保持。
+
+CaseModelPrompts.Compose 與新turn的rule_snapshot共用ResolveDescriptions，實際送出與保存的有效分類內容一致。原API設定資料列不回填；新輪以原欄位保存有效快照。舊prompt_snapshot、rule_snapshot及舊metadata為NULL的重試保持當時分類／提示，不重新套現在預設。原teaching template Get與FeedbackRequirements雜湊保持，僅新呼叫的catalog組裝啟用帶說明；既有C#重建舊prompt的預設路徑保持。沒有新增模型名稱tag、API路由、DB欄位或Migration。
+
+不在每個annotation slot重複整份說明，也不改format.codes的字串enum、原文驗證、B修復及模型分類權責。一般與自訂教學提示、普通與slot標註，均由現有Ollama傳輸帶單一分類目錄；Raw不注入分類。四個profile的hash完全不變，沒有修改ctx／output／sampling／timeout等生產設定。
+
+12組四模型普通／slot／自訂提示實際HTTP mock請求回歸先紅後綠，確認設定說明真的存在messages或Omni ChatML prompt，輸出code enum不變，Raw無分類。478一般後端通過／120 DB條件略過，另149隔離分類／授權／重試及模型相關通過（數字有重疊不相加），含新輪初始目錄與舊空白快照重試隔離、新舊教授定義、非空升級／rerun及schema清除。部分舊授權／選模／時鐘／診斷fixture只用16K／12KB預設，新增全目錄後先被容量預檢擋住；這些fixture改共用CaseTestBudget讀部署profile的32K／48KB，專門低容量邊界測試維持原值，未改生產上限。
+
+C#測試/helper及正常VS/MSBuild含Vite通過，既有bundle提示保留，diff check通過。核對原專案7173 exe後停止PID33472，原bin唯一7173更新PID20680；login200、匿名rules401、bundle一致、stderr空。重啟清除Raw暫存，DB歷史不變；未呼叫真實LLM或重送學生答案，未代存生產規則／代交／代審／commit／push。這是封包與資料流程驗證，不代表臨床分類品質已驗證。
+
+## 2026-12-01 分類說明共用設定與教師編輯帶入（現行）
+
+依使用者要求，將原 categoryDefinitions.js 的43項名詞說明逐字移至 Configuration/CaseAnalysis/category-definitions.json。檔內含來源／初始版識別；不新增臨床內容、不宣稱專業驗證。Vue各處定義查閱及編輯帶入共用該JSON，ASP.NET Core同檔embedded作為尚無課內版本時的初始Defaults，啟動檢查代碼／標題與既有目錄一致、說明長度合法。
+
+教師開逐項編輯時，既有非空課程說明優先；舊空白且代碼／標題與初始設定相符者，帶入同一份預設文字讓教授修改。改名或自訂分類不按代碼猜說明，也不將「尚未提供詳細定義」提示填成真實資料。僅開啟不寫DB；教授按原儲存後，完整文字沿原課程append-only規則／expectedVersion保存，後續UI與模型目錄採已存版本。預設檔不是每次強制覆寫教授設定的來源。
+
+既有課內版本、AI prompt／rule snapshots、正式作答及重試不回填或重寫。原版0調校後System Prompt與FeedbackRequirements雜湊保持，四個Ollama profile未改；分類說明在教授保存的新規則版本後進入既有catalog組裝。沒有新Migration、初始化資料改寫或生產課程代存設定。
+
+編輯帶入及後端初始說明測試先紅後綠；201聚焦Vue與552全Vue（重疊不相加）、28Chrome師生桌面／手機全過；C#／PortalSmoke各0警告錯誤，465一般後端通過／119 DB opt-in略過，另135隔離規則／授權／模型payload／歷史相關全過（與一般有重疊）。DB測試確認教授新舊說明進入各輪request且原snapshot不變、別課不受影響；非空既有升級及rerun通過，獨立group_test schema已刪除。初輪測試使用舊16K／12KB預設而容量失敗，改測試fixture讀既有部署profile的32K／48KB；未提高生產模型額度或略過容量檢查。第一次sandbox內testhost無法完成已停止，授權socket環境執行後取得真實紅／綠結果。
+
+正常VS/MSBuild含Vite與diff check通過，既有bundle大小提示保持。確認7173原PID28032的專案exe後停止、原bin唯一7173重啟PID33472，登入200、實際bundle與建置一致、stderr空。重啟清除非持久化Raw記憶，資料庫歷史保持；未呼叫真實LLM、未代交／代審／commit／push。設定檔預設需隨程式建置，教授之後透過UI保存則不需重建或重啟。
+
+## 2026-12-01 移除教師 AI 分析使用統計區塊
+
+依使用者截圖要求，教師「學生作答歷程」移除「AI 分析使用統計（不含私人作答內容）」收合表、全課程合計及逐人逐階段次數列表，並移除僅供該表使用的前端合計計算及樣式。教師仍沿既有共用學生選單查閱AI草稿、彙整繳交與審閱；無查閱權限的說明改為「目前沒有查看學生作答的權限」，不再指向已移除的統計表。
+
+records資料仍服務既有名冊及權限流程，後端統計API、學生與AI互動紀錄、計數資料完全保留，沒有刪除DB資料或改寫授權。測試原由統計表點學生改沿現有共用選單。
+
+131項相關Vue、2項Chrome教師桌面／手機跨彙整及ABCD草稿流程、Vite建置通過。Chrome驗證統計區塊消失、學生選取及歷史內容保持；diff check通過，既有bundle大小提示保持。無Migration／後端／Prompt變更、無代交／代審或模型呼叫，前端靜態檔更新，不重啟、不另開環境，未commit/push。
+
+## 2026-11-30 模型測試頁籤名稱
+
+依使用者指定，右側Raw頁籤「AI 模型對談」改為「模型測試」，只改顯示名稱及用語規範，原位置、圖示、對談、提示詞隔離與權限不變。14項相關Vue與Vite建置通過，既有bundle提示保持；7173新靜態檔已更新，無DB／API異動，未commit/push。
+
+## 2026-11-30 下方退回評語去除重複顯示
+
+依使用者指示，目前退回原因已在正式作答上方顯示時，下方「教師評語與處理紀錄」不再重複列出同筆最新退回事件；若去重後為空，同時隱藏該標題。依原API事件序列辨識最新returned，僅在目前狀態returned且評語與上方returnReason相同時省略一筆；其他獨立評語、較早退回（即使同文）與確認紀錄保持。資料庫及Dashboard完整活動歷史均未刪除或改變。
+
+15項Vue及2項Chrome桌面／手機完整繳交退回重交確認與四筆歷史活動流程、Vite建置通過；去重測試包含保留同文舊退回及不同教師評語，空標題不顯示。diff check通過，既有bundle提示保持。只改前端投影，不改API／Migration／審閱狀態，7173新靜態檔已更新，未commit/push。
+
+## 2026-11-30 提示詞與教學規則編輯移至測試框下方
+
+依使用者指示，「編輯本階段模型提示詞」與「各模型共用補充／編輯教學規則」整組移到教師階段作答表單下方，教師可先填寫／測試再考慮調整。兩個原元件及ref／事件／權限原樣移動，不更改模型選擇、提示詞生效、未儲存提示或送出流程；分類說明編輯仍在分類定義內。
+
+154項相關Vue、10項Chrome師生桌面／手機與提示詞／規則保存回歸及Vite建置通過；Chrome驗證兩入口在composer後方、各模型與階段編輯／還原正常。只改前端排列，無API／Migration／Prompt內容變更。7173提供新靜態檔、不重啟，既有bundle提示保持，未commit/push。
+
+## 2026-11-30 個案分析作答框與師生送出文案
+
+各階段作答框師生共用placeholder改為「請輸入本階段的個案內容」。一般送出按鈕沿既有canTrialStages角色判斷：教師／助教「驗證調整後的 AI 回饋內容」，學生「取得 AI 助教回饋」。Raw模型對談維持原「輸入訊息…／傳送」，既有重試、同請求重送與回覆中狀態文字保留。只改顯示字串，不改角色資格、send、payload、AI回饋、權限或持久化。
+
+131項相關Vue、4項Chrome師生桌面／手機及Vite建置通過，驗證placeholder、兩角色確切按鈕文字、草稿及原互動保留，diff check通過。既有bundle大小提示保持，7173提供新靜態檔；無Migration／後端變更，未commit/push。
+
+## 2026-11-30 AI 助教設定入口與修改版本操作（現行）
+
+依使用者要求，教師右側「教師AI試用」改名「AI 助教設定」並使用既有Lucide Settings齒輪；預設仍先顯示學生作答歷程。設定區保留各階段作答測試、回饋、逐模型／階段完整提示詞、跨模型共用教學規則及既有選模。右側Raw頁籤改「AI 模型對談」，仍不注入階段教學指令／分類規則，保留原語言指示、暫存記憶／清除、限流與課程角色授權，未修改LLM payload。
+
+分類說明編輯入口移入設定區可收合「分類定義」內，展開後可開原逐項編輯modal；教師試寫及定義仍在同一工作區，不把可寫入口放到學生或正式作業快照。共用定義元件新增actions slot，其他學生／教師唯讀定義無編輯控制。沿原expectedVersion、API與立即套用機制，不另建設定狀態。
+
+回饋旁「複製到輸入框」改「修改此版本」，加入PencilLine與ArrowUpLeft，tooltip說明帶回作答框；保留原文完整複製、草稿覆蓋確認、修改來源關聯、切回作答與聚焦捲動，不自動送出或修改歷史。
+
+566全Vue、26Chrome桌面／手機師生與模型／教學規則保存及整份流程通過，Vite建置與diff check通過（既有bundle大小提示）。含齒輪、Raw無工程功能外洩、分類編輯新位置、跨模型／階段隔離與現有權限、修改版本雙圖示及不送出測試。桌面截圖已視檢。無後端／Migration／Prompt／真實課程規則或真實模型請求變更，7173提供最新靜態檔，不重啟，未commit/push。
+
+## 2026-11-30 移除回饋中的未提及清單（現行）
+
+依使用者要求，PhaseAnnotatedAnswer 移除「本階段未提及／其他階段未提及」及其ABCD列舉，不再顯示未辨識分類的長清單。同時移除僅服務該清單的計算與樣式、操作說明的舊句。已辨識分類按鈕、原文／標籤切換、複選底線、徽章與說明不變；師生仍可由既有可收合四欄分類定義查全部啟用術語，沒有刪除分類、歷史標註或模型分析資料。
+
+48項分類互動Vue、2項Chrome桌面／手機深色的標註與定義回歸、Vite建置通過；驗證清單不存在、只保留已辨識操作、原文不變、hover／鍵盤長定義可捲動及Escape關閉。舊清單測試改為現行僅已辨識分類，其他定義安全及焦點回歸保留。只改前端，無Migration／API／Prompt／權限異動；7173新靜態檔已更新，未commit/push。
+
+## 2026-11-30 作答及教師處理標題一致，移除重複退回文字
+
+彙整正式檢視新增「學生作答」標題（階段名稱以次要文字保留），與 AI 助教回饋、教師評語與處理紀錄、教師評語欄位統一相同1rem字級與字重。退回事件不再重複顯示「退回修改」粗體，保留教師、日期及有色評語徽章；確認完成及一般評語事件仍保留操作名稱以免空評語紀錄失去意義。事件可及名稱保留原操作，沒有改變審閱狀態或資料。
+
+14項Vue及2項Chrome桌面／手機整份流程、Vite建置通過；Chrome驗證退回粗體不再顯示、原評語徽章保留及所有區塊標題計算字級相同。只改顯示，無DB／API／Prompt改動，7173沿新靜態檔，未commit/push。
+
+## 2026-11-30 教師評語紀錄精簡與有色徽章
+
+彙整繳交的標題改為「教師評語與處理紀錄」，編輯欄同改「教師評語」，移除這兩處「整份」。處理紀錄改同列顯示操作、教師姓名、日期及評語徽章；短評如「不接受」以徽章顯示，沿既有退回橘／確認綠／一般評語中性色，長文可換行不截斷，空評語不產生空徽章。文字安全輸出，沒有將評語內容轉換成新審閱狀態。
+
+14項彙整Vue、2項Chrome桌面／手機完整繳交退回重交確認流程及Vite建置通過；既有bundle提示保持。只改顯示，無DB／API／權限／審閱流程異動，7173靜態檔已更新，未commit/push。
+
+## 2026-11-30 移除階段核對，師生共用分類術語定義（現行）
+
+依使用者指示，移除教師 AI 試用回饋、學生 AI 草稿、整份正式繳交及舊唯讀繳交中的「階段核對（依 AI 分類標註）」顯示。保留原 AI 回應、分類標註、歷史快照及解析資料，不改 Prompt、評分或審閱流程。
+
+學生作答區原可收合 ABCD 四欄分類定義抽為共用 CaseClassificationDefinitions，沿用原 CaseCategoryReference 安全 tooltip；教師查閱 AI 草稿及正式作答也可展開查分類定義，教師自己的試用回饋同樣提供。預設收合、桌面四欄／窄畫面兩欄或一欄、滑入／聚焦／點選及收合清除說明保持。歷史版優先採當時 ruleSnapshot，不用目前課內規則覆蓋；切換正式階段會清除舊 tooltip。停用分類仍不顯示。
+
+2項新草稿／正式歷史定義回歸先紅後綠，179項相關Vue、6項Chrome師生桌面／手機及Vite建置通過。驗證歷史定義不受新版覆蓋、四組可收合定義、切階段／收合清tooltip、無階段核對區、既有草稿及整份審閱不變；Chrome皆合成資料無真實代交／代審。既有bundle大小提示保持。無Migration／後端／API／授權或模型設定變更，7173沿新靜態檔，不重啟，未commit/push。
+
+## 2026-11-30 核心問題直接置入選中頁籤（使用者更正）
+
+使用者澄清「整合至頁籤」是指問題直接接在選中頁籤的階段名稱後、下一頁籤前。已移除下方獨立問題面板，只有選中的 ABCD 作答頁籤包含該階段核心問題；其他頁籤仍只顯示徽章與名稱，回饋不附問題。問題保留原文，以一般字重顯示，可換行，原手機橫向頁籤捲動保持。取代前述獨立單列方案的現行效力，保留舊紀錄。
+
+130 項 Vue、4 項 Chrome 師生桌面／手機及 Vite 建置通過，確認問題是選中 tab 的子節點、切階段只剩對應問題、草稿與分類互動保持。原頁籤標題測試改驗穩定 aria-label，新問題內容另驗。桌面截圖已確認合併。無後端／資料／Prompt異動，7173新靜態資產已生效，未commit/push。
+
+## 2026-11-30 AI 對話測試靠右與用途說明（現行）
+
+依使用者指示，作答／回饋同列的 AI 對話測試靠最右側，未選時採一般字重與原 muted 色，選中仍沿既有頁籤樣式，保持鍵盤順序及原手機橫向捲動。Raw 說明改為模型測試，不套用各階段教學提示詞與分類規則；教學分析逾時時可切換模型、簡短提問確認回應。此文案不宣稱能避開逾時，既有 Raw 語言指示／非持久化／授權完全保持。
+
+130 項相關 Vue、3 項 Chrome 一般教師／學生／管理員回歸及 Vite 建置通過；Chrome實測靠右幾何位置、新說明、教師對話與學生不顯示測試入口。首輪Chrome命令含管線字元遭cmd解析，改單一grep後全過，非產品失敗。只改 UI／文案，無 API、DB、Prompt 或模型設定異動；7173提供新靜態檔，不重啟，未commit/push。
+
+## 2026-11-30 核心問題整合至目前階段（現行）
+
+依使用者指示移除作答區上方「四階段核心差異」完整表格，改於 ABCD 頁籤內容最上方只顯示目前階段名稱與原核心問題，切換同步更換，未選階段不顯示；回饋、彙整與 Raw 不顯示這條作答提示。沿用 stage-guidance.json 原文，不改 AI Prompt。既有可收合單階段指引與四欄分類定義保持。
+
+130 項相關 Vue、4 項 Chrome 師生桌面／手機及 Vite 建置通過，驗證單一問題、階段切換與草稿保留；桌面截圖已視檢。只改 UI，無資料庫／API／授權異動。7173沿既有程序提供新靜態檔，未commit/push，保留工作區其他變更。
+
+## 2026-11-30 分類定義可收合（現行）
+
+作答區分類定義改原生 details／summary，預設收起，點「分類定義」展開原 ABCD 四欄；保留窄畫面換行及 hover／focus／click 定義。收合立即清除浮動說明，避免殘留 tooltip。未改草稿、分類、Prompt、資料或權限。
+
+130 項相關 Vue 及 Vite 建置通過；4 項 Chrome 師生桌面／手機回歸確認預設收合、展開、收合清除 tooltip 與草稿保留。既有 bundle 大小提示保持；7173沿現有靜態檔，不需重啟或 Migration。未commit/push。
+
+## 2026-11-30 分類定義四直欄（現行）
+
+依使用者指示，作答區既有「分類定義」內改為 A／B／C／D 四個直欄，每欄項目逐行排列，保留分類滑入／聚焦／點選說明。1100px 以下兩欄、600px 以下單欄，避免窄畫面橫向溢出；其他使用 CaseCategoryReference 的位置仍維持原中文列舉。只改顯示，不改分類、Prompt、API 或資料。
+
+Vite 建置與既有4項Chrome師生桌面／手機順序、tooltip及草稿保留測試通過；桌面截圖確認四欄。7173沿既有程序提供最新靜態資產，不需Migration或重啟。未commit/push，保留原工作區修改。
+
+## 2026-11-30 作答指引與輸入區順序（現行）
+
+依使用者指定，師生作答工作區依序為：四階段核心差異表 → ABCD頁籤（學生另含彙整）與目前單一階段撰寫說明 → ABCD全部啟用分類定義 → 文字輸入框。學生既有共同題目放核心差異表前，維持原文。單階段說明可收合，不再在教師作答區同時列四階段詳細段落；四階段核心問題獨立成共用CasePhaseOverview。
+
+分類定義從說明旁欄移出，以四個精簡中文條列分組，共用既有CaseCategoryReference的滑入／聚焦／點選tooltip；不顯示停用項目，不重複四份「分類定義」標題。切階段只更換單階段說明，ABCD分類參考維持可查。作答／回饋切換保留輸入內容，回饋及Raw不顯示這些作答輔助區；彙整及教師提示詞編輯保留。
+
+只改Vue與相關回歸，不改題目／分類內容來源、AI prompt、資料庫、API或授權。564全Vue、26Chrome合成師生桌面淺色／手機深色及Vite建置通過，包含DOM順序、只一階段說明、4組分類、tooltip安全互動及未送文字保留；截圖已視檢，既有bundle大小提示保持。未commit/push，保留先前工作。
+
+## 2026-11-30 回饋頁移除下一階段與繳交紀錄（現行）
+
+依使用者指示，個案分析回饋下方移除「下一階段」按鈕與舊「作答繳交紀錄」元件；階段仍由上方ABCD頁籤選擇。一般作答／回饋不再查舊submissions API或依舊階段交件資料判定刪除保護。刪除來源保護改只依現行彙整package來源與載入完成狀態；彙整已引用的版本仍不能刪。
+
+彙整繳交頁的交件、版本、教師評語／確認／退回及歷史保留，沒有刪除任何DB資料或變更授權／Prompt。舊明確深連結的相容拒絕／唯讀處理保持。128項聚焦Vue、桌面／手機2項Chrome及Vite建置通過；既有bundle大小提示保留，未commit/push。
+
+## 2026-11-30 完整提示詞按模型及階段編輯（現行）
+
+依最新澄清，已將原固定C#教學文字移至embedded預設resource，新增課程×模型×ABCD的完整教學／回饋與分類／標註編輯modal及GET／PUT /rules/prompts/{stage}/{profile}，不是僅附加補充。儲存／單組還原直接影響對應模型與階段的新學生分析及教師試用；其他課／模型／階段及舊快照不變。原分類目錄與共用補充保持，相同共享版本409防覆蓋。實際teacher寫、TA依原讀權、學生／跨課／非active寫入拒絕。
+
+047在規則表加model_prompts，在訊息加nullable不可變model_profile；新user／assistant保存確切profile和原prompt_snapshot，舊NULL不回填。兩個同tag profile重試不再由前端猜第一個。自訂prompt分支移除舊硬編教學要求，B重整／annotation修復沿當輪教師指令，保留真正重複／schema／原文證據驗證；欄位及合計長度、傳輸控制標記、正確profile context預檢保持。原四profile設定及撰寫指引不改，Raw不加ABCD教學。詳[現行規格](../docs/case-analysis-chat.md)。
+
+完成C#／helper各0警告錯誤；四階段原system／FeedbackRequirements雜湊完全一致；464一般後端通過／118 DB條件略過，另117隔離相關測試全過（有重疊不可相加），非空046→047／rerun保留舊規則／共用補充／訊息及整份1/4/1，schema已清除。562 Vue／22 Chrome合成桌面及手機通過，包含多模型獨立保存、跨階段隔離、單組還原與師生完整流程。獨立審查找到同tag重試／B格式過度限制已修並回歸，升級fixture空rule_snapshot已改合法現有單項，不改正式資料。
+
+047已套用7173對應DB，13張既有表前後指紋保持（排除新增欄位），舊model override皆{}、歷史profile皆NULL。正常VS/MSBuild含Vite成功，既有bundle>500KB提示保持；原PID9228核對路徑後停止、原bin唯一7173重啟PID28032，login200、新prompt／packages匿名401、最新bundle一致、stderr空。未呼叫真實LLM、未替真實課程寫入自訂提示、未代交／代審／commit／push，沒有重建已刪獨立繳交。臨床品質及實際模型遵循需教授驗收。
+
+## 2026-11-30 清除舊獨立繳交，正式作業只留彙整（現行）
+
+使用者明確要求刪除先前各階段獨立繳交紀錄。已於目前7173對應DB一次性交易刪除2筆case_formal_submissions及4筆case_formal_review_events；兩表現為0筆。保留1份case_formal_packages、4個階段快照及1筆整份審閱，所有ABCD分析／AI回饋、課程、成員、其他作業、成績、規則及audit資料保持。
+
+教師移除「舊階段繳交紀錄」入口，正式操作只顯示整份彙整及AI草稿。學生一般回饋不再顯示空白的舊單階段交件區塊。舊資料表／唯讀API及無效深連結處理保留相容性，舊寫入HTTP409不變，不重建舊資料、不把草稿當作繳交，也不將失效舊連結自動跳到其他版本。此節取代前文「舊phase資料持續保留」的現行效力，保留舊日期決策脈絡。
+
+這是明確授權的目前環境資料清除，不寫成會自動刪其他環境資料的Migration；不新增一般刪除API或放寬既有歷史保護。
+
+先查筆數及外鍵（只有old reviews引用old submissions），再交易試刪後rollback；正式交易於public、核對預期2／4筆與外鍵、鎖定兩舊表、只暫停舊review immutable trigger，依序清old reviews／submissions並恢復trigger，13張保留表前後指紋一致才commit。未停用FK或整份trigger，最終舊表0／0、彙整1／4／1。未輸出答案或連線憑證。
+
+UI入口回歸先紅後綠，543全Vue、20Chrome合成師生桌面／手機及Vite建置通過，舊元件唯讀／分類回歸改由元件直接測試、沒有保留已移除的入口供測試點擊；有效彙整歷史及交件／退回／重交／確認保持。7173提供最新bundle、登入200，diff check通過，既有bundle大小提示保留。無後端／Prompt／Migration變更、真實代交／代審、commit/push，保留原dirty工作區。
+
+## 2026-11-30 繳交狀態色彩與未交停用（現行）
+
+依使用者要求，正式繳交名冊以文字＋色彩區分：首次已繳交藍、重新繳交紫、已退回橘、未交灰、既有已確認完成綠，淺／深色皆適用。重交為status=submitted且version>1的顯示投影，退回／確認完成以目前狀態優先，未新增API或DB狀態。整份版本選單文字與所選版本狀態同步，保留原交件／審閱流程。
+
+未交學生留在名冊、計數及篩選，正式名冊按鈕及正式檢視的共用學生下拉選項停用；舊phase名冊也停用當階段未交列。教師仍可在「學生AI草稿」選這些學生查看已有AI歷程，不以正式未交隱藏其草稿。已有交件與歷史版仍可選，既有來源／權限不變。
+
+## 2026-11-30 教師AI試用保留對話、教學規則直接生效（最新更正）
+
+依使用者本輪明確更正，取代先前「測試專用、確認才套用」構想：右側教師AI試用保留ABCD階段、AI對話及每次選模。一般本課教師／助教可以建立及送出Raw，學生及跨課不得建立或送出；登入及實際課程／功能授權、回覆前重驗、限流、所有人隔離與暫存生命週期保持。刪除仍只清本人暫存，退選後也能清除。管理工程入口保留，詳細封包／錯誤診斷仍需Administrator＋engineering=true＋本課staff，不因恢復教學對話開放。
+
+沿現有課內版本化教學回饋／分類標註補充modal及逐項分類編輯器；儲存後直接生效於本課同階段學生下一次分析及教師試用，不新增測試草稿／發布／套用流程。按鈕明示「儲存並套用至本課」，說明跨模型共用本課同階段規則、其他課程不受影響。歷史回饋／原prompt快照及重試保持當時版本，不重算舊作答。
+
+各模型仍沿各自profile、transport、token與相容性設定；教師編輯的是受保護system之下的教學補充及分類規則，不直接改連線／schema／parser／原始system基底。Raw仍只套既有語言指示，不注入ABCD教學補充；若未來要調整Raw system或逐模型獨立教師規則，須另行定義。本輪沒有新增這類編輯器或資料庫欄位。
+
+542全Vue、454一般後端（112 DB opt-in另略過）、101隔離DB／模型mock／授權相關及18Chrome合成桌面／手機通過；一般與DB相關有重疊，不相加。隔離非空升級／rerun及schema清除完成，無新Migration。教師課內儲存後下一學生分析取得新補充、舊重試仍用原快照已驗；一般teacher／TA可Raw、學生／跨課拒絕、診斷仍Admin＋顯式工程模式已驗。新權限測試先紅後綠；舊Vue fixture補明確canUseTesting能力，Chrome套用狀態文案同步。
+
+正常VS/MSBuild含Vite及diff check通過，既有bundle大小提示保留；已確認原7173 PID8496路徑後停止並原bin重啟唯一7173 PID9228。login200、匿名rules／raw401、最新bundle一致、stderr空。啟動清除舊Raw記憶，持久化歷史保持；未呼叫真實LLM、未調整實際課內規則內容或代交／代審／commit／push。模型實際遵循及臨床品質仍由教授驗收。
+
+## 2026-11-30 教師AI試用靠右試排（現行）
+
+依使用者本輪指定，教師功能列「學生作答歷程」保留左側主入口，「教師AI試用」保留功能並靠同列最右側；只用既有flex及logical auto margin調整排列，窄螢幕沿原頁籤捲動。未移除教學試用或改權限／預設選取／鍵盤順序，後續排版仍可依教授／Paladin討論微調。
+
+## 2026-11-30 彙整選版僅顯示作答（現行更正）
+
+使用者澄清：彙整繳交選版區只要查看該版自己的作答。已移除選版區可展開的AI回饋入口，仍自動顯示所選不可變版本純文字；正式繳交快照／教師審閱原AI回饋及DB紀錄保留。彙整繳交頁籤加入既有Lucide Files圖示。此更正取代前段「選版回饋可展開」的現行效力，不改資料、API或Prompt。
+
+## 2026-11-30 學生題目與彙整選版純文字（現行）
+
+依本輪畫面指定，學生ABCD作答區上方顯示固定「問題一：請依照以下案例分析架構進行作答，並形成個案概念化」。只調整顯示，未捏造住院案例內容、不改AI system／模型設定。彙整繳交選版自動透過原/choices/{id}取不可變作答，直接安全純文字列於每階段下；保留換行、不渲染Markdown／HTML／徽章；AI回饋改可展開。切換或取消版本清除舊內容，保留選擇重返時重新載入，競態／身分／頁面生命週期原防護保持。
+
+本輪只改兩個Vue元件及對應測試。新回歸先紅後綠，541全Vue、18Chrome合成師生桌面／手機整份流程及管理入口通過；Vite build成功（既有bundle大小提示）。不需Migration／後端重建／模型呼叫。7173既有程序沿新wwwroot靜態輸出，未commit/push。
+
+## 2026-11-30 Paladin review 補強（現行）
+
+已盤點main HEAD b61eb37及168筆原dirty項目，11/27成果在工作區，未重做045整份ABCD交件。補強學生主選擇／正式快照ABCD tabs、跨草稿及舊phase深連結；新增教學回饋／分類標註雙欄phase modal，沿原append-only規則版本；Raw／封包／詳細錯誤移管理後台AI工程測試，Admin＋實際本課teacher／TA，診斷需engineering=true。普通教師維持ABCD教學試用／選模，學生不顯額外系統階段核對；指引原先即預設收合。
+
+046已套用7173對應DB，規則表teaching_guidance及nullable catalog_version；13張舊表資料指紋不變，舊規則空補充／NULL來源保留。四模型profile／CaseChatPrompts／分類目錄與撰寫指引6檔對本輪基準一致；重試沿原snapshot，教學更新不改舊catalog wire。沒有真實LLM呼叫／代交／代審／commit／push，保留前輪修改。
+
+C#／PortalSmoke各0警告錯誤；454一般後端通過／112DB條件略過，另隔離schema101相關全過（不可相加總數）；非空045→046／rerun／指紋及schema清除通過。539Vue全過；20Chrome合成流程含桌面／手機、整份退回重交確認、舊版事件、師生導航、工程授權、雙欄modal與學生選擇。正常VS/MSBuild含Vite成功，既有bundle>500KB提示保留。交叉審查修catalog來源相容、舊phase目標卡切換；回歸已補。
+
+啟動前實查7173無listener，現以原bin/Debug/net8.0隱藏啟動唯一7173 PID8496；login200、匿名rules/packages/raw401、stderr空。不把Friday舊PID當現況。原Chrome安全旗標必須保持。未驗實際模型遵循／臨床品質、教授視覺驗收；developer細權限、多case作業與未送草稿恢復待確認。交付及Demo見[本輪報告](../docs/paladin-review-2026-11-30.md)。
+
+## 2026-11-27 ABCD 彙整繳交與整份審閱（現行）
+
+依使用者更正會議要求，ABCD各自作答／AI分析保留，新增學生作答下「彙整繳交」選四階段版次，四個本人同課已完成且未刪除版本齊全才交。教師第一主頁整份名冊，一次儲存評語／確認完成／退回整份；退回後可改部分階段、重選四份建立下一整份版，其他快照不可變。教師AI試用、模型／Prompt與分類規則保持。舊phase繳交／審閱歷史唯讀保留，不虛構整份、不列新待辦，舊API寫入409。詳[整份交件規格與驗收](../docs/case-analysis-packages.md)。
+
+045新增case_formal_packages／stages／reviews，交易／鎖／冪等、四階段完整與來源資格、版本接續、append-only審閱及刪除保護；已套用7173，原課程／修課／成績／聊天／舊正式作答／審閱指紋保持。首頁新活動／待辦以整份投影，舊活動精確URL保留。package深連結含student+package UUID，歷史唯讀／無效目標不fallback。ABCD未送文字只在同頁記憶體分階段保留，不是DB草稿保存；已分析版本仍持久化。
+
+513全Vue、70隔離DB相關測試、非空044→045／rerun與schema清除、2Chrome1440淺／390深完整首次→退回→改B→重交→確認完成→舊版／四事件歷史通過；選版未齊禁止、預覽／手機寬度與合成截圖視檢。獨立審查發現選項未刷新與僅換package UUID不載入已修並有回歸。C#／Vite／正常VS建置與diff check通過，唯一7173 PID21416；Raw暫存清除，DB歷史不變，未代交／代審／呼叫真實模型／commit／push。既有bundle大小提示保持，不宣稱舊phase交件及舊預覽Chrome全套通過，前輪dirty work保留。
+
+最終健康檢查：登入200、新packages及tasks匿名401、stderr空。
+
+## 2026-11-27 取消教師學生視角（現行）
+
+依使用者指示移除教師／TA學生視角入口與預覽切換，教師保留我的授課、學生作答歷程、教師AI試用。experience綁定及舊enable呼叫固定非預覽，清除preview-course暫存；/student/courses對教學帳號轉/courses，舊view=preview轉view=teaching並保留其餘參數與hash。CoursesView不再混入授課課程或建立預覽連結，學生真實修課保持。後端對已登入的舊X-Portal-View請求回403，課程／學期studentPortal查詢只列實際student資格；原practice歷史、下層隔離及canPractice/API欄位保留供相容與教師本人試用，不改資料。
+
+494 Vue、29隔離DB課程／學期測試（含新teacher不混入studentPortal情境）、2Chrome師生導航／舊連結／偏好清除與手機寬度通過；沿專案Chrome安全旗標啟動。測試schema升級／重跑及清除完成。原VS含Vite、C#建置與diff check通過，既有bundle大小提示保持。唯一7173更新PID10664；Raw暫存清除、DB歷史不變，無新Migration／Prompt／真實資料變更，未commit/push。未宣稱全部舊版預覽E2E情境通過，這些描述舊規格；新情境驗教師不再進入預覽。保留先前所有未提交工作。
+
+## 2026-11-26 Windows 帳號鎖定／Chrome 測試啟動防護（現行）
+
+使用者回報工作期間 PIN／密碼均遭拒並顯示帳號鎖定。唯讀 Windows Security 確認當日四次 4740，均與不同 Chrome 程序的 4625／LogonType 2／SubStatus 0xc000006a 相鄰；本機政策為 10 分鐘內 5 次失敗、鎖定 10 分鐘。符合 [Chromium 541310282](https://issues.chromium.org/issues/541310282) 的全新 profile 啟動空密碼探測問題；不是設定永不鎖屏可解決。
+
+使用者授權後，`ClientApp/playwright.config.js` 的 `use.launchOptions.args` 加入 `--disable-features=AutofillAiWalletPrivatePasses,AutofillAmbientAutofill`。後續本專案瀏覽器驗證須沿此設定；若另寫 `chromium.launch`，也須沿用這組參數。只涵蓋採用此設定的測試瀏覽器，不保證 Codex CUA／外部工具另開的 Chrome 會繼承。不得為此移除 Windows PIN／密碼或停用鎖定政策。
+
+本機 Chrome 157.0.8103.79 以修改後設定逐次啟動三個隔離瀏覽器，確認實際 command line 含兩旗標及合成頁點擊正常；每次查 Security 均無新增 4625／4740，BadPasswordAttempts 維持 0、帳號未鎖定。只驗測試啟動／互動與系統事件，未宣稱完整產品回歸。產品／DB／模型／7173服務與 Windows 安全設定不變；無需更新產品規格，未 commit/push，保留既有未提交變更。
+
+## 2026-11-26 UI 用語正規化（現行）
+
+依使用者授權完成臺灣大專院校用語調整，標準見[用語規範](../docs/terminology.md)，完整異動／驗證見[本次交付](../docs/terminology-2026-11-26.md)。正式提交→正式繳交、accepted 顯示已確認完成、學員依情境改學生／課程成員、owner 顯示課程負責人、分類標籤／分類說明、課程考試／檔案作業、公布成績、AI 回饋範本／操作紀錄；移除畫面／瀏覽器 S／T／A 設計編號，保留內部欄位。師生、歷史、Dashboard中英資源與後端明確錯誤同步，不改狀態、角色／路由／SQL／Models／Migration／Prompt；FormativePrompt只改例外訊息。確認完成不代表評分合格或自動公布成績。
+
+494 Vue、434一般後端（99 DB opt-in初輪略過）、隔離schema96相關測試（含部分一般測試，不與434相加）、22 Chrome及登入／管理／教師桌面手機檢查通過；非空升級／rerun與schema清除完成。46前端AST與19C#差異保護檢查通過。VS實際MSBuild含Vite通過，既有bundle>500KB提示保留；CLI曾遇鎖DLL與npm查找問題，不改建置設定。唯一7173 PID33480，登入200、未知API繁中404／匿名tasks401、stderr空；最新靜態檔依wwwroot/portal/index.html，不假設歷史hash。重啟已清Raw暫存，DB紀錄不變，未操作真實作答／評語／模型，未commit/push，原dirty work保留。
+
+## 2026-11-26 教師頁籤改稱作答歷程／AI試用
+
+依使用者先後指示，教師主頁籤名稱改為「學生作答歷程」／「教師AI試用」，取代「學生參與狀況」／「教師 AI 驗證」。只調顯示名稱及既有測試預期，原預設／切換／角色／Dashboard／API保持。4聚焦Vue、2Chrome桌面／手機、Vite與diff check通過；7173頁200，static index-_H6TW1vt.js／index-CbUnf7sR.css。不重啟、不清Raw，無Migration／Prompt／資料修改，未commit/push；README及規格／權限／交付命名註記同步，歷史決策保留。
+
+## 2026-11-26 個案分析正式交件整合首頁（現行）
+
+首頁近期活動加入本人／授權課程正式首次繳交、重交、接受與退回，保留學生／課程／A–D／正式版／時間及審閱者／原因。原待辦區加個案分析：學生只最新returned、教師／grading TA只最新submitted；讀取與comment不完成審閱。完成待辦不刪歷史；全部活動modal5筆分頁可查過往學期。沿041／044持久資料投影，legacy returned欄位無event才補讀一次，不增表或假事件。
+
+新增case-dashboard activities/tasks API，混合原portal-feed；服務端依有效actor／course role／grading／preview／學期篩選。歷史允許有權限已啟用active／archived，待辦active；學生只本人。歷史deep link固定student/stage/formal UUID、舊版唯讀，錯誤目標不fallback最新；退回修正先驗最新returned才帶原文到composer，無自動AI／提交。pagehide清資料、pageshow／focus重查，遲到回應隔離，沿API no-store。新內容提供zh-TW/en集中資源與首頁語言切換，不宣稱全站翻譯。
+
+詳[功能／API／驗收](../docs/case-analysis-dashboard.md)。63隔離後端、221Vue、24Chrome、非空036→044／rerun及schema清除、獨立審查與桌面／深手機／英文視檢、原VS含Vite／diff check通過。無新Migration、Prompt／模型／真實作答異動，未commit/push，原dirty work保留。
+
+唯一7173已同bin重啟PID32284，首頁200、新activities/tasks與portal-feed匿名401，stderr空；static index-CJbWqB2D.js／index-lFyK43RS.css。已告知Raw暫存重啟清除，DB歷史保留。未開其他埠，未跑無關全站全套測試，既有chunk>500KB提示保持。
+
+## 2026-11-26 教師第二主頁籤改名
+
+依使用者要求，第二個主頁籤「AI 教學練習」改為「教師 AI 驗證」，只調顯示名稱與既有Vue／Chrome標籤預期。4聚焦Vue、2Chrome桌面／手機、Vite及diff check通過；7173頁200，static index-CjfP78Mb.js／index-B03llycs.css。不重啟／不清Raw，無API／Migration／Prompt／權限變更，未commit/push；規格／權限與交付命名註記同步，舊決策保留。
+
+## 2026-11-26 教師主頁籤預設學生參與（現行）
+
+使用者要求教師先看學生參與，第二個tab才由教師自己作答AI，移除右上學生按鈕。CaseAnalysisChat改教師／TA兩主頁籤「學生參與狀況」「AI教學練習」，有review權時初始化第一頁，查records及原正式交件名冊；不建立本人Raw或讀本人stage。第二頁chooseMode至本人階段write，原作答／回饋／AI對話測試保留為子導覽。本人模型名／練習提示／分類維護不在review頁。點目前主tab不重設內容；未送／Raw離開確認與取消保留保持。
+
+學生／教師學生POV仍原導覽，無審閱權TA第一頁停用，grading與statistics仍獨立。4新增Vue情境（含2TA授權），最終191相關Vue通過；99Chrome情境分批通過（完整首輪96通過、3舊入口假設失敗，修正測試後4聚焦重跑全通過），原學生／老師預覽、分頁、模型、診斷、正式交件及分類回歸保持。新主流程與目前tab重點先紅後綠；獨立審查無待修項，1440淺／390深視檢完成。無後端／DB／Migration／Prompt／模型變更，未操作真實資料。
+
+Vite建置／diff check通過，既有chunk>500KB提示保持；唯一7173沿PID25140提供static index-BiNfBVts.js／index-BnDqsKAt.css，指定課程頁200／匿名API401。不重啟／不清Raw；無需重跑後端測試或資料升級，未commit/push，先前未提交變更保留。規格／權限／交付／歷程同步。
+
+## 2026-11-26 個案分析交件全班名冊（現行）
+
+使用者希望教師像看作業一樣清楚誰交／誰未交。原正式提交API新增students：grading授權teacher／TA取得本課active學生全名冊（含零AI／零提交），及有同課正式版本的歷史學員；學生回傳空名冊，不依賴statistics權限。CaseFormalRoster嵌入原正式批閱：左側姓名／學號、A–D最新狀態、目前階段全班／已交／未交／已退回計數、搜尋與篩選，已交前／未交後；歷史另列且不計現班。右側只看選定學員／階段，未交明示空狀態，原評語／接受／退回／版本比較保留；選人同步草稿查閱，重點同人不清評語。手機上下／名冊內捲動。
+
+2Vue先紅後綠、56隔離DB、187相關Vue、17Chrome＋最終27Vue／2Chrome通過；含TA grading獨立statistics、學生／跨課隔離、零使用未交、退選歷史／指紋及原正式版本流程。非空036→044／rerun相容與schema清除完成，獨立審查無待修項，1440淺／390深視檢通過。無新Migration、Prompt／模型／成績／真實交件修改。
+
+原VS含Vite建置與diff check通過（既有chunk>500KB提示保持）；唯一7173同bin重啟PID25140，指定課程頁200／匿名API401，static index-BKhJHOK8.js／index-Bw5irYKB.css。Raw暫存清除、DB歷史保留，未commit/push，前輪變更保留；規格／權限／交付／歷程同步。
+
+## 2026-11-26 正式版本評語與接受（現行）
+
+依使用者補充，教師評語不再只用於退回。最新正式版本提供儲存評語（1–2000字、狀態不變）、接受此版本（評語可空白）、退回修改（原因必填）；接受後可再退回，學生需退回才重交。已退回最新版本可補評語但不可直接再接受。沿同課teacher／grading TA、學生本人讀權、預覽唯讀與封存寫入限制，不代學生編作答或影響成績簿。
+
+Migration044已套用：status加入accepted，新增不可覆寫／刪除的case_formal_review_events；舊快照與退回理由保留、不回填虛構事件。accept/comments使用UUID冪等，既有return API相容；UI師生均可看教師評語與處理紀錄。55隔離DB、185Vue、15Chrome（師生1440淺／390深、既有提交／預覽／刪除保護）、非空036→044升級／rerun／指紋、VS含Vite及diff check通過；獨立審查無待修項，兩張評語UI截圖已視檢。隔離schema已清除，未操作真實學生評語／接受／退回，未呼叫模型。
+
+唯一7173同bin重啟PID33836，courses200／匿名API401，static index-7dDVQWSc.js／index-DbojxaY2.css；Raw暫存清除、DB歷史保留。無Prompt／模型變更；既有Vite>500KB提示保持，未commit/push。規格／權限／本次交付與歷程同步，保留所有先前未提交變更。
+
+## 2026-11-26 教師可讀本課學生全部AI草稿／學生直接選版交件（現行）
+
+使用者明確授權教師直接查本課全部AI草稿，取代11/19私人草稿對教師一律403。ReviewHistory驗實際teacher、同課學生或歷史non-practice紀錄，五筆分頁與回傳前再授權；其他課／學生／TA及教師本人practice／Raw不因本次開放。介面「學生作答與提交」分正式提交／學生AI草稿，依學員與A–D唯讀查看、手動續載及已刪除篩選，不代學生修改。新CaseStudentDraftHistory隔離身分／學員／階段及BFCache，忽略晚回應。
+
+學生回饋區明示所選#N，可直接「正式提交給老師」；作業關聯收進本課選填details。不同未送草稿改為警告＋確認而非阻擋交選定的已分析快照，未送內容不混入、不清除；原完成／非刪除／冪等／已交需退回與同課作業後端條件保持。實際唯讀查核為已有分析尚未正式提交、作業清單確為同課混合評量，未代交／修改／輸出真實答案。
+
+53隔離後端、183相關Vue、22Chrome＋最終2交接／4生命週期Vue、非空036→043升級／rerun／指紋及schema清除、VS含Vite及diff check通過；合成桌面／手機截圖已視檢。唯一7173同bin重啟PID5344，static index-CrqzMu2J.js／index-D7hibM0Z.css；Raw暫存清除、DB歷史保留。無Migration／模型／Prompt修改，未commit/push，舊未提交變更保留。詳[本次交付](../docs/case-analysis-2026-11-26-review-and-submission.md)，規格／權限／舊報告最新註記及歷程同步。
+
+## 2026-11-25 已刪除用語與入口下移（現行）
+
+依使用者要求，個案分析介面「垃圾桶」改稱「已刪除」；刪除動作／確認、X tooltip／aria、空狀態及後端錯誤同步改用刪除／已刪除。入口與還原保留說明移至左側「比較作答版本」正下方，明確block排列。僅文案與排列，trash/restore API／DB欄位／軟刪與正式來源保護保持，無Migration。
+
+既有2角色流程先驗新名稱／位置失敗，修正後117Vue、15聚焦後端與6Chrome師生1440淺／390深（確認取消／刪除／reload／還原／正式來源保護與上下bounds）、正常VS含Vite／diff check通過，兩張sidebar截圖已視檢。7173同bin重啟PID39812，courses200／匿名API401，static index-CiDYZ44v.js／index-DTSo1O4P.css；Raw暫存清除、DB歷史保留，未commit/push。規格／輪次文件及歷程同步，保留前一輪稽核及其他未提交變更。
+
+## 2026-11-25 11/19會議32項完成度稽核（現行）
+
+已核對使用者32項、原11/19開發任務、現行程式／DB結構及後續核定調整，報告見[32項UAT對照](../docs/uat-2026-11-25-case-analysis.md)。保守計31完成、1部分：已送AI的作答可持久化，但尚未送出文字無獨立草稿儲存／重整恢復，是否增補仍待確認；不擅自開發。教授正式UAT／教材與臨床品質未簽認，不能把31/32視為臨床驗收比例。規則儲存後本人練習可試跑，未存預覽／正式快照接原成績簿仍非現行能力。
+
+本次產品程式不變，僅修正2個過時測試檔：Chrome分類按鈕dash標籤預期（前輪文字清單修改誤及舊回饋按鈕斷言）、Raw封包應含11/24語言system＋user。最終101後端契約＋50隔離DB組、198Vue、20Chrome及C#／Vite、diff check通過；036→043非空升級／rerun／指紋保持、schema清除，正式DB只讀metadata確認040–043／正式與規則表／3快照欄位存在。7173 courses200／匿名API401，無重啟／清Raw／真實模型或答案讀寫，未commit/push。報告、規格稽核備註與歷程同步。
+
 ## 2026-11-24 AI助教提升為課程首要導覽（現行）
 
 依使用者要求，courseSections將已啟用的個案分析AI助教移至第一個課程功能，沿原course範圍與啟用條件。重用Lucide BrainCircuit圖示、primary metadata；App於課程標頭下突出該入口（加粗／背景／側邊色條），保留課程退出、課程內容／考試／其他功能及選取aria。未啟用仍home第一，不新增全域跨課存取或改預設落點。既有導航測試先紅後綠，3相關Vue、4Chrome師生1440淺／390深、Vite／diff check通過，兩張sidebar截圖已視檢。static index-AO2vXhI5.js／index-CXxD3b3e.css供唯一7173，不重啟／清Raw；無後端／DB／Prompt更動、未commit/push。規格與歷程同步。

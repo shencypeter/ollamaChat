@@ -42,6 +42,16 @@ public class CourseUnitTests : IAsyncLifetime
     }
     private static JsonElement Json(IActionResult result)=>JsonSerializer.SerializeToElement(Assert.IsType<OkObjectResult>(result).Value,new JsonSerializerOptions(JsonSerializerDefaults.Web));
 
+    [FormativeDatabaseFact]
+    public async Task StudentPortalListsOnlyActualStudentMembershipsWithoutSimulatingTaughtCourses()
+    {
+        Assert.Empty(Json(await Courses(teacher).List(default,studentPortal:true)).EnumerateArray());
+        var enrolled=Json(await Courses(student).List(default,studentPortal:true)).EnumerateArray().ToArray();
+        Assert.Single(enrolled);Assert.Equal(course,enrolled[0].GetProperty("id").GetGuid());
+        Assert.Equal("student",enrolled[0].GetProperty("courseRole").GetString());
+        Assert.Equal(2,Json(await Courses(teacher).List(default)).GetArrayLength());
+    }
+
     [Fact]
     public async Task TeacherCanCreateReorderAndMoveWhileTaAndStudentCannotWrite()
     {

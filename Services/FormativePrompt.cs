@@ -22,7 +22,7 @@ public static class FormativePrompt
     }
     public static void RequireDraft(SubmissionDetail own,RequestFormativeFeedback request,SubmissionAnswer answer)
     {
-        if(own.Status!="draft")throw new AssignmentWorkflowException(409,"AI 練習回饋只適用於正式提交前的已儲存私人草稿。");
+        if(own.Status!="draft")throw new AssignmentWorkflowException(409,"AI 練習回饋只適用於正式繳交前已儲存的私人草稿。");
         if(own.Version!=request.ExpectedVersion || answer.CurrentRevisionId!=request.AnswerRevisionId)
             throw new AssignmentWorkflowException(409,"草稿版本已變更，請先保留文字並重新載入後再請求 AI 回饋。");
         if(!answer.CurrentRevisionId.HasValue || string.IsNullOrWhiteSpace(answer.Text))

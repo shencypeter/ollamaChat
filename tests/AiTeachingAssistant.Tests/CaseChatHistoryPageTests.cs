@@ -14,7 +14,7 @@ public partial class CaseAnalysisChatTests
     [FormativeDatabaseFact]
     public async Task EqualTimestampsUseSequenceOrderingWithoutDuplicateOrMissingPages()
     {
-        await using var f=await Fixture.Create();var workflow=new CaseAnalysisChat(f.Db,f.Provider,Microsoft.Extensions.Options.Options.Create(new OllamaOptions{Model="mock-model"}),Microsoft.Extensions.Options.Options.Create(new CaseChatOptions()),new HistoryClock());
+        await using var f=await Fixture.Create();var workflow=new CaseAnalysisChat(f.Db,f.Provider,Microsoft.Extensions.Options.Options.Create(CaseTestBudget.Deployed(new OllamaOptions{Model="mock-model"})),Microsoft.Extensions.Options.Options.Create(CaseTestBudget.Deployed(new CaseChatOptions())),new HistoryClock());
         for(var i=0;i<6;i++)await workflow.Send(f.Course,f.Student,"premorbid",new(){RequestId=Guid.NewGuid(),Content=$"合成相同時間{i}"},default);
         var first=await workflow.History(f.Course,f.Student,"premorbid",default,Page());var last=await workflow.History(f.Course,f.Student,"premorbid",default,Page(first.Pagination!.NextCursor));
         Assert.Equal(new int?[]{6,5,4,3,2},Questions(first).Select(m=>m.HistoryNumber));Assert.Equal(1,Questions(last).Single().HistoryNumber);Assert.Null(last.Pagination!.NextCursor);
@@ -43,7 +43,7 @@ public partial class CaseAnalysisChatTests
     {
         await using var f=await Fixture.Create();var ids=new List<Guid>();
         foreach(var model in new[]{"retired-model:7b","mock-model"," ","retired-model:7b","mock-model","retired-model:7b"}){
-            var workflow=new CaseAnalysisChat(f.Db,f.Provider,Microsoft.Extensions.Options.Options.Create(new OllamaOptions{Model=model}),Microsoft.Extensions.Options.Options.Create(new CaseChatOptions()),TimeProvider.System);
+            var workflow=new CaseAnalysisChat(f.Db,f.Provider,Microsoft.Extensions.Options.Options.Create(CaseTestBudget.Deployed(new OllamaOptions{Model=model})),Microsoft.Extensions.Options.Options.Create(CaseTestBudget.Deployed(new CaseChatOptions())),TimeProvider.System);
             var id=Guid.NewGuid();ids.Add(id);await workflow.Send(f.Course,f.Student,"premorbid",new(){RequestId=id,Content="合成模型分頁"},default);
         }
         await f.Workflow.SetAttemptTrashed(f.Course,f.Student,"premorbid",ids[3],true,default);

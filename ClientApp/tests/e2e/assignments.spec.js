@@ -75,7 +75,7 @@ test('P0 real API: drafts, revisions, submission immutability, deadlines and cou
 
 test('P0 browser: staff publishes, student saves/reloads/submits, staff reads the submitted work', async ({ page, request }) => {
   await login(request, professor); const c = await course(request, 'browser')
-  async function signIn(user) { await page.goto('/login'); await page.getByLabel('電子郵件', { exact: true }).fill(user.email); await page.getByLabel('密碼', { exact: true }).fill(state.password); await page.getByRole('button', { name: '登入工作區', exact: true }).click(); await expect(page).toHaveURL(/\/$/) }
+  async function signIn(user) { await page.goto('/login'); await page.getByLabel('電子郵件', { exact: true }).fill(user.email); await page.getByLabel('密碼', { exact: true }).fill(state.password); await page.getByRole('button', { name: '登入系統', exact: true }).click(); await expect(page).toHaveURL(/\/$/) }
   await signIn(professor); await page.goto(`/courses/${c.id}?section=assignments`); await page.getByRole('button', { name: '建立個人作業', exact: true }).click()
   await page.getByRole('textbox', { name: '作業名稱', exact: true }).fill('P0 Demo · 個人案例分析'); await page.getByRole('textbox', { name: '作業說明與案例資料' }).fill('請根據課堂案例提出有依據的分析。')
   await page.getByRole('textbox', { name: '題目 1 內容', exact: true }).fill('描述案例的重要事實與推論限制。'); await page.getByRole('button', { name: '儲存作業草稿', exact: true }).click()
@@ -83,11 +83,11 @@ test('P0 browser: staff publishes, student saves/reloads/submits, staff reads th
   const url = page.url(); await page.getByRole('button', { name: '登出帳號', exact: true }).click(); await expect(page).toHaveURL(/\/login$/); await signIn(student); await page.goto(url)
   await page.getByRole('textbox', { name: '題目 1 作答' }).fill('初稿：目前資料不足以支持全面性的結論。'); await page.getByRole('button', { name: '儲存草稿', exact: true }).click(); await expect(page.getByText('草稿已儲存至資料庫。')).toBeVisible()
   await page.reload(); await expect(page.getByRole('textbox', { name: '題目 1 作答' })).toHaveValue('初稿：目前資料不足以支持全面性的結論。')
-  await page.getByRole('textbox', { name: '題目 1 作答' }).fill('提交版：將案例的已知事實與推論分開，並保留資料不足的限制。'); page.once('dialog', dialog => dialog.accept()); await page.getByRole('button', { name: '提交給教師／助教', exact: true }).click()
-  await expect(page.getByText('作答已成功提交，教師與助教現在可以查看。')).toBeVisible(); await expect(page.getByRole('textbox', { name: '題目 1 作答' })).toHaveCount(0)
+  await page.getByRole('textbox', { name: '題目 1 作答' }).fill('繳交版：將案例的已知事實與推論分開，並保留資料不足的限制。'); page.once('dialog', dialog => dialog.accept()); await page.getByRole('button', { name: '繳交給教師／助教', exact: true }).click()
+  await expect(page.getByText('作答已成功繳交，教師與助教現在可以查看。')).toBeVisible(); await expect(page.getByRole('textbox', { name: '題目 1 作答' })).toHaveCount(0)
   await page.screenshot({ path: 'test-results/p0-student-submitted-light.png', fullPage: true, animations: 'disabled' })
   await page.getByRole('button', { name: '登出帳號', exact: true }).click(); await expect(page).toHaveURL(/\/login$/); await signIn(professor); await page.goto(url); await page.getByRole('button', { name: '查看作答', exact: true }).click()
-  await expect(page.locator('.review-answer-text').filter({ hasText: '提交版：將案例的已知事實與推論分開，並保留資料不足的限制。' })).toBeVisible(); await page.getByRole('button', { name: '切換深色模式' }).click()
+  await expect(page.locator('.review-answer-text').filter({ hasText: '繳交版：將案例的已知事實與推論分開，並保留資料不足的限制。' })).toBeVisible(); await page.getByRole('button', { name: '切換深色模式' }).click()
   await page.screenshot({ path: 'test-results/p0-staff-review-dark.png', fullPage: true, animations: 'disabled' }); await page.setViewportSize({ width: 390, height: 844 }); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.screenshot({ path: 'test-results/p0-review-mobile.png', fullPage: true, animations: 'disabled' })
 })

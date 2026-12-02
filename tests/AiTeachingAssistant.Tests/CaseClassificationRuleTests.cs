@@ -6,6 +6,14 @@ namespace AiTeachingAssistant.Tests;
 
 public sealed class CaseClassificationRuleTests
 {
+    [Fact] public void InitialCourseDescriptionsAreEditableAndBounded()
+    {
+        Assert.All(CaseClassificationRules.Defaults,rule=>Assert.False(string.IsNullOrWhiteSpace(rule.Description)));
+        Assert.Contains("慣用手（handedness）",CaseClassificationRules.Defaults.Single(rule=>rule.Code=="A1f").Description);
+        Assert.Equal(CaseCodingCatalog.All.Count,CaseClassificationRules.Defaults.Count);
+        Assert.Equal(CaseClassificationRules.Defaults.Count,CaseClassificationRules.Validate(CaseClassificationRules.Defaults,CaseClassificationRules.Defaults).Count);
+    }
+
     [Fact] public void CourseCatalogControlsSchemaAndValidationWithoutChangingStaticDefaults()
     {
         var definitions=CaseClassificationRules.Defaults.Concat([new CaseClassificationRuleDefinition("C7","新增功能","C","合成定義",["提示詞"],true)]).ToArray();
@@ -49,4 +57,12 @@ public sealed class CaseClassificationRuleTests
         Assert.Throws<CaseChatException>(()=>CaseClassificationRules.Validate(CaseClassificationRules.Defaults.Select(d=>d with{Enabled=false}).ToArray(),CaseClassificationRules.Defaults));
         Assert.DoesNotContain(CaseClassificationRules.Enabled(CaseClassificationRules.Validate(CaseClassificationRules.Defaults.Select(d=>d.Phase=="C"?d with{Enabled=false}:d).ToArray(),CaseClassificationRules.Defaults)),d=>d.Phase=="C");
     }
+    [Fact] public void EffectiveTagDescriptionsPreferTeacherTextAndNeverApplyDefaultsToRenamedCodes()
+    {
+        var input=new[]{new CaseClassificationRuleDefinition("A1f","利手","A","",[],false),new CaseClassificationRuleDefinition("A1a","教授自訂分類","A","",[],true),new CaseClassificationRuleDefinition("C7","新類別","C","",[],true),new CaseClassificationRuleDefinition("C2","Muscle Power（肌力與相關動作檢查）","C","教授定義",[],true)};
+        var resolved=CaseClassificationRules.ResolveDescriptions(input);
+        Assert.Contains("handedness",resolved[0].Description);Assert.False(resolved[0].Enabled);Assert.Equal("",input[0].Description);
+        Assert.Equal("",resolved[1].Description);Assert.Equal("",resolved[2].Description);Assert.Equal("教授定義",resolved[3].Description);
+    }
+
 }

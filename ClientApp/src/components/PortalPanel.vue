@@ -2,7 +2,9 @@
 import {computed,onBeforeUnmount,onMounted,ref,useSlots,watch} from 'vue'
 import {ChevronDown,ChevronLeft,ChevronRight} from '@lucide/vue'
 import {auth} from '../composables/auth'
-const props=defineProps({id:String,panelKey:{type:String,required:true},scope:{type:String,required:true},title:{type:String,required:true},description:String,count:[String,Number],icon:[Object,Function],heading:{type:String,default:'h2'},items:{type:Array,default:null},remote:Boolean,remotePage:{type:Number,default:1},remoteSize:{type:Number,default:5},hasMore:Boolean,busy:Boolean})
+const props=defineProps({id:String,panelKey:{type:String,required:true},scope:{type:String,required:true},title:{type:String,required:true},locale:{type:String,default:'zh-TW'},description:String,count:[String,Number],icon:[Object,Function],heading:{type:String,default:'h2'},items:{type:Array,default:null},remote:Boolean,remotePage:{type:Number,default:1},remoteSize:{type:Number,default:5},hasMore:Boolean,busy:Boolean})
+const en=computed(()=>props.locale.toLowerCase().startsWith('en'))
+const pager=computed(()=>en.value?{size:'Items per page',per:'Per page',previous:'Previous page',next:'Next page',pages:'Pagination',expand:'Expand section',collapse:'Collapse section'}:{size:'每頁筆數',per:'每頁',previous:'上一頁',next:'下一頁',pages:'分頁',expand:'展開區塊',collapse:'收合區塊'})
 const emit=defineEmits(['page-change'])
 const slots=useSlots(),expanded=ref(true)
 const pageSize=ref(props.remote?props.remoteSize:5),localPage=ref(1)
@@ -26,8 +28,8 @@ defineExpose({expand})
 </script>
 <template>
  <details :id="id" class="surface portal-panel" :open="expanded" @toggle="toggle">
-  <summary :title="expanded?'收合區塊':'展開區塊'"><component :is="heading" class="panel-title"><component :is="icon" v-if="icon" :size="20" aria-hidden="true"/>{{title}}</component><span v-if="count!==undefined&&count!==null" class="panel-count">{{count}}</span><label v-if="items!==null" class="panel-size" @click.stop @keydown.stop>每頁<select v-model.number="pageSize" :aria-label="`${title} 每頁筆數`" :disabled="busy" @change="resize"><option v-for="size in [5,10,20,50]" :key="size" :value="size">{{size}}</option></select></label><ChevronDown class="panel-chevron" :size="19" aria-hidden="true"/></summary>
-  <div class="panel-content"><header v-if="description||slots.actions" class="panel-intro"><p v-if="description" class="muted">{{description}}</p><div v-if="slots.actions" class="panel-actions"><slot name="actions"/></div></header><slot :items="visibleItems"/><nav v-if="items!==null&&(page>1||more)" class="panel-pages" :aria-label="`${title} 分頁`"><button class="icon-button" :aria-label="`${title} 上一頁`" :disabled="busy||page===1" @click="move(page-1)"><ChevronLeft :size="17"/></button><span>第 {{page}} 頁{{remote?'':` / ${pageCount}`}}</span><button class="icon-button" :aria-label="`${title} 下一頁`" :disabled="busy||!more" @click="move(page+1)"><ChevronRight :size="17"/></button></nav></div>
+  <summary :title="expanded?pager.collapse:pager.expand"><component :is="heading" class="panel-title"><component :is="icon" v-if="icon" :size="20" aria-hidden="true"/>{{title}}</component><span v-if="count!==undefined&&count!==null" class="panel-count">{{count}}</span><label v-if="items!==null" class="panel-size" @click.stop @keydown.stop>{{pager.per}}<select v-model.number="pageSize" :aria-label="`${title} ${pager.size}`" :disabled="busy" @change="resize"><option v-for="size in [5,10,20,50]" :key="size" :value="size">{{size}}</option></select></label><ChevronDown class="panel-chevron" :size="19" aria-hidden="true"/></summary>
+  <div class="panel-content"><header v-if="description||slots.actions" class="panel-intro"><p v-if="description" class="muted">{{description}}</p><div v-if="slots.actions" class="panel-actions"><slot name="actions"/></div></header><slot :items="visibleItems"/><nav v-if="items!==null&&(page>1||more)" class="panel-pages" :aria-label="`${title} ${pager.pages}`"><button class="icon-button" :aria-label="`${title} ${pager.previous}`" :disabled="busy||page===1" @click="move(page-1)"><ChevronLeft :size="17"/></button><span>{{en?`Page ${page}`:`第 ${page} 頁`}}{{remote?'':` / ${pageCount}`}}</span><button class="icon-button" :aria-label="`${title} ${pager.next}`" :disabled="busy||!more" @click="move(page+1)"><ChevronRight :size="17"/></button></nav></div>
  </details>
 </template>
 <style scoped>

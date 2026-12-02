@@ -1,3 +1,41 @@
+## 2026-12-01 可編輯課內階段撰寫指引
+
+教師可保存本課各階段核心問題、說明、面向及重點，沿現有規則版本 teaching_guidance 的可選 writingGuide 傳入 system 補充資料。新輪／B 修復使用該輪 prompt snapshot；舊重試不重組，Raw 不加入。無設定時保持原提示字串，四 profile、容量、sampling、transport 與 schema 不變。教學參考不能新增分類碼、覆寫安全／格式或當作個案事實。具體限制及 API 見[個案分析規格](../case-analysis-chat.md)。四 profile 真實傳輸形狀以 HTTP mock 驗證，沒有實際模型臨床效果驗證。
+
+## 2026-12-01 Ollama 分類 tag 使用共用定義（最新）
+
+新階段請求的system分類目錄一併帶入設定檔代碼、名稱與說明；未保存規則的初始課程同樣帶入。教授已保存的課內非空說明優先，新輪rule_snapshot記錄有效內容，舊快照與重試不重組。codes仍為原字串enum，slot schema不重複完整詞彙表，Raw不含分類資料。四種模型chat／ChatML的mock HTTP封包已驗，不改四profile設定及原teaching template／FeedbackRequirements，沒有新Migration；實際臨床品質仍需人工驗證。此節取代下文「版0須先保存才帶說明」的現行效力。
+
+## 2026-12-01 分類名詞說明的初始來源
+
+43項名詞解釋共用 `Configuration/CaseAnalysis/category-definitions.json`，前端閱讀／教師編輯預填及後端新課預設均取同檔。教授保存後由原課程規則版本覆蓋預設，後續模型catalog使用其description，舊prompt／rule快照及重試不改；原版0模型System Prompt雜湊保持。四種profile及transport／token參數未更動。本輪用Mock Provider檢查請求與隔離DB確認版本，未實測模型臨床效果；詳[現行規格](../case-analysis-chat.md)。
+
+## 2026-11-30 教師完整模型提示詞取代固定教學文字（現行）
+
+現行課程×profile×ABCD可編輯完整教學／回饋及分類／標註文字，依[chat規格](../case-analysis-chat.md)API及modal維護。預設文字由CaseChatPrompts.cs抽至embedded `Configuration/CaseAnalysis/system-prompts.json`，原四階段system／FeedbackRequirements的SHA256回歸一致；四個profile檔與stage-guidance原文未改。
+
+CaseModelPrompts.Compose選該課該模型階段的已保存完整文字，附伺服器固定格式／證據／隱私邊界與有效分類目錄；無覆寫走精確舊wire。自訂分支的Ollama user.outputRequirements與annotation重試不再注入舊臨床教學文字，B修復從該輪長度frame只取教學段及保護尾段，不從最新DB讀、不重分類。舊共用補充保留，但服從本輪有效完整教師指令。
+
+047新增rule.model_prompts與不可變message.model_profile；新回合與assistant保存當時profile及原prompt_snapshot，預設文字也保留profile。相同實際tag的多profile重試由後端恢復原profile，前端不再按tag猜第一個profile；舊NULL不虛構回填。schema／精確引用驗證／transport／context／token／sampling仍平台管理。儲存僅本課teacher、版本化即生效；模型控制標記拒絕、欄位與合計容量有界，完整組合預檢至少為本次作答保留空間；不在儲存時呼叫LLM。
+
+Raw仍語言-only暫存，不注入ABCD新提示。模型實際可用性／臨床效果仍須人工驗證；本輪用mock檢查實際request，未呼叫真實LLM或提交真實學生作答。
+
+## 2026-11-30 教師AI試用保留對話、教學規則直接生效（最新更正）
+
+依使用者本輪明確更正，取代先前「測試專用、確認才套用」構想：右側教師AI試用保留ABCD階段、AI對話及每次選模。一般本課教師／助教可以建立及送出Raw，學生及跨課不得建立或送出；登入及實際課程／功能授權、回覆前重驗、限流、所有人隔離與暫存生命週期保持。刪除仍只清本人暫存，退選後也能清除。管理工程入口保留，詳細封包／錯誤診斷仍需Administrator＋engineering=true＋本課staff，不因恢復教學對話開放。
+
+沿現有課內版本化教學回饋／分類標註補充modal及逐項分類編輯器；儲存後直接生效於本課同階段學生下一次分析及教師試用，不新增測試草稿／發布／套用流程。按鈕明示「儲存並套用至本課」，說明跨模型共用本課同階段規則、其他課程不受影響。歷史回饋／原prompt快照及重試保持當時版本，不重算舊作答。
+
+各模型仍沿各自profile、transport、token與相容性設定；教師編輯的是受保護system之下的教學補充及分類規則，不直接改連線／schema／parser／原始system基底。Raw仍只套既有語言指示，不注入ABCD教學補充；若未來要調整Raw system或逐模型獨立教師規則，須另行定義。本輪沒有新增這類編輯器或資料庫欄位。
+
+## 2026-11-30 Paladin 提示詞補充分層（現行）
+
+四個Configuration/Ollama profile、原CaseChatPrompts、clinical taxonomy、原教學指引與模型transport／token／sampling保持本輪前內容。新CaseTeachingRules在正式新輪system附固定階段的低優先JSON資料（feedbackGuidance與classificationGuidance分開）；預設空白不追加，不重新產生未驗證預設。既有分類目錄仍依catalog來源版本組裝，046 catalog_version確保僅教學補充改版不改舊saved-default prompt wire。
+
+沿rule_version、rule_snapshot及prompt_snapshot保存分析時實際內容；重試只取當時快照，不拿最新教學補充。B評語修復只帶同輪snapshot內feedbackGuidance，不帶另一套分類或重新讀課程。結構化schema、原文定位／parser及Prompt Injection邊界不開教師直接編輯。
+
+Raw語言提示／LangChain暫存不變，不注入此課內補充；入口移管理後台AI工程測試，Administrator＋本課teacher／TA授權。封包及詳細診斷只在明確engineering=true且後端重驗授權時提供，普通教學不顯示。既有API未刪。外部模型／代理是否留資料仍需基礎設施查核；本輪只用mock驗證wire及角色，不宣稱實際LLM臨床效果。詳[本次交付](../paladin-review-2026-11-30.md)。
+
 ## 2026-11-24 Omni正式回饋輸出上限（現行）
 
 僅`qwen25-omni.json`的`Ollama.CaseFeedbackMaxTokens`由5120提高至8192，取代以下舊額度；Raw的`AssessmentSampling.NumPredict=512`、`NumCtx=32768`、48KB輸入安全限制、CJK估算、ChatML transport及180秒timeout保持。其他三profile完全保持本輪前設定，不套用Omni修正。Omni正式輸入token預算相應扣8192輸出預留，不能關閉預檢或以此保證8000字均可容納。

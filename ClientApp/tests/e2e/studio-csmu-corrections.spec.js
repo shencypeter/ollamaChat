@@ -23,7 +23,7 @@ test('shared static attachment returns after login with safe filename, download 
  await expect(page.getByText('中山醫學大學個案分析 AI 助教系統',{exact:true})).toBeVisible()
  await page.getByLabel('電子郵件',{exact:true}).fill('student@csmu.edu.tw')
  await page.getByLabel('密碼',{exact:true}).fill('fixture-password')
- await page.getByRole('button',{name:'登入工作區'}).click()
+ await page.getByRole('button',{name:'登入系統'}).click()
  await expect(page).toHaveURL(/\/courses\/current\/materials\/file$/)
  await expect(page.getByRole('heading',{name:'文法講義',exact:true})).toBeVisible()
  await expect(page.getByText('原始檔名：英文文法.pptx',{exact:true})).toBeVisible()

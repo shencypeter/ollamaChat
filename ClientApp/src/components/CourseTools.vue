@@ -135,7 +135,7 @@ onMounted(load)
 </template>
 
 <template v-else>
- <section class="surface form-surface"><h2>課程小組設定</h2><p class="muted">由本課程教師／助教安排，每人每課至多一個小組。教師可指定小組共同完成檔案繳交作業（目前支援 PDF）。</p>
+ <section class="surface form-surface"><h2>課程小組設定</h2><p class="muted">由本課程教師／助教安排，每人每課至多一個小組。教師可指定小組共同完成檔案作業（目前支援 PDF）。</p>
   <form v-if="editable" @submit.prevent="saveGroup">
    <h3>{{group.id?'編輯小組':'建立小組'}}</h3>
    <label>小組名稱<input aria-label="小組名稱" v-model="group.name" required maxlength="100" :disabled="busy" /></label>

@@ -4,7 +4,7 @@ import {annotationSegments,annotationBadgeRuns,classificationCatalog,phaseForSta
 import {categoryDefinition} from '../utils/categoryDefinitions'
 const props=defineProps({content:{type:String,required:true},stage:String,annotations:{type:Array,default:()=>[]},classifications:{type:Array,default:()=>[]},legendTarget:{type:[String,Object],default:null}})
 const displayMode=defineModel('displayMode',{type:String,default:'underline'})
-const displayModes=[{key:'underline',label:'原文'},{key:'badges',label:'編碼徽章'}]
+const displayModes=[{key:'underline',label:'原文'},{key:'badges',label:'分類標籤'}]
 const activeMode=computed(()=>displayModes.some(mode=>mode.key===displayMode.value)?displayMode.value:'underline')
 const badgeMode=computed(()=>activeMode.value==='badges')
 const currentPhase=computed(()=>phaseForStage(props.stage))
@@ -50,15 +50,6 @@ function navigateCategories(event){
  const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length
  chooseCategoryPhase(tabs[next].dataset.categoryTab);tabs[next].focus({preventScroll:true});tabs[next].scrollIntoView?.({block:'nearest',inline:'nearest'})
 }
-const unmentioned=computed(()=>allGroups.value.flatMap(group=>group.codes.filter(code=>!mentionedCodes.value.has(code.code))))
-const unmentionedSections=computed(()=>{
- const missing=allGroups.value.map(group=>({...group,codes:group.codes.filter(code=>!mentionedCodes.value.has(code.code))}))
- if(!currentPhase.value)return [{key:'all',label:'未提及',groups:missing.filter(group=>group.codes.length)}]
- return [
-  {key:'current',label:'本階段未提及',groups:missing.filter(group=>group.phase===currentPhase.value)},
-  {key:'other',label:'其他階段未提及',groups:missing.filter(group=>group.phase!==currentPhase.value&&group.codes.length)}
- ].filter(section=>section.groups.length)
-})
 const definition=computed(()=>catalog.value.get(definitionCode.value))
 let focused=null,keyboardFocused=null,pointerFocusedElement=null,hoveredStart=null,closeTimer=null,triggerElement=null,restoringFocus=false
 function cancelClose(){clearTimeout(closeTimer);closeTimer=null}
@@ -179,19 +170,13 @@ onBeforeUnmount(()=>{cancelClose();document.removeEventListener('pointerdown',ou
   <template v-if="hasAnnotations">
    <p class="annotation-caveat"><template v-if="currentPhase">目前階段：{{currentPhase}} {{phaseNames[currentPhase]}}。</template><template v-if="!badgeMode">原文以純文字呈現。</template>分類辨識不代表臨床正確，未標記內容也不代表錯誤。</p>
    <Teleport :to="legendTarget" :disabled="!legendTarget"><div v-show="badgeMode" class="phase-category-explorer" :class="{'legend-in-rail':legendTarget}">
-   <section class="annotation-legend" aria-label="分類圖例">
-    <p class="legend-hint">點選下方分類，為相符原文加上底線；可複選，再次點選可取消。外框表示已辨識，填色與 ✓ 表示已選取，虛線表示部分選取。滑入或聚焦分類可看定義；未提及項目僅供查閱。文中徽章滑入時暫時顯示片段底線，點選開啟說明。</p>
-    <div class="annotation-filter-actions"><button type="button" data-annotation-filter="show-all" @click="selectAll">顯示全部標註</button><button type="button" data-annotation-filter="hide-all" @click="hideAnnotations">隱藏全部標註</button></div>
+   <section class="annotation-legend" aria-label="分類說明">
+    <p class="legend-hint">點選下方分類，為相符原文加上底線；可複選，再次點選可取消。外框表示已辨識，填色與 ✓ 表示已選取，虛線表示部分選取。滑入或聚焦分類可看定義。文中徽章滑入時暫時顯示片段底線，點選開啟說明。</p>
+    <div class="annotation-filter-actions"><button type="button" data-annotation-filter="show-all" @click="selectAll">全部加上底線</button><button type="button" data-annotation-filter="hide-all" @click="hideAnnotations">清除底線</button></div>
     <nav class="phase-category-tabs" role="tablist" aria-label="分類階段" @keydown="navigateCategories"><button v-for="group in groups" :key="group.phase" :id="categoryTabId(group.phase)" type="button" role="tab" class="phase-category-tab" :data-category-tab="group.phase" :aria-label="`${group.phase} — ${group.label}${currentPhase===group.phase?'，目前作答階段':''}`" :aria-selected="activeCategoryPhase===group.phase" :aria-controls="`${categoryTabId(group.phase)}-panel`" :tabindex="activeCategoryPhase===group.phase?0:-1" @click="chooseCategoryPhase(group.phase)"><span class="category-phase-badge" :data-category-phase-badge="group.phase" :data-current-stage-badge="currentPhase===group.phase?group.phase:undefined" :style="{'--phase-badge-color':`var(--category-${group.phase})`,'--phase-badge-outline':`var(--phase-${group.phase})`}" aria-hidden="true" :title="currentPhase===group.phase?'目前作答階段':undefined">{{group.phase}}</span>{{' — '+group.label}}</button></nav>
     <section v-for="group in groups" v-show="activeCategoryPhase===group.phase" :key="group.phase" :id="`${categoryTabId(group.phase)}-panel`" class="phase-group" role="tabpanel" :aria-labelledby="categoryTabId(group.phase)">
-     <div class="legend-codes" :style="{'--category-color':`var(--category-${group.phase})`,'--category-outline-color':`var(--phase-${group.phase})`}"><button type="button" :data-legend-phase="group.phase" class="category-mentioned" :aria-pressed="selectionState(group.phase)" @click="emphasize(group.phase)">{{group.phase}} 全類</button><button v-for="code in group.codes" :key="code.code" type="button" class="category-mentioned" :data-legend-code="code.code" data-mentioned="true" :aria-label="`${code.code} — ${code.label}，作答已辨識此分類`" :aria-describedby="definitionCode===code.code?definitionId:undefined" :aria-pressed="selectionState(code.code)" @mouseenter="showDefinition(code.code,$event)" @mouseleave="leaveDefinition" @focus="showDefinition(code.code,$event)" @blur="blurDefinition" @click="emphasize(code.code)">{{code.code}} — {{code.label}}</button></div>
+     <div class="legend-codes" :style="{'--category-color':`var(--category-${group.phase})`,'--category-outline-color':`var(--phase-${group.phase})`}"><button type="button" :data-legend-phase="group.phase" class="category-mentioned" :aria-pressed="selectionState(group.phase)" @click="emphasize(group.phase)">{{group.phase}} 全部分類</button><button v-for="code in group.codes" :key="code.code" type="button" class="category-mentioned" :data-legend-code="code.code" data-mentioned="true" :aria-label="`${code.code} — ${code.label}，作答已辨識此分類`" :aria-describedby="definitionCode===code.code?definitionId:undefined" :aria-pressed="selectionState(code.code)" @mouseenter="showDefinition(code.code,$event)" @mouseleave="leaveDefinition" @focus="showDefinition(code.code,$event)" @blur="blurDefinition" @click="emphasize(code.code)">{{code.code}} — {{code.label}}</button></div>
     </section>
-    <div v-if="unmentioned.length" class="unmentioned-categories" data-unmentioned-categories>
-     <section v-for="section in unmentionedSections" :key="section.key" :data-unmentioned-scope="section.key" :aria-label="section.label">
-      <h4>{{section.label}}</h4>
-      <p v-for="group in section.groups" :key="group.phase" :data-unmentioned-phase="group.phase"><strong>{{group.phase}} {{group.label}}：</strong><template v-if="group.codes.length"><template v-for="(code,index) in group.codes" :key="code.code"><template v-if="index">、</template><button type="button" class="unmentioned-category" :data-unmentioned-code="code.code" :aria-label="`${code.code} ${code.label}，查看分類定義`" :aria-describedby="definitionCode===code.code?definitionId:undefined" @mouseenter="showDefinition(code.code,$event)" @mouseleave="leaveDefinition" @focus="showDefinition(code.code,$event)" @blur="blurDefinition" @click="showDefinition(code.code,$event)">{{code.code}} {{code.label}}</button></template></template><span v-else>無</span></p>
-     </section>
-    </div>
    </section>
    <p v-if="selectedCodes.size" class="selected-classification" role="status">已選取 {{[...selectedCodes].join('、')}} <button type="button" @click="clearSelection">取消全部選取</button></p>
    </div></Teleport>
@@ -200,9 +185,9 @@ onBeforeUnmount(()=>{cancelClose();document.removeEventListener('pointerdown',ou
   </section>
   </div>
   <div v-if="definition" :id="definitionId" role="tooltip" data-category-definition-tip tabindex="0" class="annotation-tooltip category-definition-tip" :style="definitionPosition" @mouseenter="cancelClose" @mouseleave="leaveDefinition" @focus="cancelClose" @blur="blurDefinition"><strong>{{definition.code}} — {{definition.label}}</strong><p>{{categoryDefinition(definition)}}</p></div>
-  <div v-if="activeSegment&&!pinned" :id="tooltipId" role="tooltip" class="annotation-tooltip annotation-hint" :style="position" @mouseenter="cancelClose" @mouseleave="leave">點選開啟分類圖例</div>
-  <section v-if="activeSegment&&pinned" :id="`${tooltipId}-legend`" role="dialog" aria-modal="false" aria-label="分類圖例" data-tag-legend class="annotation-tooltip tag-legend" :style="position">
-   <header class="tag-legend-header"><strong>分類圖例</strong><button type="button" aria-label="關閉分類圖例" data-close-tag-legend @click="closeLegend">×</button></header>
+  <div v-if="activeSegment&&!pinned" :id="tooltipId" role="tooltip" class="annotation-tooltip annotation-hint" :style="position" @mouseenter="cancelClose" @mouseleave="leave">點選開啟分類說明</div>
+  <section v-if="activeSegment&&pinned" :id="`${tooltipId}-legend`" role="dialog" aria-modal="false" aria-label="分類說明" data-tag-legend class="annotation-tooltip tag-legend" :style="position">
+   <header class="tag-legend-header"><strong>分類說明</strong><button type="button" aria-label="關閉分類說明" data-close-tag-legend @click="closeLegend">×</button></header>
    <p v-if="badgeMode&&activeSegment.members?.length>1" class="recognition-status">已合併 {{activeSegment.members.length}} 個連續片段；相同分類、狀態與說明合併呈現，保留各段原文。</p>
    <div class="legend-entry-stack" data-legend-entries><div v-for="(annotation,index) in legendEntries" :key="index" class="tooltip-annotation">
     <strong v-for="code in annotation.codes" :key="code" class="tooltip-code">{{code}} — {{catalog.get(code)?.label}}<span v-if="currentPhase" class="tooltip-alignment">{{catalog.get(code)?.phase===currentPhase?'目前階段相符不代表臨床正確':`屬於 ${catalog.get(code)?.phase} ${phaseNames[catalog.get(code)?.phase]}，請核對與目前 ${currentPhase} 階段的關聯`}}</span></strong>
@@ -222,7 +207,7 @@ onBeforeUnmount(()=>{cancelClose();document.removeEventListener('pointerdown',ou
 .annotated-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;line-height:2.2}
 .annotation-segment{cursor:pointer;background-color:transparent;background-size:100% 2px;background-repeat:no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:2px}
 .annotation-segment:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.unmentioned-categories{font-size:.8rem;line-height:2;color:var(--muted);overflow-wrap:anywhere;margin:14px 0 0}.unmentioned-categories section+section{margin-top:10px}.unmentioned-categories h4{margin:0;font:inherit;font-weight:600;color:var(--text)}.unmentioned-categories p{margin:4px 0 0}.unmentioned-categories strong{font-weight:600}.unmentioned-category{display:inline;border:0;border-radius:2px;padding:0;background:transparent;color:inherit;font:inherit;line-height:inherit;text-align:left;cursor:help;text-decoration:underline dotted;text-underline-offset:3px}.unmentioned-category:hover{color:var(--text)}.unmentioned-category:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.category-definition-tip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.category-definition-tip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .annotation-filter-actions{display:flex;flex-wrap:wrap;gap:6px}.legend-codes button[aria-pressed=mixed]{border-style:dashed;border-width:2px}
 .annotation-caveat,.legend-hint,.selected-classification{font-size:.8rem;line-height:1.65;margin:12px 0 8px;color:var(--muted)}
 .annotation-legend{border-top:1px solid var(--line);padding-top:10px;font-size:.8rem}

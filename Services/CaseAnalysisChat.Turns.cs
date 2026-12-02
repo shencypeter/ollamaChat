@@ -41,21 +41,32 @@ public sealed partial class CaseAnalysisChat
         {
             await using var expire=new NpgsqlCommand("UPDATE case_analysis_messages SET response_status='failed',failure_code='expired',lease_until=NULL WHERE session_id=$1 AND response_status='pending' AND lease_until<=$2",conn);Add(expire,active.Value,clock.GetUtcNow());await expire.ExecuteNonQueryAsync(ct);
         }
-        Guid? foundSession=null;string? foundStatus=null,foundModel=null,foundVersion=null,foundPrompt=null;int? ruleVersion=null;IReadOnlyList<CaseClassificationRuleDefinition>? ruleSnapshot=null;
-        await using(var cmd=new NpgsqlCommand("SELECT m.session_id,m.role,m.content,m.response_status,s.course_id,s.student_id,s.stage,s.is_practice,m.model_name,m.prompt_version,m.revises_message_id,m.trashed_at,m.rule_version,m.rule_snapshot,m.prompt_snapshot FROM case_analysis_messages m JOIN case_analysis_sessions s ON s.id=m.session_id WHERE m.id=$1",conn))
+        Guid? foundSession=null;string? foundStatus=null,foundModel=null,foundVersion=null,foundPrompt=null,savedProfile=null;int? ruleVersion=null;IReadOnlyList<CaseClassificationRuleDefinition>? ruleSnapshot=null;
+        await using(var cmd=new NpgsqlCommand("SELECT m.session_id,m.role,m.content,m.response_status,s.course_id,s.student_id,s.stage,s.is_practice,m.model_name,m.prompt_version,m.revises_message_id,m.trashed_at,m.rule_version,m.rule_snapshot,m.prompt_snapshot,m.model_profile FROM case_analysis_messages m JOIN case_analysis_sessions s ON s.id=m.session_id WHERE m.id=$1",conn))
         {
             Add(cmd,requestId);await using var r=await cmd.ExecuteReaderAsync(ct);
             if(await r.ReadAsync(ct))
             {
                 if(r.GetString(1)!="user"||r.GetGuid(4)!=course||r.GetGuid(5)!=actor||r.GetString(6)!=stage||r.GetBoolean(7)!=access.Practice)throw new CaseChatException(retry?404:409,"無法使用此訊息識別碼。");
-                if(!r.IsDBNull(11))throw new CaseChatException(409,"這次作答已移至垃圾桶，請先還原，或使用新的回合。");
+                if(!r.IsDBNull(11))throw new CaseChatException(409,"這次作答已刪除，請先還原，或使用新的回合。");
                 if(!retry&&(r.GetString(2)!=content||(r.IsDBNull(10)?(Guid?)null:r.GetGuid(10))!=revisesMessageId))throw new CaseChatException(409,"相同訊息識別碼不可更改內容或修改來源，請重新送出。");
                 foundSession=r.GetGuid(0);content=r.GetString(2);foundStatus=r.GetString(3);foundModel=r.GetString(8);foundVersion=r.GetString(9);
                 ruleVersion=r.IsDBNull(12)?null:r.GetInt32(12);ruleSnapshot=r.IsDBNull(13)?null:System.Text.Json.JsonSerializer.Deserialize<CaseClassificationRuleDefinition[]>(r.GetString(13),PerformanceJson);foundPrompt=r.IsDBNull(14)?null:r.GetString(14);
+                savedProfile=r.IsDBNull(15)?null:r.GetString(15);
             }
         }
         if(retry&&!foundSession.HasValue)throw new CaseChatException(404,"找不到可重試的本人訊息。");
-        if(retry&&modelProfile is null&&foundModel!=runtimeModel.Model&&models?.Profiles.FirstOrDefault(p=>p.ModelName==foundModel) is {} originalProfile)
+        if(savedProfile is not null)
+        {
+            if(modelProfile is not null&&modelProfile!=savedProfile||!retry&&runtime.Choice.Profile!=savedProfile)
+                throw new CaseChatException(409,"此提問已保存原模型設定，請以相同模型重試，或以新回合比較。");
+            if(retry&&runtime.Choice.Profile!=savedProfile)
+            {
+                runtime=models?.Select(savedProfile)??throw new CaseChatException(409,"此提問的原模型設定暫時無法使用。");
+                runtimeModel=runtime.Choice.Options;
+            }
+        }
+        else if(retry&&modelProfile is null&&foundModel!=runtimeModel.Model&&models?.Profiles.FirstOrDefault(p=>p.ModelName==foundModel) is {} originalProfile)
         {
             runtime=models.Select(originalProfile.Key);runtimeModel=runtime.Choice.Options;
         }
@@ -79,8 +90,9 @@ public sealed partial class CaseAnalysisChat
         // Cover classification, its one bounded retry, and optional B feedback repair.
         var maximumCalls=CaseFeedbackText.Applies(Stage(stage),content!.Length)?3:2;
         var attempt=Guid.NewGuid();var lease=clock.GetUtcNow().AddSeconds(runtimeModel.TimeoutSeconds*maximumCalls+30);
-        if(!retry){var rules=await ReadRules(conn,course,ct);ruleVersion=rules.Version;ruleSnapshot=rules.Definitions;}
-        var prompt=foundPrompt??CaseClassificationRules.Prompt(Stage(stage),ruleVersion??0,ruleSnapshot??CaseClassificationRules.Defaults);
+        string? newPrompt=null;
+        if(!retry){var rules=await ReadRules(conn,course,ct);rules=rules with{Definitions=CaseClassificationRules.ResolveDescriptions(rules.Definitions)};ruleVersion=rules.Version;ruleSnapshot=rules.Definitions;newPrompt=CaseModelPrompts.Compose(Stage(stage),runtime.Choice.Profile,rules);}
+        var prompt=foundPrompt??newPrompt??CaseClassificationRules.Prompt(Stage(stage),ruleVersion??0,ruleSnapshot??CaseClassificationRules.Defaults);
         var promptVersion=foundVersion??CaseChatPrompts.VersionFor(Stage(stage));
         if(retry)
         {
@@ -90,8 +102,8 @@ public sealed partial class CaseAnalysisChat
         else
         {
             var sequence=await NextSequence(conn,active.Value,ct);
-            await using var insert=new NpgsqlCommand("INSERT INTO case_analysis_messages(id,session_id,role,content,sequence_number,response_status,model_name,prompt_version,attempt_token,lease_until,created_at,revises_message_id,rule_version,rule_snapshot,prompt_snapshot) VALUES($1,$2,'user',$3,$4,'pending',$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13)",conn);
-            Add(insert,requestId,active.Value,content!,sequence,runtimeModel.Model,promptVersion,attempt,lease,clock.GetUtcNow());insert.Parameters.Add(new(){NpgsqlDbType=NpgsqlTypes.NpgsqlDbType.Uuid,Value=(object?)revisesMessageId??DBNull.Value});Add(insert,ruleVersion!.Value,System.Text.Json.JsonSerializer.Serialize(ruleSnapshot,PerformanceJson),prompt);await insert.ExecuteNonQueryAsync(ct);
+            await using var insert=new NpgsqlCommand("INSERT INTO case_analysis_messages(id,session_id,role,content,sequence_number,response_status,model_name,prompt_version,attempt_token,lease_until,created_at,revises_message_id,rule_version,rule_snapshot,prompt_snapshot,model_profile) VALUES($1,$2,'user',$3,$4,'pending',$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13,$14)",conn);
+            Add(insert,requestId,active.Value,content!,sequence,runtimeModel.Model,promptVersion,attempt,lease,clock.GetUtcNow());insert.Parameters.Add(new(){NpgsqlDbType=NpgsqlTypes.NpgsqlDbType.Uuid,Value=(object?)revisesMessageId??DBNull.Value});Add(insert,ruleVersion!.Value,System.Text.Json.JsonSerializer.Serialize(ruleSnapshot,PerformanceJson),prompt,runtime.Choice.Profile);await insert.ExecuteNonQueryAsync(ct);
         }
         await using(var update=new NpgsqlCommand("UPDATE case_analysis_sessions SET last_activity_at=$2 WHERE id=$1",conn)){Add(update,active.Value,clock.GetUtcNow());await update.ExecuteNonQueryAsync(ct);}
         // Revisions and feedback remain in the database for review/diff/statistics.
@@ -110,10 +122,11 @@ public sealed partial class CaseAnalysisChat
         {
             var runtimeModel=turn.Model.Choice.Options;var limits=turn.Model.Choice.Limits;
             CaseChatBudget.EnsureFits(turn.Context,limits,runtimeModel,runtimeModel.CaseFeedbackMaxTokens);
-            var result=await turn.Model.Provider.CaseFeedbackAsync(turn.Context,Stage(turn.Stage),ct);
+            var stage=Stage(turn.Stage);var answer=turn.Context.Last(m=>m.Role=="user").Content;
+            var result=await turn.Model.Provider.CaseFeedbackAsync(turn.Context,stage,ct);
             CaseAnnotationContract.EnsureComplete(result.Metrics.DoneReason);
-            var feedback=CaseAnnotationContract.Parse(result.Content,turn.Context.Last(m=>m.Role=="user").Content,turn.RuleSnapshot);
-            if(CaseFeedbackText.Applies(Stage(turn.Stage),turn.Context.Last(m=>m.Role=="user").Content.Length))CaseFeedbackText.EnsureAcceptable(feedback.Feedback);
+            var feedback=CaseAnnotationContract.Parse(result.Content,answer,turn.RuleSnapshot);
+            if(CaseFeedbackText.Applies(stage,answer.Length))CaseFeedbackText.EnsureAcceptable(feedback.Feedback,!CaseModelPrompts.IsCustomSnapshot(turn.Context[0].Content));
             if(feedback.Feedback.Length>limits.MaxResponseCharacters)throw new CaseChatException(502,"模型回覆超出長度限制，原提問已保留，可重試。",new("output_size",$"回饋長度 {feedback.Feedback.Length} 字元，超過應用程式回覆上限 {limits.MaxResponseCharacters}。"));
             await using var conn=await source.OpenConnectionAsync(ct);await using var tx=await conn.BeginTransactionAsync(ct);
             var completionAccess=await Access(conn,turn.Course,turn.Actor,true,true,ct);
@@ -121,12 +134,13 @@ public sealed partial class CaseAnalysisChat
             await using(var session=new NpgsqlCommand("SELECT status FROM case_analysis_sessions WHERE id=$1 FOR UPDATE",conn)){Add(session,turn.Session);if(await session.ExecuteScalarAsync(ct) is not "active")throw new CaseChatException(409,"對話已結束，未保存逾時回覆。");}
             await using(var guard=new NpgsqlCommand("UPDATE case_analysis_messages SET response_status='completed',lease_until=NULL WHERE id=$1 AND response_status='pending' AND attempt_token=$2 AND lease_until>$3",conn)){Add(guard,turn.Message,turn.Attempt,clock.GetUtcNow());if(await guard.ExecuteNonQueryAsync(ct)!=1)throw new CaseChatException(409,"這次回覆已失效，請重新載入紀錄。");}
             var sequence=await NextSequence(conn,turn.Session,ct);
-            await using(var insert=new NpgsqlCommand("INSERT INTO case_analysis_messages(id,session_id,role,content,sequence_number,response_status,in_reply_to,model_name,prompt_version,created_at,performance_metrics,annotations,rule_version,rule_snapshot,prompt_snapshot) VALUES($1,$2,'assistant',$3,$4,'completed',$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb,$13)",conn))
+            await using(var insert=new NpgsqlCommand("INSERT INTO case_analysis_messages(id,session_id,role,content,sequence_number,response_status,in_reply_to,model_name,prompt_version,created_at,performance_metrics,annotations,rule_version,rule_snapshot,prompt_snapshot,model_profile) VALUES($1,$2,'assistant',$3,$4,'completed',$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb,$13,$14)",conn))
             {
                 Add(insert,Guid.NewGuid(),turn.Session,feedback.Feedback,sequence,turn.Message,runtimeModel.Model,turn.PromptVersion,clock.GetUtcNow(),System.Text.Json.JsonSerializer.Serialize(ChatPerformanceMetrics.Clean(result.Metrics),PerformanceJson),System.Text.Json.JsonSerializer.Serialize(feedback.Annotations,PerformanceJson));
                 insert.Parameters.Add(new(){NpgsqlDbType=NpgsqlTypes.NpgsqlDbType.Integer,Value=(object?)turn.RuleVersion??DBNull.Value});
                 insert.Parameters.Add(new(){NpgsqlDbType=NpgsqlTypes.NpgsqlDbType.Text,Value=turn.RuleSnapshot is null?DBNull.Value:System.Text.Json.JsonSerializer.Serialize(turn.RuleSnapshot,PerformanceJson)});
                 insert.Parameters.Add(new(){NpgsqlDbType=NpgsqlTypes.NpgsqlDbType.Text,Value=turn.RuleSnapshot is null?DBNull.Value:turn.Context.First(m=>m.Role=="system").Content});
+                Add(insert,turn.Model.Choice.Profile);
                 await insert.ExecuteNonQueryAsync(ct);
             }
             await using(var update=new NpgsqlCommand("UPDATE case_analysis_sessions SET last_activity_at=$2 WHERE id=$1",conn)){Add(update,turn.Session,clock.GetUtcNow());await update.ExecuteNonQueryAsync(ct);}

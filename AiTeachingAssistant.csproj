@@ -15,6 +15,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Configuration\CaseAnalysis\stage-guidance.json" />
+    <EmbeddedResource Include="Configuration\CaseAnalysis\category-definitions.json" />
+    <EmbeddedResource Include="Configuration\CaseAnalysis\system-prompts.json" />
     <Content Update="Configuration\Ollama\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <PackageReference Include="HtmlSanitizer" Version="9.2.1039" />
     <PackageReference Include="LangChain.Core" Version="0.17.0" />

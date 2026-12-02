@@ -80,4 +80,39 @@ public partial class CaseAnalysisChatTests
         Assert.Equal(404,(await Assert.ThrowsAsync<CaseChatException>(()=>f.Workflow.Rules(f.Course,f.Teacher,default))).StatusCode);
         Assert.Equal(404,(await Assert.ThrowsAsync<CaseChatException>(()=>f.Workflow.SaveRules(f.Course,f.Teacher,new(){Definitions=CaseClassificationRules.Defaults},default))).StatusCode);
     }
+    [FormativeDatabaseFact] public async Task ProfessorDefinitionsReachNewRequestsWithoutChangingSavedHistory()
+    {
+        await using var f=await Fixture.Create();var initial=await f.Workflow.Rules(f.Course,f.Teacher,default);
+        Assert.Contains("慣用手（handedness）",initial.Definitions.Single(rule=>rule.Code=="A1f").Description);
+        var first=initial.Definitions.Select(rule=>rule.Code=="A1f"?rule with{Description="教授第一版慣用手定義"}:rule).ToArray();
+        await f.Workflow.SaveRules(f.Course,f.Teacher,new(){ExpectedVersion=0,Definitions=first},default);
+        Assert.Equal("教授第一版慣用手定義",(await f.Workflow.Classifications(f.Course,f.Student,default)).Single(rule=>rule.Code=="A1f").Description);
+        var firstId=Guid.NewGuid();await f.Workflow.Send(f.Course,f.Student,"premorbid",new(){RequestId=firstId,Content="合成利手作答"},default);
+        Assert.Contains("教授第一版慣用手定義",f.Provider.Requests.Last()[0].Content);
+        var second=first.Select(rule=>rule.Code=="A1f"?rule with{Description="教授第二版慣用手定義"}:rule).ToArray();
+        await f.Workflow.SaveRules(f.Course,f.Teacher,new(){ExpectedVersion=1,Definitions=second},default);
+        var secondId=Guid.NewGuid();var history=await f.Workflow.Send(f.Course,f.Student,"premorbid",new(){RequestId=secondId,Content="第二次合成作答"},default);
+        Assert.Contains("教授第二版慣用手定義",f.Provider.Requests.Last()[0].Content);
+        var messages=history.Sessions.SelectMany(session=>session.Messages).ToArray();
+        Assert.Equal("教授第一版慣用手定義",messages.Single(message=>message.Id==firstId).RuleSnapshot!.Single(rule=>rule.Code=="A1f").Description);
+        Assert.Equal("教授第二版慣用手定義",messages.Single(message=>message.Id==secondId).RuleSnapshot!.Single(rule=>rule.Code=="A1f").Description);
+        Assert.Equal(0L,await f.Sql("SELECT count(*) FROM case_classification_rule_versions WHERE course_id=$1",f.Other));
+    }
+
+    [FormativeDatabaseFact] public async Task NewDefaultTagsUseConfigurationWhileLegacyRetryKeepsItsSavedBlankDescriptions()
+    {
+        await using var f=await Fixture.Create();var oldId=Guid.NewGuid();var session=Guid.NewGuid();var oldPrompt=CaseChatPrompts.Get(AnalysisStage.Premorbid);
+        var oldRules=CaseClassificationRules.Defaults.Select(rule=>rule with{Description=""}).ToArray();
+        await f.Sql("INSERT INTO case_analysis_sessions(id,course_id,student_id,stage,is_practice,started_at,last_activity_at,next_sequence) VALUES($1,$2,$3,'premorbid',false,now(),now(),2)",session,f.Course,f.Student);
+        await f.Sql("INSERT INTO case_analysis_messages(id,session_id,role,content,sequence_number,response_status,model_name,prompt_version,created_at,rule_version,rule_snapshot,prompt_snapshot) VALUES($1,$2,'user','合成舊作答',1,'failed','mock-model',$3,now(),0,$4::jsonb,$5)",oldId,session,CaseChatPrompts.VersionFor(AnalysisStage.Premorbid),JsonSerializer.Serialize(oldRules,new JsonSerializerOptions(JsonSerializerDefaults.Web)),oldPrompt);
+        await f.Workflow.Retry(f.Course,f.Student,"premorbid",oldId,default);Assert.Equal(oldPrompt,f.Provider.Requests.Single()[0].Content);
+        var newId=Guid.NewGuid();var history=await f.Workflow.Send(f.Course,f.Student,"premorbid",new(){RequestId=newId,Content="合成新利手作答"},default);
+        Assert.Contains(CaseClassificationRules.DefaultDefinitionVersion,f.Provider.Requests.Last()[0].Content);
+        Assert.Contains(CaseClassificationRules.Defaults.Single(rule=>rule.Code=="A1f").Description,f.Provider.Requests.Last()[0].Content);
+        var messages=history.Sessions.Single().Messages;
+        Assert.All(messages.Single(message=>message.Id==oldId).RuleSnapshot!,rule=>Assert.Equal("",rule.Description));
+        Assert.Contains("handedness",messages.Single(message=>message.Id==newId).RuleSnapshot!.Single(rule=>rule.Code=="A1f").Description);
+        Assert.Equal(0L,await f.Sql("SELECT count(*) FROM case_classification_rule_versions WHERE course_id=$1",f.Course));
+    }
+
 }

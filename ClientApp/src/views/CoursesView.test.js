@@ -15,7 +15,7 @@ const global={stubs:{RouterLink:{name:'RouterLink',props:['to'],template:'<a><sl
 beforeEach(()=>{api.mockReset().mockImplementation(async(path,options)=>options?undefined:rows)})
 
 it.each([
-  [true,['指導課程','進修課程','備課中'],false],
+  [true,['進修課程'],false],
   [false,['指導課程','備課中','協同助教課程'],true]
 ])('shows the same professor the courses for their selected portal',async(enrolled,titles,canCreate)=>{
   const view=mount(CoursesView,{props:{enrolled},global});await flushPromises()
@@ -23,7 +23,7 @@ it.each([
   expect(view.find('.page-heading button').exists()).toBe(canCreate)
   if(enrolled){
     const links=view.findAllComponents({name:'RouterLink'}).filter(l=>l.classes('course-open-link'))
-    expect(links.map(l=>l.props('to'))).toEqual([{path:'/courses/a',query:{view:'preview'}},{path:'/courses/b',query:{}},{path:'/courses/draft',query:{view:'preview'}}])
+    expect(links.map(l=>l.props('to'))).toEqual([{path:'/courses/b'}])
     expect(view.find('.course-quick-actions').exists()).toBe(false)
   }
   view.unmount()

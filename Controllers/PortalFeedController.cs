@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using System.Text.Json;
 using AiTeachingAssistant.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -76,12 +77,23 @@ public sealed class PortalFeedController(NpgsqlDataSource source, LearnerExperie
             SELECT q.id,'discussion',c.id,c.title,COALESCE(NULLIF(q.title,''),left(btrim(q.question),200)),
               GREATEST(q.created_at,COALESCE(q.answered_at,q.created_at),COALESCE((SELECT max(r.created_at) FROM course_question_replies r WHERE r.question_id=q.id),q.created_at)),u.display_name
             FROM eligible c JOIN course_questions q ON q.course_id=c.id JOIN app_users u ON u.id=q.author_id WHERE c.course_role IN ('teacher','ta')
-            ) SELECT id,kind,course_id,course_title,title,occurred_at,author_name FROM events
+            ),
+            """ + CaseDashboardProjection.Eligible + CaseDashboardProjection.Events + """
+            , combined_events AS (
+              SELECT id::text id,kind,course_id,course_title,title,occurred_at,author_name,NULL::jsonb case_activity FROM events
+              UNION ALL
+              SELECT x.event_key,'case_'||x.event_type,x.course_id,x.course_title,x.stage,x.occurred_at,x.reviewer_name,
+            """ + CaseDashboardProjection.Payload + """
+              FROM case_events x
+            ) SELECT id,kind,course_id,course_title,title,occurred_at,author_name,case_activity FROM combined_events
             ORDER BY occurred_at DESC,course_id,kind,id LIMIT $8 OFFSET $9
             """,view,courseId,term,year,semester);
         cmd.Parameters.AddWithValue(pageSize+1);cmd.Parameters.AddWithValue((page-1)*pageSize);
         var items=new List<object>();await using var r=await cmd.ExecuteReaderAsync(ct);
-        while(await r.ReadAsync(ct))items.Add(new{id=r.GetGuid(0),kind=r.GetString(1),courseId=r.GetGuid(2),courseTitle=r.GetString(3),title=r.GetString(4),occurredAt=r.GetFieldValue<DateTimeOffset>(5),authorName=r.IsDBNull(6)?null:r.GetString(6),url=TargetUrl(r.GetString(1),r.GetGuid(2),r.GetGuid(0))});
+        while(await r.ReadAsync(ct)){
+            JsonElement? detail=r.IsDBNull(7)?null:JsonSerializer.Deserialize<JsonElement>(r.GetString(7));
+            items.Add(new{id=r.GetString(0),kind=r.GetString(1),courseId=r.GetGuid(2),courseTitle=r.GetString(3),title=r.GetString(4),occurredAt=r.GetFieldValue<DateTimeOffset>(5),authorName=r.IsDBNull(6)?null:r.GetString(6),caseActivity=detail,url=detail?.GetProperty("url").GetString()??TargetUrl(r.GetString(1),r.GetGuid(2),Guid.Parse(r.GetString(0)))});
+        }
         var hasMore=items.Count>pageSize;if(hasMore)items.RemoveAt(items.Count-1);
         return Ok(new{items,page,pageSize,hasMore});
     }

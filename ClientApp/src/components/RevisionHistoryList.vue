@@ -19,7 +19,7 @@ function navigate(index,event){
  <ul ref="list" class="round-list revision-history-list" aria-label="作答版本">
   <li v-for="(option,index) in options" :key="option.id" :class="{'has-remove':option.removable===true}">
    <button type="button" class="round-option" :data-round="option.id" :aria-current="modelValue===option.id?'true':undefined" :tabindex="index===entryIndex?0:-1" :disabled="disabled" @click="select(index)" @keydown="navigate(index,$event)"><strong>{{option.title}}</strong><small v-for="(detail,detailIndex) in option.details" :key="detailIndex">{{detail}}</small></button>
-   <button v-if="option.removable===true" type="button" class="round-remove" :data-remove-round="option.id" :aria-label="`將 ${option.title} 移至垃圾桶`" title="移至垃圾桶" :tabindex="index===entryIndex?0:-1" :disabled="disabled||option.removeDisabled" @click="remove(index)">×</button>
+   <button v-if="option.removable===true" type="button" class="round-remove" :data-remove-round="option.id" :aria-label="`刪除 ${option.title}`" title="刪除作答" :tabindex="index===entryIndex?0:-1" :disabled="disabled||option.removeDisabled" @click="remove(index)">×</button>
   </li>
  </ul>
 </template>

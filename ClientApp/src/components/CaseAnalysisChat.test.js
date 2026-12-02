@@ -2,19 +2,35 @@ import {mount,flushPromises} from '@vue/test-utils'
 import {beforeEach,afterEach,it,expect,vi} from 'vitest'
 import CaseAnalysisChat from './CaseAnalysisChat.vue'
 import CaseFormalSubmissions from './CaseFormalSubmissions.vue'
+import CaseFormalPackages from './CaseFormalPackages.vue'
 import PhaseAnnotatedAnswer from './PhaseAnnotatedAnswer.vue'
 import ChatPerformanceDialog from './ChatPerformanceDialog.vue'
 import {auth} from '../composables/auth'
 import {experience} from '../composables/experience'
-import {api} from '../api'
+import {api as transportApi} from '../api'
 import {onBeforeRouteLeave,onBeforeRouteUpdate} from 'vue-router'
 vi.mock('../api',()=>({api:vi.fn()}))
+// Legacy behavior fixtures omit the new engineering query; its exact transport contract is
+// exercised independently in CaseAnalysisChat.paladin.test.js.
+const api=vi.fn()
 vi.mock('vue-router',()=>({onBeforeRouteLeave:vi.fn(),onBeforeRouteUpdate:vi.fn()}))
 const base='/courses/c/case-analysis',stages=[{key:'premorbid',label:'A 病前功能'},{key:'illnessCourse',label:'B 疾病病程'},{key:'functionalAssessment',label:'C 功能評估結果'},{key:'psychosocial',label:'D 心理社會條件'}]
+it('retains independent unsent stage drafts while collecting four analyzed revisions in the student package tab',async()=>{
+ const v=view(false,'student');await flushPromises();await v.get('textarea').setValue('A 未送草稿');await v.get('[data-mode="illnessCourse"]').trigger('click');await flushPromises();expect(v.get('textarea').element.value).toBe('');await v.get('textarea').setValue('B 未送草稿');await v.get('[data-mode="package"]').trigger('click');await flushPromises();expect(v.getComponent(CaseFormalPackages).isVisible()).toBe(true);expect(v.find('[data-action="submit-formal"]').exists()).toBe(false)
+ await v.get('[data-mode="premorbid"]').trigger('click');await flushPromises();expect(v.get('textarea').element.value).toBe('A 未送草稿');await v.get('[data-mode="illnessCourse"]').trigger('click');await flushPromises();expect(v.get('textarea').element.value).toBe('B 未送草稿');expect(window.confirm).not.toHaveBeenCalled()
+ const leave=onBeforeRouteLeave.mock.calls.at(-1)[0];window.confirm.mockReturnValueOnce(false);expect(leave()).toBe(false)
+})
+it('opens exact whole-package teacher history and has no stage review write controls',async()=>{
+ config.canReview=true;config.canReviewFormal=true;const id='11111111-1111-1111-1111-111111111111',student='22222222-2222-2222-2222-222222222222',original=api.getMockImplementation();api.mockImplementation(async(p,o)=>p===base+'/packages'?{packages:[{id,studentId:student,version:1,status:'submitted',stages:stages.map(s=>({stage:s.key,answer:'整份歷史',feedback:'回饋'}))},{id:'latest',studentId:student,version:2,status:'submitted',stages:[]}],students:[],choices:[]}:original(p,o));const v=view(false,'teacher',{caseView:'package',student,package:id});await flushPromises();expect(v.get('[data-package]').attributes('data-package')).toBe(id);expect(v.find('[data-action="accept-package"]').exists()).toBe(false);expect(v.find('[data-action="accept-formal"]').exists()).toBe(false);expect(api.mock.calls.some(([p])=>p.includes('/stages/'))).toBe(false)
+})
+it('protects all immutable package source revisions from deletion alongside legacy sources',async()=>{
+ history=savedRounds();const original=api.getMockImplementation();api.mockImplementation(async(p,o)=>p===base+'/packages'?{packages:[{id:'p',studentId:'student',version:1,status:'returned',stages:[{stage:'premorbid',analysisMessageId:'u1',answer:'A 合成快照',feedback:'A 合成回饋'},{stage:'illnessCourse',analysisMessageId:'u2',answer:'B 合成快照',feedback:'B 合成回饋'}]}],choices:[]}:original(p,o));const v=view(false,'student');await flushPromises();await v.get('[data-workspace-tab="view"]').trigger('click');expect(v.find('[data-remove-round="u1"]').exists()).toBe(false);expect(v.find('[data-remove-round="u2"]').exists()).toBe(false);expect(v.find('[data-remove-round="u3"]').exists()).toBe(true)
+})
 const empty=()=>({sessions:[],activeSessionId:null})
 let wrappers=[],rawId,rawMessages,history,config
-function view(attach=false,role='teacher'){const v=mount(CaseAnalysisChat,{attachTo:attach?document.body:undefined,props:{course:{id:'c',courseRole:role}}});wrappers.push(v);return v}
-async function mode(v,key){if(key!=='raw'&&!v.find('[data-phase-navigation]').exists()){await v.get(`[data-workspace-tab="${!config.canChat||history.sessions?.some(s=>s.messages?.some(m=>m.role==='user'))?'view':'write'}"]`).trigger('click');await flushPromises();if(!v.find('[data-phase-navigation]').exists())return}await v.get(`[data-mode="${key}"]`).trigger('click');await flushPromises()}
+function view(attach=false,role='teacher',navigation={},engineering=!config.canReview&&config.canReviewFormal===undefined){const v=mount(CaseAnalysisChat,{attachTo:attach?document.body:undefined,props:{course:{id:'c',courseRole:role},navigation,engineering:engineering&&role!=='student'}});wrappers.push(v);return v}
+async function enterPractice(v,raw=false){const students=v.find('[data-teacher-workspace="students"]');if(!students.exists()||students.attributes('aria-selected')!=='true')return;await v.get('[data-teacher-workspace="practice"]').trigger('click');await flushPromises();if(raw){await v.get('[data-mode="raw"]').trigger('click');await flushPromises()}}
+async function mode(v,key){await enterPractice(v);if(key!=='raw'&&!v.find('[data-phase-navigation]').exists()){await v.get(`[data-workspace-tab="${!config.canChat||history.sessions?.some(s=>s.messages?.some(m=>m.role==='user'))?'view':'write'}"]`).trigger('click');await flushPromises();if(!v.find('[data-phase-navigation]').exists())return}await v.get(`[data-mode="${key}"]`).trigger('click');await flushPromises()}
 async function chooseRound(v,id){await v.get('[data-workspace-tab="view"]').trigger('click');await v.get(`[data-round="${id}"]`).trigger('click')}
 function selectedRoundRemove(v){const id=v.get('[data-round][aria-current="true"]').attributes('data-round');return v.get(`[data-remove-round="${id}"]`)}
 function mixedModelHistory(){return {activeSessionId:'active-models',sessions:[
@@ -27,10 +43,11 @@ function historyPage(before=13,model='',size=12){
  return {activeSessionId:'paged',sessions:[{id:'paged',status:'active',messages:chosen.slice().reverse().flatMap(m=>[m,{id:`reply-${m.id}`,role:'assistant',replyTo:m.id,content:`回饋${m.historyNumber}`,modelName:m.modelName}])}],pagination:{nextCursor:eligible.length>5?chosen.at(-1).historyNumber:null,totalCount:matches.length,trashCount:0,models:[{key:'model:llama3.1:8b',modelName:'llama3.1:8b'},{key:'model:qwen3:8b',modelName:'qwen3:8b'}],activeLastMessageId:'reply-page-12',modelKey:model,trashed:false,pageSize:5}}
 }
 function pagedMock(intercept){const fallback=api.getMockImplementation();api.mockImplementation(async(p,o)=>{if(p.includes('/stages/')&&(!o?.method||o.method==='GET')){const query=new URL('https://test'+p).searchParams;if(intercept){const result=await intercept(query,o);if(result)return result}return historyPage(Number(query.get('before')||13),query.get('model')||'')}return fallback(p,o)})}
-async function send(v,text){const writing=v.find('[data-workspace-tab="write"]');if((!v.find('[data-mode="raw"]').exists()||v.find('[data-mode="raw"]').attributes('aria-selected')!=='true')&&writing.exists()&&!writing.element.disabled)await writing.trigger('click');await v.get('textarea').setValue(text);await v.get('form').trigger('submit');await flushPromises()}
+async function send(v,text){await enterPractice(v,true);const writing=v.find('[data-workspace-tab="write"]');if((!v.find('[data-mode="raw"]').exists()||v.find('[data-mode="raw"]').attributes('aria-selected')!=='true')&&writing.exists()&&!writing.element.disabled)await writing.trigger('click');await v.get('textarea').setValue(text);await v.get('form').trigger('submit');await flushPromises()}
 beforeEach(()=>{
+ transportApi.mockReset().mockImplementation((path,options)=>api(path.replace(/[?&]engineering=true/g,''),options))
  auth.user=null;experience.student=false
- rawId=0;rawMessages=[];history=empty();config={enabled:true,canChat:true,canReview:false,isPractice:false,modelName:'test-model',maximumMessageCharacters:8000,stages}
+ rawId=0;rawMessages=[];history=empty();config={enabled:true,canChat:true,canReview:false,canUseTesting:true,isPractice:false,modelName:'test-model',maximumMessageCharacters:8000,stages}
  vi.spyOn(window,'confirm').mockReturnValue(true)
  api.mockReset().mockImplementation(async(p,o)=>{
   if(p===base)return config
@@ -40,6 +57,7 @@ beforeEach(()=>{
   if(p.includes('/stages/'))return history
   if(p===base+'/records')return {students:[]}
   if(p===base+'/submissions')return {submissions:[],assignments:[]}
+  if(p===base+'/packages')return {packages:[],students:[],choices:[]}
   throw new Error('Unexpected '+p)
  })
 })
@@ -163,37 +181,33 @@ it.each(['teacher','ta','student'])('shows phase writing guidance for the actual
  const v=view(true,role);await flushPromises();await mode(v,'premorbid')
  const guide=v.get('[data-stage-guidance]');expect(guide.attributes('data-guidance-audience')).toBe(role==='student'?'student':'teacher')
  expect(guide.text()).toContain('個案生病以前是什麼樣子？');expect(guide.text()).toContain('利手（慣用手）');expect(guide.text()).toContain('尚待與原始教材核對')
- const calls=api.mock.calls.length;await v.get('textarea').setValue('尚未提交的作答');await guide.get('summary').trigger('click');expect(v.get('textarea').element.value).toBe('尚未提交的作答');expect(api.mock.calls.length).toBe(calls)
- if(role!=='student'){
-  expect(guide.findAll('[data-guide-phase]')).toHaveLength(4);expect(guide.find('.phase-comparison').exists()).toBe(false)
-  expect(guide.findAll('.phase-core-question')).toHaveLength(4)
-  for(const phase of guide.findAll('[data-guide-phase]')){expect(phase.get('summary .phase-core-question').text()).toMatch(/？$/);expect(guide.text().split(phase.get('.phase-core-question').text())).toHaveLength(2)}
- }else expect(guide.findAll('.phase-comparison tbody tr')).toHaveLength(4)
+ const calls=api.mock.calls.length;await v.get('textarea').setValue('尚未繳交的作答');await guide.get('summary').trigger('click');expect(v.get('textarea').element.value).toBe('尚未繳交的作答');expect(api.mock.calls.length).toBe(calls)
+ expect(guide.findAll('[data-guide-phase]')).toHaveLength(1);expect(guide.find('.phase-comparison').exists()).toBe(false);expect(guide.get('.phase-core-question').text()).toMatch(/？$/);expect(v.find('[data-phase-overview]').exists()).toBe(false);expect(v.findAll('[data-phase-question]')).toHaveLength(1)
  await mode(v,'functionalAssessment');expect(v.get('[data-stage-guidance]').text()).toContain('個案現在的功能如何？')
  if(role==='student')expect(v.get('[data-stage-guidance]').findAll('[data-guide-phase]')).toHaveLength(1)
  if(role==='teacher'){experience.student=true;await flushPromises();expect(v.find('[data-guidance-audience="teacher"]').exists()).toBe(false)}
 })
-it.each(['teacher','student'])('combines course category definitions with phase writing guidance without changing drafts or requests (%s)',async role=>{
+it.each(['teacher','student'])('lists all course category definitions after the current phase guidance without changing drafts or requests (%s)',async role=>{
  config.classifications=[{code:'A1f',phase:'A',label:'利手'},{code:'A1a',phase:'A',label:'年齡',description:'課內定義 <img src=x>'},{code:'A1b',phase:'A',label:'重新命名的分類'},{code:'B6',phase:'B',label:'診斷'},{code:'C2',phase:'C',label:'Muscle Power（肌力與相關動作檢查）',enabled:false}]
  const v=view(true,role);await flushPromises();if(role==='teacher')expect(v.find('[data-writing-category-reference]').exists()).toBe(false)
  await mode(v,'premorbid');await v.get('[data-workspace-tab="write"]').trigger('click')
- const guide=v.get('[data-stage-guidance]');guide.element.open=true;await guide.trigger('toggle');const reference=guide.get('[data-guide-phase="A"] [data-writing-category-reference]');expect(reference.isVisible()).toBe(true);expect(Boolean(reference.element.compareDocumentPosition(v.get('textarea').element)&Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);expect(v.findAll('[data-writing-category-reference]')).toHaveLength(role==='teacher'?4:1)
- expect(reference.attributes('data-reference-phase')).toBe('A');expect(reference.find('[data-reference-code="B6"]').exists()).toBe(false);expect(reference.get('[data-reference-code="A1f"]').text()).toBe('A1f 利手');expect(reference.get('.definition-titles').text()).toBe('A 病前功能：A1f 利手、A1a 年齡、A1b 重新命名的分類');expect(reference.text()).not.toContain('慣用手（handedness）');expect(document.querySelector('[data-writing-definition-tip]')).toBeNull();expect(reference.find('[data-reference-code="C2"]').exists(),'disabled rules must be omitted').toBe(false)
+ const guide=v.get('[data-stage-guidance]');guide.element.open=true;await guide.trigger('toggle');const definitions=v.get('[data-compose-classifications]');expect(definitions.element.open).toBe(false);definitions.element.open=true;await definitions.trigger('toggle');const reference=v.get('[data-compose-classifications] [data-reference-phase="A"]');expect(reference.isVisible()).toBe(true);expect(Boolean(reference.element.compareDocumentPosition(v.get('textarea').element)&Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);expect(v.findAll('[data-writing-category-reference]')).toHaveLength(4)
+ expect(reference.attributes('data-reference-phase')).toBe('A');expect(reference.find('[data-reference-code="B6"]').exists()).toBe(false);expect(reference.get('[data-reference-code="A1f"]').text()).toBe('A1f 利手');expect(reference.get('.definition-titles').text()).toBe('A 病前功能：A1f 利手A1a 年齡A1b 重新命名的分類');expect(reference.text()).not.toContain('慣用手（handedness）');expect(document.querySelector('[data-writing-definition-tip]')).toBeNull();expect(reference.find('[data-reference-code="C2"]').exists(),'disabled rules must be omitted').toBe(false)
  await reference.get('[data-reference-code="A1f"]').trigger('mouseenter');let tip=document.querySelector('[data-writing-definition-tip]');expect(tip.textContent).toContain('慣用手（handedness）');expect(reference.get('[data-reference-code="A1f"]').attributes('aria-describedby')).toBe(tip.id)
  reference.get('[data-reference-code="A1a"]').element.focus();await flushPromises();tip=document.querySelector('[data-writing-definition-tip]');expect(tip.textContent).toContain('課內定義 <img src=x>');expect(tip.querySelector('img')).toBeNull()
  await reference.get('[data-reference-code="A1a"]').trigger('click');await flushPromises();expect(document.activeElement).toBe(tip);document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await flushPromises();expect(document.querySelector('[data-writing-definition-tip]')).toBeNull();expect(document.activeElement).toBe(reference.get('[data-reference-code="A1a"]').element)
  reference.get('[data-reference-code="A1b"]').element.focus();await flushPromises();expect(document.querySelector('[data-writing-definition-tip]').textContent).toContain('此分類尚未提供詳細定義。');document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await flushPromises();expect(document.querySelector('[data-writing-definition-tip]')).toBeNull()
- await v.get('textarea').setValue('正在撰寫的原稿');const requests=api.mock.calls.length;if(role==='teacher'){const other=guide.get('[data-guide-phase="B"]');other.element.open=true;await other.trigger('toggle');expect(other.get('[data-reference-code="B6"]').text()).toContain('診斷')}expect(v.get('textarea').element.value).toBe('正在撰寫的原稿');expect(api.mock.calls.length).toBe(requests)
+ await v.get('textarea').setValue('正在撰寫的原稿');const requests=api.mock.calls.length;expect(v.get('[data-compose-classifications] [data-reference-phase="B"] [data-reference-code="B6"]').text()).toContain('診斷');expect(v.get('textarea').element.value).toBe('正在撰寫的原稿');expect(api.mock.calls.length).toBe(requests)
  await v.get('[data-workspace-tab="view"]').trigger('click');expect(reference.isVisible(),'reference hidden in feedback').toBe(false);expect(document.querySelector('[data-writing-definition-tip]')).toBeNull();await v.get('[data-workspace-tab="write"]').trigger('click');expect(reference.isVisible()).toBe(true);expect(v.get('textarea').element.value).toBe('正在撰寫的原稿');expect(api.mock.calls.length).toBe(requests)
- await mode(v,'illnessCourse');expect(v.get('[data-guide-phase="B"] [data-writing-category-reference]').attributes('data-reference-phase')).toBe('B')
+ await mode(v,'illnessCourse');expect(v.get('[data-guide-phase]').attributes('data-guide-phase')).toBe('B');expect(v.get('[data-compose-classifications] [data-reference-phase="B"]').isVisible()).toBe(true)
 })
 it('places writing and feedback above their phase tabs and keeps Raw as an isolated top-level workspace',async()=>{
  const v=view(true);await flushPromises()
  const primary=v.get('[data-workspace-navigation]')
- expect(primary.findAll('[role="tab"]').map(item=>item.text())).toEqual(['作答','回饋','AI 對話測試'])
+ expect(primary.findAll('[role="tab"]').map(item=>item.text())).toEqual(['作答','回饋','模型測試'])
  expect(v.find('[data-phase-navigation]').exists()).toBe(false)
  await primary.get('[data-workspace-tab="write"]').trigger('click');await flushPromises()
- expect(v.get('[data-phase-navigation]').findAll('[role="tab"]').map(item=>item.text())).toEqual(stages.map(item=>item.label))
+ expect(v.get('[data-phase-navigation]').findAll('[role="tab"]').map(item=>item.attributes('aria-label'))).toEqual(stages.map(item=>item.label))
  expect(v.get('[data-workspace-tab="write"]').attributes('aria-selected')).toBe('true');expect(v.get('form').isVisible()).toBe(true)
  await v.get('textarea').setValue('保留同階段草稿');const requests=api.mock.calls.length
  await v.get('[data-workspace-tab="view"]').trigger('click');expect(v.get('textarea').element.value).toBe('保留同階段草稿');expect(api.mock.calls.length).toBe(requests)
@@ -207,24 +221,24 @@ it('separates writing and feedback tabs while preserving drafts and existing for
  const detail=v.get('.round-detail');expect(detail.find('form').exists()).toBe(true)
  const writing=v.get('[data-workspace-tab="write"]'),reading=v.get('[data-workspace-tab="view"]')
  expect(reading.attributes('aria-selected')).toBe('true');expect(detail.get('form').isVisible()).toBe(false);expect(v.get('.chat-log').isVisible()).toBe(true)
- const requests=api.mock.calls.length,formal=v.getComponent(CaseFormalSubmissions).vm.$
- await writing.trigger('click');expect(detail.get('form').isVisible()).toBe(true);expect(v.get('.chat-log').isVisible()).toBe(false);expect(v.get('.feedback-rail').isVisible()).toBe(false);expect(v.get('.category-sidebar').isVisible()).toBe(false);expect(v.getComponent(CaseFormalSubmissions).isVisible()).toBe(false)
+ const requests=api.mock.calls.length;expect(v.findComponent(CaseFormalSubmissions).exists()).toBe(false);expect(api.mock.calls.some(([p])=>p===base+'/submissions')).toBe(false)
+ await writing.trigger('click');expect(detail.get('form').isVisible()).toBe(true);expect(v.get('.chat-log').isVisible()).toBe(false);expect(v.get('.feedback-rail').isVisible()).toBe(false);expect(v.get('.category-sidebar').isVisible()).toBe(false);expect(v.findComponent(CaseFormalSubmissions).exists()).toBe(false)
  await v.get('textarea').setValue('保留目前草稿')
- await reading.trigger('click');expect(v.get('textarea').element.value).toBe('保留目前草稿');expect(v.get('.chat-log').isVisible()).toBe(true);expect(v.getComponent(CaseFormalSubmissions).vm.$).toBe(formal)
+ await reading.trigger('click');expect(v.get('textarea').element.value).toBe('保留目前草稿');expect(v.get('.chat-log').isVisible()).toBe(true);expect(v.findComponent(CaseFormalSubmissions).exists()).toBe(false)
  await reading.trigger('keydown',{key:'ArrowLeft'});expect(reading.attributes('aria-selected')).toBe('true');await writing.trigger('click');expect(writing.attributes('aria-selected')).toBe('true');expect(document.activeElement).toBe(writing.element);expect(v.get('textarea').element.value).toBe('保留目前草稿');expect(api.mock.calls.length).toBe(requests)
- expect(v.get('form').text()).toContain('A 病前功能');expect(v.get('form').text()).toContain('取得 AI 分析')
+ expect(v.get('form').text()).toContain('A 病前功能');expect(v.get('form').text()).toContain('取得 AI 助教回饋')
  expect(v.get('[data-round="u3"] strong').text()).toBe('#3')
  expect(v.get('[data-round="u3"] small').text()).toBe(new Date('2026-11-20T03:00:00Z').toLocaleString('zh-TW'))
  expect(v.find('[role="combobox"][aria-label="分析版本"]').exists()).toBe(false)
  expect(v.find('.feedback-rail .category-sidebar').exists()).toBe(false);expect(detail.find('.category-sidebar').exists()).toBe(true)
  expect(v.find('[data-action="performance"]').exists()).toBe(false);expect(v.find('[data-current-model]').exists()).toBe(false)
- expect(v.find('[data-action="submit-formal"]').exists()).toBe(true)
+ expect(v.find('[data-action="submit-formal"]').exists()).toBe(false);expect(v.get('[data-mode="package"]').text()).toBe('繳交預覽')
 })
 it('starts an empty stage in writing and supports an empty feedback view without losing a draft',async()=>{
  const v=view(true,'student');await flushPromises()
  expect(v.get('[data-workspace-tab="write"]').attributes('aria-selected')).toBe('true');expect(v.get('form').isVisible()).toBe(true)
  await v.get('textarea').setValue('尚未分析的原稿');await v.get('[data-workspace-tab="view"]').trigger('click')
- expect(v.get('form').isVisible()).toBe(false);expect(v.get('.chat-log').isVisible()).toBe(true);expect(v.get('.empty-inline').text()).toContain('完成 AI 分析')
+ expect(v.get('form').isVisible()).toBe(false);expect(v.get('.chat-log').isVisible()).toBe(true);expect(v.get('.chat-log .empty-inline').text()).toContain('完成 AI 分析')
  await v.get('[data-workspace-tab="view"]').trigger('keydown',{key:'Home'});await v.get('[data-workspace-tab="write"]').trigger('click');expect(v.get('textarea').element.value).toBe('尚未分析的原稿');expect(v.get('form').isVisible()).toBe(true)
 })
 it('starts actual students in phase A and hides the staff testing chat even with permissive flags',async()=>{
@@ -235,16 +249,16 @@ it('starts actual students in phase A and hides the staff testing chat even with
 it('numbers attempts by recorded date across sessions while retaining immutable formal submission sources',async()=>{
  history={activeSessionId:'middle',sessions:[
   {id:'old',status:'closed',messages:[{id:'old-u',role:'user',content:'舊作答',status:'completed',createdAt:'2026-11-18T01:00:00Z'}]},
-  {id:'new',status:'closed',messages:[{id:'new-u',role:'user',content:'新分析尚未正式提交',status:'completed',createdAt:'2026-11-20T01:00:00Z'}]},
+  {id:'new',status:'closed',messages:[{id:'new-u',role:'user',content:'新分析尚未正式繳交',status:'completed',createdAt:'2026-11-20T01:00:00Z'}]},
   {id:'middle',status:'active',messages:[{id:'middle-u',role:'user',content:'目前作答',status:'completed',createdAt:'2026-11-19T01:00:00Z'}]}
  ]}
- const original=api.getMockImplementation();api.mockImplementation((p,o)=>p===base+'/submissions'?Promise.resolve({submissions:[{id:'formal-old',studentId:'student',stage:'premorbid',version:7,status:'submitted',analysisMessageId:'old-u',answer:'舊作答',feedback:'回饋',annotations:[],submittedAt:'2026-11-18T02:00:00Z'}],assignments:[]}):original(p,o))
+ const original=api.getMockImplementation();api.mockImplementation((p,o)=>p===base+'/packages'?Promise.resolve({packages:[{id:'formal-old',studentId:'student',version:7,status:'submitted',stages:[{stage:'premorbid',analysisMessageId:'old-u',answer:'舊作答',feedback:'回饋',annotations:[]}],submittedAt:'2026-11-18T02:00:00Z'}],choices:[]}):original(p,o))
  const v=view(false,'student');await flushPromises();const menu=v.get('[data-history-model-filter]')
  expect(menu.findAll('option').map(option=>option.text())).toEqual(['全部模型','未記錄模型']);expect(menu.element.value).toBe('')
  expect(v.findAll('[data-round]').map(item=>item.attributes('data-round'))).toEqual(['new-u','middle-u','old-u']);expect(v.findAll('[data-round] strong').map(item=>item.text())).toEqual(['#3','#2','#1'])
- expect(history.sessions.map(item=>item.id)).toEqual(['old','new','middle']);expect(v.getComponent(CaseFormalSubmissions).props('selectedRound').id).toBe('new-u')
- await chooseRound(v,'old-u');expect(v.getComponent(CaseFormalSubmissions).props('selectedRound').id).toBe('old-u');expect(v.find('[data-remove-round="old-u"]').exists()).toBe(false)
- expect(v.text()).toContain('正式第 7 版')
+ expect(history.sessions.map(item=>item.id)).toEqual(['old','new','middle']);expect(v.get('.chat-log').getComponent(PhaseAnnotatedAnswer).props('content')).toBe('新分析尚未正式繳交')
+ await chooseRound(v,'old-u');expect(v.get('.chat-log').getComponent(PhaseAnnotatedAnswer).props('content')).toBe('舊作答');expect(v.find('[data-remove-round="old-u"]').exists()).toBe(false)
+ expect(v.text()).toContain('第 7 版')
 })
 it.each(['teacher','ta','student'])('shows course rules maintenance only to an explicitly authorized course teacher (%s)',async role=>{
  config.canMaintainRules=true;config.canReview=role!=='student';const v=mount(CaseAnalysisChat,{props:{course:{id:'c',courseRole:role}}});wrappers.push(v);await flushPromises();await mode(v,'premorbid')
@@ -268,9 +282,9 @@ it('confirms the targeted card X without selecting it or losing the current draf
  expect(v.get('[data-round="u3"]').attributes('aria-current')).toBe('true');expect(v.get('textarea').element.value).toBe('保留未送草稿');expect(v.find('[data-round="u1"]').exists()).toBe(false)
 })
 it('protects submitted and returned source cards and waits for formal metadata before offering removal',async()=>{
- trashFixture();let finish;const original=api.getMockImplementation();api.mockImplementation((p,o)=>p===base+'/submissions'?new Promise(resolve=>{finish=resolve}):original(p,o))
+ trashFixture();let finish;const original=api.getMockImplementation();api.mockImplementation((p,o)=>p===base+'/packages'?new Promise(resolve=>{finish=resolve}):original(p,o))
  const v=view(false,'student');await flushPromises();await mode(v,'premorbid');expect(v.find('[data-remove-round]').exists()).toBe(false)
- finish({submissions:[{id:'f1',answer:'First submitted answer',feedback:'Feedback',analysisMessageId:'u1',stage:'premorbid',status:'returned',version:1},{id:'f2',answer:'Second submitted answer',feedback:'Feedback',analysisMessageId:'u2',stage:'premorbid',status:'submitted',version:2}],assignments:[]});await flushPromises()
+ finish({packages:[{id:'f1',status:'returned',version:1,stages:[{answer:'First submitted answer',feedback:'Feedback',analysisMessageId:'u1',stage:'premorbid'}]},{id:'f2',status:'submitted',version:2,stages:[{answer:'Second submitted answer',feedback:'Feedback',analysisMessageId:'u2',stage:'premorbid'}]}],choices:[]});await flushPromises()
  expect(v.find('[data-remove-round="u1"]').exists()).toBe(false);expect(v.find('[data-remove-round="u2"]').exists()).toBe(false);expect(v.find('[data-remove-round="u3"]').exists()).toBe(true)
  await chooseRound(v,'u1');expect(v.find('[data-action="trash-round"]').exists()).toBe(false);await chooseRound(v,'u2');expect(v.find('[data-action="trash-round"]').exists()).toBe(false)
 })
@@ -285,6 +299,7 @@ it('filters trash from normal rounds and comparisons while keeping original numb
 })
 it.each([false,true])('confirms trash of an owned round and restores the complete pair without changing formal statistics (staff=%s)',async staff=>{
  config.canReview=staff;trashFixture();const v=view();await flushPromises();await mode(v,'premorbid');await chooseRound(v,'u2')
+ const deleted=v.get('[data-action="toggle-trash"]');expect(deleted.text()).toBe('已刪除（0）');expect(v.get('.answer-diff-trigger').element.compareDocumentPosition(deleted.element)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
  window.confirm.mockReturnValueOnce(false);await selectedRoundRemove(v).trigger('click');expect(api.mock.calls.some(([p])=>p.endsWith('/trash'))).toBe(false)
  await selectedRoundRemove(v).trigger('click');await flushPromises();expect(window.confirm).toHaveBeenLastCalledWith(expect.stringContaining('AI 回饋'));expect(v.get('.chat-log').text()).toContain('第三輪回饋');expect(v.find('[data-round="u2"]').exists()).toBe(false)
  expect(v.text()).toContain('正式學習統計不變');expect(v.get('[data-action="toggle-trash"]').text()).toContain('1')
@@ -308,13 +323,13 @@ it('clears moved-round result links and request snapshots without retaining stal
   if(p.endsWith('/premorbid/messages')&&o?.method==='POST'){const id=o.body.requestId;history.sessions[0].messages.push({id,role:'user',content:o.body.content,status:'completed'},{id:'reply-'+id,replyTo:id,role:'assistant',content:'new feedback'});return {...structuredClone(history),requestInspection:capture(o.body.content)}}
   return original(p,o)
  })
- const v=view();await flushPromises();await mode(v,'premorbid');await send(v,'new captured submission');await v.get('[data-action="request-inspection"]').trigger('click');expect(v.getComponent(ChatPerformanceDialog).props('requestInspection')).toEqual(capture('new captured submission'))
+ const v=view(false,'teacher',{},true);await flushPromises();await mode(v,'premorbid');await send(v,'new captured submission');await v.get('[data-action="request-inspection"]').trigger('click');expect(v.getComponent(ChatPerformanceDialog).props('requestInspection')).toEqual(capture('new captured submission'))
  v.getComponent(ChatPerformanceDialog).vm.$emit('close');await selectedRoundRemove(v).trigger('click');await flushPromises();expect(v.find('[data-action="latest-result"]').exists()).toBe(false);expect(v.getComponent(ChatPerformanceDialog).props('open')).toBe(false)
  await v.get('[data-action="toggle-trash"]').trigger('click');await v.get('[data-action="restore-round"]').trigger('click');await flushPromises();await v.get('[data-action="request-inspection"]').trigger('click');expect(v.getComponent(ChatPerformanceDialog).props('requestInspection')).toBeNull()
 })
 it('preserves the selected round and draft on management failure and excludes trashed failures from retries',async()=>{
  trashFixture();history.sessions[0].messages.find(m=>m.id==='u3').status='failed';const v=view();await flushPromises();await mode(v,'premorbid');await v.get('textarea').setValue('第三份修改作答')
- api.mockRejectedValueOnce(Object.assign(new Error('移至垃圾桶失敗'),{status:409}));await selectedRoundRemove(v).trigger('click');await flushPromises();expect(v.get('[role="alert"]').text()).toContain('移至垃圾桶失敗');expect(v.get('textarea').element.value).toBe('第三份修改作答');expect(v.get('[data-round="u3"]').attributes('aria-current')).toBe('true')
+ api.mockRejectedValueOnce(Object.assign(new Error('刪除作答失敗'),{status:409}));await selectedRoundRemove(v).trigger('click');await flushPromises();expect(v.get('[role="alert"]').text()).toContain('刪除作答失敗');expect(v.get('textarea').element.value).toBe('第三份修改作答');expect(v.get('[data-round="u3"]').attributes('aria-current')).toBe('true')
  await selectedRoundRemove(v).trigger('click');await flushPromises();expect(v.find('[data-action="retry-message"]').exists()).toBe(false);expect(v.get('form').text()).not.toContain('重試這則訊息');await v.get('form').trigger('submit');await flushPromises();expect(api.mock.calls.filter(([p])=>p.endsWith('/u3/retry'))).toHaveLength(0);expect(api.mock.calls.filter(([p,o])=>p.endsWith('/premorbid/messages')&&o?.method==='POST')).toHaveLength(1)
 })
 it('disables trash on pending rounds and while a trash operation is running, and ignores stale completion after a stage change',async()=>{
@@ -326,15 +341,15 @@ it.each(['disabled','preview'])('keeps trash management unavailable for %s while
  config.canReview=true;trashFixture();history.sessions[0].messages.filter(m=>m.id==='u1'||m.replyTo==='u1').forEach(m=>{m.trashedAt='2026-11-19T00:00:00Z'})
  if(kind==='disabled')config.canChat=false;if(kind==='preview')experience.student=true
  const original=api.getMockImplementation();api.mockImplementation(async(p,o)=>p===base+'/records'?{students:[{id:'s1',displayName:'Synthetic'}]}:p.includes('/records/s1/')?history:original(p,o))
- const v=view();await flushPromises();if(kind==='review'){await v.get('[data-action="review"]').trigger('click');await flushPromises();await v.get('[data-student="s1"]').trigger('click');await flushPromises()}else await mode(v,'premorbid')
+ const v=view();await flushPromises();if(kind==='review'){await v.get('[data-teacher-workspace="students"]').trigger('click');await flushPromises();await v.get('[data-review-student-select]').setValue('s1');await flushPromises()}else await mode(v,'premorbid')
  expect(v.find('[data-action="trash-round"]').exists()).toBe(false);await v.get('[data-action="toggle-trash"]').trigger('click');expect(v.get('.chat-log').text()).toContain('第一輪回饋');expect(v.find('[data-action="restore-round"]').exists()).toBe(false)
 })
 const modelProfiles=[{key:'llama3',label:'IAN02 Llama3',modelName:'llama3.1:8b'},{key:'qwen',label:'IAN02 Qwen3',modelName:'qwen3:8b'},{key:'breeze',label:'Taipei Breeze',modelName:'ycchen/breeze-7b-instruct-v1_0'},{key:'qwen25-omni',label:'Taipei Qwen2.5 Omni',modelName:'rockn/Qwen2.5-Omni-7B-Q4_K_M:latest'}]
 it('uses side diagnostic icons with model tooltips and hides the assistant model footer',async()=>{
  config.canReview=true;config.canInspectRequests=true;history=savedRounds()
- const v=view();await flushPromises();await mode(v,'premorbid')
+ const v=view(false,'teacher',{},true);await flushPromises();await mode(v,'premorbid')
  const performance=v.get('.from-assistant [data-action="performance"]'),request=v.get('.from-assistant [data-action="request-inspection"]')
- expect(performance.attributes('aria-label')).toBe('查看回覆效能');expect(request.attributes('aria-label')).toBe('查看 Ollama 請求')
+ expect(performance.attributes('aria-label')).toBe('查看 AI 回覆效能');expect(request.attributes('aria-label')).toBe('查看 Ollama 請求')
  expect(performance.find('svg').exists()).toBe(true);expect(performance.text()).toBe('');expect(v.find('[data-message-model]').exists()).toBe(false)
  await performance.trigger('focus');expect(v.get('[role="tooltip"]').text()).toContain('saved-response-model');expect(performance.attributes('aria-describedby')).toBe(v.get('[role="tooltip"]').attributes('id'))
  await performance.trigger('click');expect(v.find('[role="tooltip"]').exists()).toBe(false);expect(v.getComponent(ChatPerformanceDialog).props('modelName')).toBe('saved-response-model')
@@ -343,14 +358,14 @@ function enableModelSelection(){config.canReview=true;config.canChooseModel=true
 it.each(['teacher','ta','student','preview','disabled'])('guards model choices by current course role and student POV (%s)',async role=>{
  enableModelSelection();if(role==='preview')experience.student=true;if(role==='disabled')config.canChooseModel=false
  const v=mount(CaseAnalysisChat,{props:{course:{id:'c',courseRole:role==='preview'||role==='disabled'?'teacher':role}}});wrappers.push(v);await flushPromises()
- const allowed=['teacher','ta'].includes(role);expect(v.find('[data-model-select]').exists()).toBe(allowed)
+ if(['teacher','ta','disabled'].includes(role))await enterPractice(v);const allowed=['teacher','ta'].includes(role);expect(v.find('[data-model-select]').exists()).toBe(allowed)
  if(allowed){expect(v.get('[data-model-select]').element.value).toBe('');expect(v.findAll('[data-model-select] option')).toHaveLength(5);expect(v.get('form [data-model-select]').exists()).toBe(true)}
  else expect(v.text()).not.toContain('IAN02 Llama3')
- const rawCreation=api.mock.calls.find(([p,o])=>p.endsWith('/raw/sessions')&&o?.method==='POST');if(['teacher','ta','disabled'].includes(role))expect(rawCreation[1].body).toBeUndefined();else expect(rawCreation).toBeUndefined()
+ const rawCreation=api.mock.calls.find(([p,o])=>p.endsWith('/raw/sessions')&&o?.method==='POST');expect(rawCreation).toBeUndefined()
 })
 it('keeps formal history and draft on model changes, resets ambiguous request identity and displays stored round models',async()=>{
  enableModelSelection();history={activeSessionId:'s',sessions:[{id:'s',status:'active',messages:[{id:'old-u',role:'user',content:'saved original',status:'completed',modelName:'llama3.1:8b'},{id:'old-a',role:'assistant',replyTo:'old-u',content:'saved feedback',modelName:'llama3.1:8b'}]}]}
- const v=view();await flushPromises();await mode(v,'premorbid');await v.get('[data-model-select]').setValue('qwen');await send(v,'comparison answer')
+ const v=view(false,'teacher',{},true);await flushPromises();await mode(v,'premorbid');await v.get('[data-model-select]').setValue('qwen');await send(v,'comparison answer')
  const first=api.mock.calls.filter(([p,o])=>p.endsWith('/premorbid/messages')&&o?.method==='POST').at(-1)[1].body
  expect(first.modelProfile).toBe('qwen');expect(v.get('[data-current-model]').text()).toContain('qwen3:8b');expect(v.get('[data-round="old-u"]').text()).not.toContain('llama3.1:8b');expect(v.get('.from-assistant [data-reply-model]').attributes('data-reply-model')).toBe('llama3.1:8b')
  api.mockRejectedValueOnce(new TypeError('ambiguous failure'));await send(v,'same draft');const ambiguous=api.mock.calls.filter(([p,o])=>p.endsWith('/premorbid/messages')&&o?.method==='POST').at(-1)[1].body
@@ -361,17 +376,17 @@ it('keeps formal history and draft on model changes, resets ambiguous request id
 it('retries a saved failure with its original model and submits a new comparison under the selected model',async()=>{
  enableModelSelection();history={activeSessionId:'s',sessions:[{id:'s',status:'active',messages:[{id:'failed-u',role:'user',content:'failed answer',status:'failed',modelName:'llama3.1:8b'}]}]}
  const v=view();await flushPromises();await mode(v,'premorbid');await v.get('[data-model-select]').setValue('qwen');await v.get('[data-action="retry-message"]').trigger('click');await flushPromises()
- expect(api.mock.calls.find(([p])=>p.endsWith('/failed-u/retry'))[1].body).toEqual({modelProfile:'llama3'})
+ expect(api.mock.calls.find(([p])=>p.endsWith('/failed-u/retry'))[1]).not.toHaveProperty('body')
  await send(v,'failed answer');expect(api.mock.calls.filter(([p,o])=>p.endsWith('/premorbid/messages')&&o?.method==='POST').at(-1)[1].body.modelProfile).toBe('qwen')
 })
 it('chooses Raw models per message while retaining the same session, draft and earlier replies',async()=>{
- enableModelSelection();const v=view();await flushPromises();await send(v,'Raw original');await v.get('textarea').setValue('Raw draft')
+ enableModelSelection();const v=view(false,'teacher',{},true);await flushPromises();await send(v,'Raw original');await v.get('textarea').setValue('Raw draft')
  await v.get('[data-model-select]').setValue('qwen');await flushPromises();expect(v.get('textarea').element.value).toBe('Raw draft');expect(v.text()).toContain('Raw original');expect(rawId).toBe(1);expect(window.confirm).not.toHaveBeenCalled()
  await send(v,'new Raw');expect(api.mock.calls.filter(([p])=>p.endsWith('/raw-1/messages')).at(-1)[1].body).toEqual({content:'new Raw',modelProfile:'qwen'})
  await v.get('[data-model-select]').setValue('llama3');await send(v,'third Raw');expect(rawId).toBe(1);expect(api.mock.calls.filter(([p])=>p.endsWith('/raw-1/messages')).at(-1)[1].body).toEqual({content:'third Raw',modelProfile:'llama3'})
 })
 it('labels Raw replies with the actual session response model when messages omit their own model metadata',async()=>{
- enableModelSelection();const v=view();await flushPromises();await v.get('[data-model-select]').setValue('qwen');await flushPromises()
+ enableModelSelection();const v=view(false,'teacher',{},true);await flushPromises();await enterPractice(v,true);await v.get('[data-model-select]').setValue('qwen');await flushPromises()
  api.mockResolvedValueOnce({sessionId:'raw-2',modelName:'actual-session-model',messages:[{role:'user',content:'test'},{role:'assistant',content:'actual reply'}]});await send(v,'test')
  expect(v.get('.from-assistant [data-reply-model]').attributes('data-reply-model')).toBe('actual-session-model');await v.get('[data-action="performance"]').trigger('click');expect(v.getComponent(ChatPerformanceDialog).props('modelName')).toBe('actual-session-model')
 })
@@ -382,14 +397,14 @@ it('ignores model selection while inference is pending and clears it on role or 
  experience.student=true;await flushPromises();expect(v.find('[data-model-select]').exists()).toBe(false);expect(v.find('[data-current-model]').exists()).toBe(false);experience.student=false;await flushPromises();expect(v.find('[data-model-select]').exists()).toBe(false)
 })
 it('uses keyboard-focusable hierarchical tabs and preserves Raw departure confirmation',async()=>{
- const v=view(true);await flushPromises();const list=v.get('[data-workspace-navigation]'),tabs=list.findAll('[role="tab"]');expect(tabs).toHaveLength(3);expect(tabs[2].attributes('aria-selected')).toBe('true');expect(v.get('[role="tabpanel"]').attributes('aria-labelledby')).toBe(tabs[2].attributes('id'))
+ const v=view(true);await flushPromises();const list=v.get('[data-workspace-navigation]'),tabs=list.findAll('[role="tab"]');expect(tabs).toHaveLength(3);expect(tabs[2].attributes('aria-selected')).toBe('true');expect(v.get('[id$="-workspace-panel"]').attributes('aria-labelledby')).toBe(tabs[2].attributes('id'))
  await tabs[2].trigger('keydown',{key:'ArrowRight'});expect(document.activeElement).toBe(tabs[0].element);expect(tabs[0].attributes('aria-selected')).toBe('false');expect(rawId).toBe(1)
  await v.get('textarea').setValue('未儲存');window.confirm.mockReturnValue(false);await tabs[0].trigger('click');await flushPromises();expect(tabs[2].attributes('aria-selected')).toBe('true');expect(v.get('textarea').element.value).toBe('未儲存')
- window.confirm.mockReturnValue(true);await tabs[0].trigger('click');await flushPromises();expect(tabs[0].attributes('aria-selected')).toBe('true');expect(v.get('[role="tabpanel"]').attributes('id')).toBe(tabs[0].attributes('aria-controls'))
+ window.confirm.mockReturnValue(true);await tabs[0].trigger('click');await flushPromises();expect(tabs[0].attributes('aria-selected')).toBe('true');expect(v.get('[id$="-workspace-panel"]').attributes('id')).toBe(tabs[0].attributes('aria-controls'))
  const phases=v.get('[data-phase-navigation]').findAll('[role="tab"]');await phases[0].trigger('keydown',{key:'ArrowRight'});expect(document.activeElement).toBe(phases[1].element);expect(phases[0].attributes('aria-selected')).toBe('true')
 })
 it.each([true,false])('shows safe failure diagnostics and a failed-request dialog only for current course staff (%s)',async staff=>{
- config.canReview=staff;config.canInspectRequests=staff;const v=view();await flushPromises();await mode(v,'illnessCourse');
+ config.canReview=staff;config.canInspectRequests=staff;const v=view(false,'teacher',{},true);await flushPromises();await mode(v,'illnessCourse');
  api.mockRejectedValueOnce(Object.assign(new Error('模型暫時無法回覆'),{status:502,diagnostic:{code:'provider_http',reason:'模型服務回傳 HTTP 503。',upstreamStatus:503},requestInspection:capture('合成失敗作答')}));await send(v,'合成失敗作答')
  expect(v.find('[data-failure-diagnostic]').exists()).toBe(staff);expect(v.find('[data-action="failed-request"]').exists()).toBe(staff);expect(v.get('textarea').element.value).toBe('合成失敗作答')
  if(staff){await v.get('[data-action="failed-request"]').trigger('click');expect(v.getComponent(ChatPerformanceDialog).props('requestInspection')).toEqual(capture('合成失敗作答'));expect(v.getComponent(ChatPerformanceDialog).props('modelName')).toBe('captured-model');experience.student=true;await flushPromises();expect(v.find('[data-failure-diagnostic]').exists()).toBe(false)}
@@ -448,7 +463,7 @@ it('binds each live stage capture to its exact request reply and preserves prior
    const id=o.body.requestId;history.sessions[0].messages.push({id,role:'user',content:o.body.content,status:'completed'},{id:'a-'+id,role:'assistant',replyTo:id,content:'新回饋'});return {...structuredClone(history),requestInspection:capture(o.body.content)}
   }return original(p,o)
  })
- const storage=vi.spyOn(Storage.prototype,'setItem'),v=view();await flushPromises();await mode(v,'premorbid');await send(v,'第一個擷取');const first=v.findAll('[data-round]').at(0).attributes('data-round');await send(v,'第二個擷取')
+ const storage=vi.spyOn(Storage.prototype,'setItem'),v=view(false,'teacher',{},true);await flushPromises();await mode(v,'premorbid');await send(v,'第一個擷取');const first=v.findAll('[data-round]').at(0).attributes('data-round');await send(v,'第二個擷取')
  await v.get('[data-action="performance"]').trigger('click');expect(v.getComponent(ChatPerformanceDialog).props('requestInspection')).toEqual(capture('第二個擷取'))
  await v.get('[data-action="request-inspection"]').trigger('click');expect(v.getComponent(ChatPerformanceDialog).props('initialTab')).toBe('request');expect(v.getComponent(ChatPerformanceDialog).props('requestInspection')).toEqual(capture('第二個擷取'))
  await chooseRound(v,first);await v.get('[data-action="performance"]').trigger('click');expect(v.getComponent(ChatPerformanceDialog).props('requestInspection')).toEqual(capture('第一個擷取'))
@@ -457,13 +472,13 @@ it('binds each live stage capture to its exact request reply and preserves prior
  await mode(v,'illnessCourse');await mode(v,'premorbid');await chooseRound(v,first);await v.get('[data-action="performance"]').trigger('click');expect(v.getComponent(ChatPerformanceDialog).props('requestInspection')).toBeNull()
 })
 it('captures successful retry only for the retried persisted user',async()=>{
- config.canReview=true;config.canInspectRequests=true;history={activeSessionId:'s',sessions:[{id:'s',status:'active',messages:[{id:'retry-user',role:'user',content:'retry',status:'failed'}]}]};const v=view();await flushPromises();await mode(v,'premorbid')
+ config.canReview=true;config.canInspectRequests=true;history={activeSessionId:'s',sessions:[{id:'s',status:'active',messages:[{id:'retry-user',role:'user',content:'retry',status:'failed'}]}]};const v=view(false,'teacher',{},true);await flushPromises();await mode(v,'premorbid')
  api.mockImplementationOnce(async()=>({activeSessionId:'s',sessions:[{id:'s',status:'active',messages:[{id:'retry-user',role:'user',content:'retry',status:'completed'},{id:'retry-a',role:'assistant',replyTo:'retry-user',content:'retry success'}]}],requestInspection:capture('retry')}))
  await v.get('[data-action="retry-message"]').trigger('click');await flushPromises();await v.get('[data-action="performance"]').trigger('click');expect(v.getComponent(ChatPerformanceDialog).props('requestInspection')).toEqual(capture('retry'))
 })
 it('keeps Raw captures by session and reply position and clears them on expiry, clear and pagehide',async()=>{
  config.canReview=true;config.canInspectRequests=true;const original=api.getMockImplementation();api.mockImplementation(async(p,o)=>{const data=await original(p,o);return p.includes('/raw/')&&p.endsWith('/messages')?{...data,requestInspection:capture(o.body.content)}:data})
- const v=view();await flushPromises();await send(v,'raw first');await send(v,'raw second');await v.findAll('[data-action="performance"]')[0].trigger('click');expect(v.getComponent(ChatPerformanceDialog).props('requestInspection')).toEqual(capture('raw first'))
+ const v=view(false,'teacher',{},true);await flushPromises();await send(v,'raw first');await send(v,'raw second');await v.findAll('[data-action="performance"]')[0].trigger('click');expect(v.getComponent(ChatPerformanceDialog).props('requestInspection')).toEqual(capture('raw first'))
  api.mockImplementationOnce(async()=>{throw Object.assign(new Error('expired'),{status:404})});await send(v,'expired');await v.findAll('[data-action="performance"]')[0].trigger('click');expect(v.getComponent(ChatPerformanceDialog).props('requestInspection')).toBeNull()
  await v.get('[data-action="clear-raw"]').trigger('click');await flushPromises();await send(v,'fresh');await v.get('[data-action="performance"]').trigger('click');expect(v.getComponent(ChatPerformanceDialog).props('requestInspection')).toEqual(capture('fresh'))
  window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));await flushPromises();expect(v.getComponent(ChatPerformanceDialog).props('open')).toBe(false);expect(v.findAll('[data-action="performance"]')).toHaveLength(0)
@@ -472,18 +487,18 @@ it('disables inspection for students even if a payload is accidentally returned 
  config.canInspectRequests=true;const original=api.getMockImplementation();api.mockImplementation(async(p,o)=>{const data=await original(p,o);return p.includes('/raw/')&&p.endsWith('/messages')?{...data,requestInspection:capture('secret')}:data})
  const v=view(false,'student');await flushPromises();await send(v,'student');expect(v.find('[data-action="performance"]').exists()).toBe(false);expect(v.getComponent(ChatPerformanceDialog).props('canInspectRequests')).toBe(false);expect(v.getComponent(ChatPerformanceDialog).props('requestInspection')).toBeNull()
  expect(v.find('[data-action="request-inspection"]').exists()).toBe(false)
- v.unmount();config.canReview=true;const staff=view();await flushPromises();await send(staff,'staff');await staff.get('[data-action="performance"]').trigger('click');expect(staff.getComponent(ChatPerformanceDialog).props('canInspectRequests')).toBe(true)
- await staff.get('[data-action="review"]').trigger('click');await flushPromises();expect(staff.getComponent(ChatPerformanceDialog).props('canInspectRequests')).toBe(false);expect(staff.getComponent(ChatPerformanceDialog).props('requestInspection')).toBeNull()
+ v.unmount();config.canReview=true;const staff=view(false,'teacher',{},true);await flushPromises();await send(staff,'staff');await staff.get('[data-action="performance"]').trigger('click');expect(staff.getComponent(ChatPerformanceDialog).props('canInspectRequests')).toBe(true)
+ staff.unmount();const normal=view(false,'teacher',{},false);await flushPromises();expect(normal.getComponent(ChatPerformanceDialog).props('canInspectRequests')).toBe(false);expect(normal.getComponent(ChatPerformanceDialog).props('requestInspection')).toBeNull()
 })
 it('drops captures synchronously on account or student-experience changes and ignores late responses',async()=>{
- config.canReview=true;config.canInspectRequests=true;const v=view();await flushPromises();let finish;api.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve}));await v.get('textarea').setValue('pending');await v.get('form').trigger('submit')
+ config.canReview=true;config.canInspectRequests=true;const v=view(false,'teacher',{},true);await flushPromises();await enterPractice(v,true);let finish;api.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve}));await v.get('textarea').setValue('pending');await v.get('form').trigger('submit')
  experience.student=true;await v.vm.$nextTick();finish({sessionId:'raw-1',messages:[{role:'assistant',content:'late'}],requestInspection:capture('late')});await flushPromises();expect(v.text()).not.toContain('late');expect(v.getComponent(ChatPerformanceDialog).props('canInspectRequests')).toBe(false)
  experience.student=false;auth.user={id:'new-user'};await v.vm.$nextTick();expect(v.getComponent(ChatPerformanceDialog).props('open')).toBe(false)
 })
 afterEach(()=>{wrappers.forEach(v=>v.unmount());wrappers=[];vi.restoreAllMocks()})
 it('locks model changes while leaving Raw and waits for cleanup before selecting a phase',async()=>{
  config.canChooseModel=true;config.canReview=true;config.modelProfiles=[{key:'llama3',modelName:'llama3.1:8b'}]
- const v=view();await flushPromises();let finish
+ const v=view(false,'teacher',{},true);await flushPromises();await enterPractice(v,true);let finish
  api.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve}))
  await v.get('[data-workspace-tab="write"]').trigger('click')
  expect(v.find('[data-model-select]').exists()).toBe(false)
@@ -497,22 +512,29 @@ it('finishes loading when returning to Raw on a read-only course',async()=>{
  expect(v.text()).not.toContain('載入對話中')
  expect(api.mock.calls.some(([p,o])=>p.endsWith('/raw/sessions')&&o?.method==='POST')).toBe(false)
 })
-it('checks only the paired original against the active B stage inside the feedback bubble without rewriting AI praise',async()=>{
+it('keeps the paired original and model feedback without an extra phase-check panel',async()=>{
  config.classifications=[{code:'A1a',phase:'A',label:'年齡'}]
  history={activeSessionId:'s',sessions:[{id:'s',status:'active',messages:[{id:'u',role:'user',content:'55歲',status:'completed'},{id:'a',role:'assistant',replyTo:'u',content:'原有 AI 讚美文字',annotations:[{annotationId:'age',start:0,end:3,text:'55歲',codes:['A1a'],status:'unverified'}]},{id:'u2',createdAt:'2026-11-20T02:00:00Z',role:'user',content:'另一版',status:'completed'},{id:'a2',role:'assistant',replyTo:'u2',content:'舊回饋',annotations:null}]}]}
  const v=view();await flushPromises();await mode(v,'illnessCourse');await chooseRound(v,'u')
  expect(v.getComponent(PhaseAnnotatedAnswer).props('stage')).toBe('illnessCourse');expect(v.get('.from-assistant .message-content').text()).toBe('原有 AI 讚美文字')
- expect(v.get('.from-assistant [data-phase-alignment]').text()).toContain('目前階段：B 疾病病程');expect(v.get('.from-assistant [data-phase-alignment]').text()).toContain('A 病前功能')
+ expect(v.find('[data-phase-alignment]').exists()).toBe(false);expect(v.find('.from-user [data-classification-definitions]').exists()).toBe(true)
  await chooseRound(v,'u2');expect(v.find('[data-phase-alignment]').exists()).toBe(false)
 })
-it('uses formal snapshots for teacher review and phase changes without reading private drafts',async()=>{
+it('offers teacher-only student draft reading alongside the existing formal snapshots',async()=>{
+ config.canReview=true;config.canReviewDrafts=true;const fallback=api.getMockImplementation();api.mockImplementation(async(p,o)=>p===base+'/records'?{students:[{id:'s1',displayName:'合成學生',statistics:{studentMessages:2}}]}:p.includes('/records/s1/')?savedRounds():fallback(p,o))
+ const v=view();await flushPromises();await v.get('[data-teacher-workspace="students"]').trigger('click');await flushPromises();expect(v.find('[data-student-draft-workspace]').exists()).toBe(false)
+ await v.get('[data-review-view="drafts"]').trigger('click');await flushPromises();expect(v.get('[data-student-draft-workspace]').exists()).toBe(true);expect(api.mock.calls.some(([p])=>p===base+'/records/s1/premorbid?paged=true')).toBe(true);expect(v.find('[data-student-draft-workspace] textarea,[data-student-draft-workspace] [data-remove-round]').exists()).toBe(false)
+ await v.get('[data-phase-navigation] [data-mode="illnessCourse"]').trigger('click');await flushPromises();expect(api.mock.calls.some(([p])=>p===base+'/records/s1/illnessCourse?paged=true')).toBe(true)
+ await v.get('[data-review-view="formal"]').trigger('click');await flushPromises();expect(v.find('[data-student-draft-workspace]').exists()).toBe(false)
+})
+it('keeps legacy formal snapshots readable across phases without review writes or private draft reads',async()=>{
  config.canReview=true;config.classifications=[{code:'A1a',phase:'A',label:'年齡'}]
- const original=api.getMockImplementation(),snapshot=stage=>({id:stage,stage,studentId:'s1',studentName:'合成學員',version:1,status:'submitted',answer:'55歲',feedback:'正式回饋',annotations:[{annotationId:'age',start:0,end:3,text:'55歲',codes:['A1a'],status:'unverified'}]})
- api.mockImplementation(async(p,o)=>p===base+'/records'?{students:[{id:'s1',displayName:'合成學員'}]}:p===base+'/submissions'?{submissions:[snapshot('premorbid'),snapshot('illnessCourse')]}:original(p,o))
- const v=view();await flushPromises();await v.get('[data-action="review"]').trigger('click');await flushPromises()
+ const original=api.getMockImplementation(),snapshot=stage=>({id:stage,stage,studentId:'s1',studentName:'合成學生',version:1,status:'submitted',answer:'55歲',feedback:'正式回饋',annotations:[{annotationId:'age',start:0,end:3,text:'55歲',codes:['A1a'],status:'unverified'}]})
+ api.mockImplementation(async(p,o)=>p===base+'/records'?{students:[{id:'s1',displayName:'合成學生'}]}:p===base+'/submissions'?{submissions:[snapshot('premorbid'),snapshot('illnessCourse')]}:original(p,o))
+ const v=mount(CaseFormalSubmissions,{props:{course:{id:'c',courseRole:'teacher'},config,stage:'premorbid',review:true,readOnly:true}});wrappers.push(v);await flushPromises()
  expect(v.getComponent(PhaseAnnotatedAnswer).props('stage')).toBe('premorbid');expect(v.text()).toContain('正式回饋')
- await v.get('[data-phase-navigation] [data-mode="illnessCourse"]').trigger('click');await flushPromises();expect(v.getComponent(PhaseAnnotatedAnswer).props('stage')).toBe('illnessCourse')
- expect(v.find('textarea').exists()).toBe(true);expect(v.find('form').exists()).toBe(false);expect(v.find('[data-action="revise-answer"]').exists()).toBe(false)
+ await v.setProps({stage:'illnessCourse'});await flushPromises();expect(v.getComponent(PhaseAnnotatedAnswer).props('stage')).toBe('illnessCourse')
+ expect(v.find('textarea').exists()).toBe(false);expect(v.find('form').exists()).toBe(false);expect(v.find('[data-action="revise-answer"]').exists()).toBe(false)
  expect(api.mock.calls.some(([p])=>/\/records\/[^/]+\//.test(p))).toBe(false)
 })
 it('keeps three raw turns on the server session, clears it, and never restores on remount',async()=>{
@@ -555,13 +577,13 @@ it('supports authorized staff records and labels teaching practice as excluded f
   if(o?.method==='DELETE')return null
   if(p===base)return config
   if(p===base+'/raw/sessions')return {id:'raw-1'}
-  if(p===base+'/records')return {students:[{id:'student-1',displayName:'合成學員',studentNumber:'TEST01',statistics:{studentMessages:3,assistantReplies:2,roundTrips:2,revisionCount:1,lastActivityAt:'2026-11-16T00:00:00Z'},stages:[{stage:'premorbid',statistics:{studentMessages:3,assistantReplies:2,roundTrips:2,revisionCount:1}}]}]}
-  if(p===base+'/submissions')return {submissions:[{id:'formal-1',studentId:'student-1',stage:'premorbid',version:1,status:'returned',answer:'formal student message',feedback:'formal feedback'}]}
+  if(p===base+'/records')return {students:[{id:'student-1',displayName:'合成學生',studentNumber:'TEST01',statistics:{studentMessages:3,assistantReplies:2,roundTrips:2,revisionCount:1,lastActivityAt:'2026-11-16T00:00:00Z'},stages:[{stage:'premorbid',statistics:{studentMessages:3,assistantReplies:2,roundTrips:2,revisionCount:1}}]}]}
+  if(p===base+'/packages')return {packages:[{id:'formal-1',studentId:'student-1',version:1,status:'returned',stages:stages.map(s=>({stage:s.key,answer:'formal student message',feedback:'formal feedback'}))}],students:[{id:'student-1',displayName:'合成學生',studentNumber:'TEST01',isEnrolled:true}]}
   throw new Error('Unexpected '+p)
  })
- const v=view();await flushPromises();expect(v.text()).toContain('不計入正式學生統計')
- await v.get('[data-action="review"]').trigger('click');await flushPromises();expect(v.text()).toContain('TEST01');expect(v.text()).toContain('全課程合計');expect(v.get('.statistics-summary').text()).toContain('修改 1')
- await v.get('[data-student="student-1"]').trigger('click');await flushPromises();expect(v.text()).toContain('formal student message');expect(v.find('textarea').exists()).toBe(false)
+ const v=view();await flushPromises();expect(v.text()).not.toContain('教師／助教 AI 助教設定：')
+ await v.get('[data-teacher-workspace="students"]').trigger('click');await flushPromises();expect(v.text()).toContain('TEST01');expect(v.find('.aggregate-statistics,.statistics-summary').exists()).toBe(false);expect(v.text()).not.toContain('AI 分析使用統計')
+ await v.get('[data-review-student-select]').setValue('student-1');await flushPromises();expect(v.text()).toContain('formal student message');expect(v.find('#case-chat-draft').exists()).toBe(false);expect(v.find('.return-editor textarea').exists()).toBe(true)
 })
 it('does not let a late raw response append to a stage after switching modes',async()=>{
  const v=view();await flushPromises();let finish
@@ -705,9 +727,9 @@ it('retains the annotation display choice when selecting another response round 
  const storage=vi.spyOn(Storage.prototype,'setItem'),v=view();await flushPromises();await mode(v,'premorbid')
  await v.get('[data-annotation-mode="badges"]').trigger('click');await chooseRound(v,'u1')
  expect(v.get('[data-annotation-mode="badges"]').attributes('aria-selected')).toBe('true');expect(v.getComponent(PhaseAnnotatedAnswer).props('displayMode')).toBe('badges');expect(v.find('[data-annotation-reference]').exists()).toBe(true)
- expect(v.get('.from-assistant [data-phase-alignment]').text()).toContain('編碼徽章');expect(storage).not.toHaveBeenCalled()
+ expect(v.find('[data-phase-alignment]').exists()).toBe(false);expect(storage).not.toHaveBeenCalled()
  await v.get('[data-annotation-mode="underline"]').trigger('click');await chooseRound(v,'u2')
- expect(v.get('[data-annotation-mode="underline"]').attributes('aria-selected')).toBe('true');expect(v.get('[data-annotated-text]').element.textContent).toBe('第二份獨立作答');expect(v.find('[data-annotation-segment]').exists()).toBe(false);expect(v.find('[data-annotation-reference]').exists()).toBe(false);expect(v.get('.from-assistant [data-phase-alignment]').text()).toContain('原文模式（未顯示標註）');expect(storage).not.toHaveBeenCalled()
+ expect(v.get('[data-annotation-mode="underline"]').attributes('aria-selected')).toBe('true');expect(v.get('[data-annotated-text]').element.textContent).toBe('第二份獨立作答');expect(v.find('[data-annotation-segment]').exists()).toBe(false);expect(v.find('[data-annotation-reference]').exists()).toBe(false);expect(v.find('[data-phase-alignment]').exists()).toBe(false);expect(storage).not.toHaveBeenCalled()
 })
 it('selects one feedback pair without changing the draft and labels all revisions with one number',async()=>{
  history=savedRounds();const v=view();await flushPromises();await mode(v,'premorbid')
@@ -717,8 +739,8 @@ it('selects one feedback pair without changing the draft and labels all revision
  expect(v.findAll('[data-round] small').map(item=>item.text())).toEqual(['2026-11-20T03:00:00Z','2026-11-20T02:00:00Z','2026-11-20T01:00:00Z'].map(value=>new Date(value).toLocaleString('zh-TW')))
  expect(v.get('.round-heading h3').text()).toBe('#3')
  expect(v.findAll('[role="combobox"][aria-label="分析版本"]')).toHaveLength(0);expect(v.find('.round-history').exists()).toBe(false)
- await v.get('textarea').setValue('尚未提交的內容');await chooseRound(v,'u1')
- expect(v.get('.chat-log').text()).toContain('第一輪回饋');expect(v.get('.chat-log').text()).not.toContain('第三輪回饋');expect(v.get('textarea').element.value).toBe('尚未提交的內容')
+ await v.get('textarea').setValue('尚未繳交的內容');await chooseRound(v,'u1')
+ expect(v.get('.chat-log').text()).toContain('第一輪回饋');expect(v.get('.chat-log').text()).not.toContain('第三輪回饋');expect(v.get('textarea').element.value).toBe('尚未繳交的內容')
  expect(v.get('[data-round="u2"] strong').text()).toBe('#2');expect(v.get('[data-round="u3"] strong').text()).toBe('#3')
  expect(v.get('.round-list').text()).not.toMatch(/原始作答|修改 \d+ 次/)
 })
@@ -730,7 +752,7 @@ it('copies an old answer verbatim and submits a new immutable revision with its 
  await v.get('form').trigger('submit');await flushPromises()
  const request=api.mock.calls.find(([p,o])=>p.endsWith('/premorbid/messages')&&o?.method==='POST')[1].body
  expect(request).toEqual({requestId:expect.any(String),content:'  修改舊答案 \n',revisesMessageId:'u1'});expect(history.sessions[0].messages[0].content).toBe('  第一份原始作答 \n');expect(v.get('.chat-log').text()).toContain('新修改回饋')
- expect(v.get('[data-action="next-stage"]').text()).toContain('B 疾病病程');expect(v.get('[data-mode="premorbid"]').attributes('aria-selected')).toBe('true')
+ expect(v.find('[data-action="next-stage"]').exists()).toBe(false);expect(v.get('[data-mode="premorbid"]').attributes('aria-selected')).toBe('true')
 })
 it('preserves revision parent and request identity on ambiguous failure and clears both when switching stage',async()=>{
  history=savedRounds();const v=view();await flushPromises();await mode(v,'premorbid');await chooseRound(v,'u1');await v.get('[data-action="revise-answer"]').trigger('click')
@@ -740,7 +762,7 @@ it('preserves revision parent and request identity on ambiguous failure and clea
  expect(last[1].body.revisesMessageId).toBeNull()
 })
 it('opens metrics for the selected response including unavailable old metrics and closes on mode switch',async()=>{
- config.canReview=true;history=savedRounds();const v=view();await flushPromises();await mode(v,'premorbid')
+ config.canReview=true;history=savedRounds();const v=view(false,'teacher',{},true);await flushPromises();await mode(v,'premorbid')
  await v.get('[data-action="performance"]').trigger('click');expect(v.findComponent({name:'ChatPerformanceDialog'}).props('metrics')).toEqual({promptTokens:30,responseTokens:15});expect(v.findComponent({name:'ChatPerformanceDialog'}).props('modelName')).toBe('saved-response-model');expect(v.findComponent({name:'ChatPerformanceDialog'}).props('promptVersion')).toBe('saved-v1')
  await v.findComponent({name:'ChatPerformanceDialog'}).vm.$emit('close');await chooseRound(v,'u1');await v.get('[data-action="performance"]').trigger('click')
  expect(v.findComponent({name:'ChatPerformanceDialog'}).props('metrics')).toBeNull();await mode(v,'illnessCourse');expect(v.findComponent({name:'ChatPerformanceDialog'}).props('open')).toBe(false)
@@ -761,14 +783,14 @@ it('retries a failed revision without creating another revision and preserves it
 })
 it('filters formal snapshots by selected learner and keeps private round comparisons out of teacher review',async()=>{
  config.canReview=true;const original=api.getMockImplementation();api.mockImplementation(async(p,o)=>{
-  if(p===base+'/records')return {students:[{id:'s1',displayName:'學員一'},{id:'s2',displayName:'學員二'}]}
-  if(p===base+'/submissions')return {submissions:[{id:'one',studentId:'s1',stage:'premorbid',version:1,status:'returned',answer:'第一位正式作答',feedback:'正式回饋一'},{id:'two',studentId:'s2',stage:'premorbid',version:1,status:'returned',answer:'第二位正式作答',feedback:'正式回饋二'}]}
+  if(p===base+'/records')return {students:[{id:'s1',displayName:'學生一'},{id:'s2',displayName:'學生二'}]}
+  if(p===base+'/packages')return {packages:[{id:'one',studentId:'s1',version:1,status:'returned',stages:stages.map(s=>({stage:s.key,answer:'第一位正式作答',feedback:'正式回饋一'}))},{id:'two',studentId:'s2',version:1,status:'returned',stages:stages.map(s=>({stage:s.key,answer:'第二位正式作答',feedback:'正式回饋二'}))}],students:[{id:'s1',displayName:'學生一'},{id:'s2',displayName:'學生二'}]}
   return original(p,o)
  })
- const v=view();await flushPromises();await v.get('[data-action="review"]').trigger('click');await flushPromises();await v.get('[data-student="s1"]').trigger('click');await flushPromises()
+ const v=view();await flushPromises();await v.get('[data-teacher-workspace="students"]').trigger('click');await flushPromises();await v.get('[data-review-student-select]').setValue('s1');await flushPromises()
  expect(v.findComponent({name:'AnswerRevisionDiff'}).exists()).toBe(false);expect(v.text()).toContain('第一位正式作答');expect(v.text()).not.toContain('第二位正式作答')
  expect(v.find('[data-action="revise-answer"]').exists()).toBe(false);expect(v.find('form').exists()).toBe(false)
- await v.get('[data-student="s2"]').trigger('click');await flushPromises();expect(v.text()).toContain('第二位正式作答');expect(v.text()).not.toContain('第一位正式作答')
+ await v.get('[data-review-student-select]').setValue('s2');await flushPromises();expect(v.text()).toContain('第二位正式作答');expect(v.text()).not.toContain('第一位正式作答')
  expect(api.mock.calls.some(([p])=>/\/records\/[^/]+\//.test(p))).toBe(false)
 })
 it('displays ephemeral raw performance and removes it with the raw conversation',async()=>{
@@ -779,7 +801,7 @@ it('displays ephemeral raw performance and removes it with the raw conversation'
 it('copies the exact selected response beside annotation modes without submitting and focuses the editor',async()=>{
  history=savedRounds();const v=view(true);await flushPromises();await mode(v,'premorbid');await chooseRound(v,'u1')
  const calls=api.mock.calls.length,button=v.get('.annotation-display [data-action="revise-answer"]')
- expect(button.text()).toBe('複製到輸入框');expect(v.find('.round-heading [data-action="revise-answer"]').exists()).toBe(false)
+ expect(button.text()).toBe('修改此版本');expect(button.findAll('svg[aria-hidden="true"]')).toHaveLength(2);expect(v.find('.round-heading [data-action="revise-answer"]').exists()).toBe(false)
  expect(v.find('[data-action="trash-round"]').exists()).toBe(false);expect(v.get('.annotation-actions [data-action="revise-answer"]').element).toBe(button.element)
  await button.trigger('click');await flushPromises()
  expect(v.get('textarea').element.value).toBe('  第一份原始作答 \n');expect(document.activeElement).toBe(v.get('textarea').element)
@@ -793,19 +815,19 @@ it('confirms replacing a draft and preserves its revision parent when revising a
  await chooseRound(v,'u2');window.confirm.mockReturnValueOnce(false);await v.get('[data-action="revise-answer"]').trigger('click');expect(v.get('.revision-notice').text()).toContain('#1');expect(v.get('textarea').element.value).toBe('  編輯中的修改 \n')
  await v.get('[data-action="revise-answer"]').trigger('click');expect(v.get('.revision-notice').text()).toContain('#2');expect(v.get('textarea').element.value).toBe('第二份獨立作答')
 })
-it('guards next-stage departure while model filtering and history selection preserve the draft',async()=>{
+it('guards phase-tab departure while model filtering and history selection preserve the draft',async()=>{
  history=mixedModelHistory();const v=view();await flushPromises();await mode(v,'premorbid');await chooseRound(v,'mixed-3');await v.get('[data-action="revise-answer"]').trigger('click');await v.get('textarea').setValue('正在編輯')
- window.confirm.mockReturnValueOnce(false);await v.get('[data-action="next-stage"]').trigger('click');expect(v.get('[data-mode="premorbid"]').attributes('aria-selected')).toBe('true');expect(v.get('textarea').element.value).toBe('正在編輯')
+ window.confirm.mockReturnValueOnce(false);await v.get('[data-phase-navigation] [data-mode="illnessCourse"]').trigger('click');expect(v.get('[data-mode="premorbid"]').attributes('aria-selected')).toBe('true');expect(v.get('textarea').element.value).toBe('正在編輯')
  await v.get('[data-history-model-filter]').setValue('model:retired-model:7b');expect(v.get('.chat-log').text()).toContain('歷史模型回饋');expect(v.get('textarea').element.value).toBe('正在編輯');expect(v.get('.revision-notice').text()).toContain('#3')
  await v.get('[data-history-model-filter]').setValue('');expect(v.get('textarea').element.value).toBe('正在編輯');expect(v.get('.revision-notice').text()).toContain('#3')
 })
 it('protects formal drafts on teacher review, browser unload and router navigation',async()=>{
- config.canReview=true;history=savedRounds();const v=view();await flushPromises();await mode(v,'premorbid');await v.get('textarea').setValue('尚未提交')
+ config.canReview=true;history=savedRounds();const v=view();await flushPromises();await mode(v,'premorbid');await v.get('textarea').setValue('尚未繳交')
  const event=new Event('beforeunload',{cancelable:true});window.dispatchEvent(event);expect(event.defaultPrevented).toBe(true)
  const leave=onBeforeRouteLeave.mock.calls.at(-1)[0],update=onBeforeRouteUpdate.mock.calls.at(-1)[0],from={params:{courseId:'c'},query:{section:'case-analysis'}}
  window.confirm.mockReturnValueOnce(false);expect(leave()).toBe(false);window.confirm.mockReturnValueOnce(false);expect(update({params:{courseId:'c'},query:{section:'units'}},from)).toBe(false);expect(update(from,from)).toBe(true)
- window.confirm.mockReturnValueOnce(false);await v.get('[data-action="review"]').trigger('click');await flushPromises();expect(v.get('textarea').element.value).toBe('尚未提交');expect(api.mock.calls.some(([p])=>p===base+'/records')).toBe(false)
- expect(leave()).toBe(true);await v.get('[data-action="review"]').trigger('click');await flushPromises();expect(v.find('textarea').exists()).toBe(false)
+ window.confirm.mockReturnValueOnce(false);await v.get('[data-teacher-workspace="students"]').trigger('click');await flushPromises();expect(v.get('textarea').element.value).toBe('尚未繳交');expect(api.mock.calls.filter(([p])=>p===base+'/records')).toHaveLength(1)
+ expect(leave()).toBe(true);await v.get('[data-teacher-workspace="students"]').trigger('click');await flushPromises();expect(v.find('textarea').exists()).toBe(false)
 })
 it('anchors annotations to the paired assistant and submitted version while leaving drafts and Raw untouched',async()=>{
  config.classifications=[{code:'A1a',label:'年齡',phase:'A'}]
@@ -815,16 +837,50 @@ it('anchors annotations to the paired assistant and submitted version while leav
  await chooseRound(v,'u1');expect(v.getComponent(PhaseAnnotatedAnswer).props('content')).toBe('55歲');expect(v.getComponent(PhaseAnnotatedAnswer).props('annotations')).toEqual(annotations)
  expect(v.find('.category-sidebar .annotation-legend').exists()).toBe(true);expect(v.find('.from-user .annotation-legend').exists()).toBe(true);expect(v.find('.category-empty').exists()).toBe(false)
  const answer=v.get('.from-user [data-annotated-text]'),categories=v.get('.from-user .category-sidebar');expect(Boolean(answer.element.compareDocumentPosition(categories.element)&Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true)
- await v.get('[data-action="revise-answer"]').trigger('click');expect(v.get('textarea').element.value).toBe('55歲');await v.get('textarea').setValue('未提交修改');expect(v.getComponent(PhaseAnnotatedAnswer).props('content')).toBe('55歲')
+ await v.get('[data-action="revise-answer"]').trigger('click');expect(v.get('textarea').element.value).toBe('55歲');await v.get('textarea').setValue('未繳交修改');expect(v.getComponent(PhaseAnnotatedAnswer).props('content')).toBe('55歲')
  await chooseRound(v,'u2');expect(v.getComponent(PhaseAnnotatedAnswer).props('annotations')).toEqual([]);expect(v.find('[data-annotation-segment]').exists()).toBe(false);expect(v.get('[data-action="revise-answer"]').attributes('disabled')).toBeDefined();expect(v.find('.category-sidebar .annotation-legend').exists()).toBe(false);expect(v.find('.category-empty').exists()).toBe(true)
 })
 it('clears snapshot annotation inspection when selecting another formal version',async()=>{
  config.canReview=true;config.classifications=[{code:'A1a',label:'年齡',phase:'A'}]
  const annotations=[{annotationId:'age',start:0,end:3,text:'55歲',codes:['A1a'],explanation:'合成分類',status:'unverified'}]
  const original=api.getMockImplementation();api.mockImplementation(async(p,o)=>p===base+'/submissions'?{submissions:[{id:'first',studentId:'s1',stage:'premorbid',version:1,status:'returned',answer:'55歲',feedback:'第一份正式回饋',annotations},{id:'second',studentId:'s1',stage:'premorbid',version:2,status:'returned',answer:'不同正式版本',feedback:'第二份正式回饋',annotations:[]}]}:original(p,o))
- const v=view();await flushPromises();await v.get('[data-action="review"]').trigger('click');await flushPromises()
+ const v=mount(CaseFormalSubmissions,{props:{course:{id:'c',courseRole:'teacher'},config,stage:'premorbid',review:true,readOnly:true}});wrappers.push(v);await flushPromises()
  expect(v.getComponent(PhaseAnnotatedAnswer).props('content')).toBe('不同正式版本');await v.get('.formal-version-select select').setValue('first')
  await v.get('[data-legend-code="A1a"]').trigger('click');await v.get('[data-annotation-reference]').trigger('focus');expect(v.find('[role="tooltip"]').exists()).toBe(true)
  await v.get('.formal-version-select select').setValue('second');expect(v.find('[role="tooltip"]').exists()).toBe(false);expect(v.find('[data-annotation-segment]').exists()).toBe(false)
  expect(v.get('[data-annotated-text]').element.textContent).toBe('不同正式版本');expect(v.find('.round-sidebar').exists()).toBe(false)
+})
+
+it('opens teaching on student participation before personal AI practice and uses primary tabs instead of the student button',async()=>{
+ config.canReview=true;config.canReviewFormal=true;config.isPractice=true
+ const v=view();await flushPromises();const tabs=v.get('[data-teacher-workspace-navigation]')
+ expect(tabs.findAll('[role="tab"]').map(t=>t.text())).toEqual(['學生作答歷程','AI 助教設定']);expect(tabs.find('[data-settings-icon]').exists()).toBe(true);expect(v.get('[data-teacher-workspace="students"]').attributes('aria-selected')).toBe('true');expect(v.find('[data-action="review"]').exists()).toBe(false);expect(v.find('[data-workspace-navigation]').exists()).toBe(false)
+ expect(api.mock.calls.some(([p])=>p.endsWith('/records'))).toBe(true);expect(api.mock.calls.some(([p])=>p.includes('/raw/')||p.includes('/stages/'))).toBe(false);expect(v.text()).not.toContain('教師／助教 AI 助教設定：')
+ await v.get('[data-teacher-workspace="practice"]').trigger('click');await flushPromises();expect(v.get('[data-teacher-workspace="practice"]').attributes('aria-selected')).toBe('true');expect(v.get('[data-workspace-tab="write"]').attributes('aria-selected')).toBe('true');expect(v.get('#case-chat-draft').element.disabled).toBe(false);expect(v.text()).toContain('教師／助教 AI 助教設定：');expect(api.mock.calls.some(([p])=>p.includes('/raw/'))).toBe(false)
+ await v.get('#case-chat-draft').setValue('教師未送出的練習');vi.mocked(window.confirm).mockReturnValueOnce(false);await v.get('[data-teacher-workspace="students"]').trigger('click');await flushPromises();expect(v.get('#case-chat-draft').element.value).toBe('教師未送出的練習');expect(v.get('[data-teacher-workspace="practice"]').attributes('aria-selected')).toBe('true')
+ await v.get('[data-teacher-workspace="students"]').trigger('click');await flushPromises();expect(v.get('[data-teacher-workspace="students"]').attributes('aria-selected')).toBe('true');expect(v.find('#case-chat-draft').exists()).toBe(false)
+ await enterPractice(v);await v.get('#case-chat-draft').setValue('保留聊天內容');const confirmations=window.confirm.mock.calls.length;await v.get('[data-teacher-workspace="practice"]').trigger('click');await flushPromises();expect(v.get('[data-mode="premorbid"]').attributes('aria-selected')).toBe('true');expect(v.get('#case-chat-draft').element.value).toBe('保留聊天內容');expect(window.confirm.mock.calls).toHaveLength(confirmations)
+})
+it('keeps primary teacher participation tabs out of the student and student-preview workspace',async()=>{
+ config.canReview=true;experience.student=true;const v=view();await flushPromises();expect(v.find('[data-teacher-workspace-navigation]').exists()).toBe(false);expect(v.find('[data-workspace-navigation]').exists()).toBe(true);expect(api.mock.calls.some(([p])=>p.endsWith('/records'))).toBe(false)
+})
+
+it.each([true,false])('keeps TA participation access independent from statistics permission (%s)',async allowed=>{
+ config.canReview=false;config.canReviewFormal=allowed;config.isPractice=true;const v=view(false,'ta');await flushPromises();const students=v.get('[data-teacher-workspace="students"]')
+ expect(students.element.disabled).toBe(!allowed);expect(students.attributes('aria-selected')).toBe(String(allowed));expect(v.get('[data-teacher-workspace="practice"]').attributes('aria-selected')).toBe(String(!allowed));expect(api.mock.calls.some(([p])=>p.endsWith('/records'))).toBe(false);expect(api.mock.calls.some(([p])=>p.includes('/raw/'))).toBe(false)
+})
+
+const dashboardStudent='11111111-1111-1111-1111-111111111111',dashboardVersion='22222222-2222-2222-2222-222222222222'
+const linkedFormal=(extra={})=>({id:dashboardVersion,studentId:dashboardStudent,studentName:'合成學生',stage:'premorbid',version:1,status:'returned',answer:'需修正的正式原文',feedback:'歷史回饋',analysisMessageId:'u1',...extra})
+function dashboardMock(rows){const original=api.getMockImplementation();api.mockImplementation(async(p,o)=>p===base+'/submissions'?{submissions:rows,students:[{id:dashboardStudent,displayName:'合成學生',isEnrolled:true}]}:original(p,o))}
+it('deep links student history to exactly the saved formal version without loading or submitting personal AI drafts',async()=>{
+ dashboardMock([linkedFormal(),linkedFormal({id:'latest',version:2,status:'accepted',answer:'最新版不得取代指定版'})]);const v=view(false,'student',{caseView:'formal',stage:'premorbid',student:dashboardStudent,submission:dashboardVersion});await flushPromises();expect(v.get('[data-submission]').attributes('data-submission')).toBe(dashboardVersion);expect(v.find('[data-action="submit-formal"]').exists()).toBe(false);expect(v.find('#case-chat-draft').exists()).toBe(false);expect(api.mock.calls.some(([p])=>p.includes('/stages/'))).toBe(false)
+})
+it('keeps old phase correction links as exact read-only history without automatic AI calls',async()=>{
+ history=savedRounds();dashboardMock([linkedFormal()]);const nav={caseView:'write',stage:'premorbid',student:dashboardStudent,submission:dashboardVersion};const v=view(false,'student',nav);await flushPromises();expect(v.get('[data-submission]').attributes('data-submission')).toBe(dashboardVersion);expect(v.find('#case-chat-draft').exists()).toBe(false);expect(api.mock.calls.some(([,o])=>o?.method==='POST')).toBe(false)
+ dashboardMock([linkedFormal(),linkedFormal({id:'latest',version:2,status:'accepted'})]);const stale=view(false,'student',nav);await flushPromises();expect(stale.get('[data-submission]').attributes('data-submission')).toBe(dashboardVersion);expect(stale.find('#case-chat-draft').exists()).toBe(false)
+})
+it('deep links teacher review to a learner and older formal version while invalid or wrong-role targets fail closed',async()=>{
+ config.canReview=true;config.canReviewFormal=true;dashboardMock([linkedFormal(),linkedFormal({id:'latest',version:2,status:'submitted'})]);const target={caseView:'review',stage:'premorbid',student:dashboardStudent,submission:dashboardVersion};const v=view(false,'teacher',target);await flushPromises();expect(v.get('[data-submission]').attributes('data-submission')).toBe(dashboardVersion);expect(v.find('[data-action="accept-formal"]').exists()).toBe(false)
+ const denied=view(false,'student',target);await flushPromises();expect(denied.text()).toContain('審閱權限');expect(denied.find('[data-workspace-navigation]').exists()).toBe(false);const bad=view(false,'teacher',{...target,submission:'../invalid'});await flushPromises();expect(bad.text()).toContain('連結格式無效');expect(bad.find('[data-teacher-workspace-navigation]').exists()).toBe(false)
 })

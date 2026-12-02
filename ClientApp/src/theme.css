@@ -22,6 +22,9 @@
   --input: #ffffff;
   --field-line: #7d90a3;
   --green: #16684b;
+  --submission-first: #1d4ed8;
+  --submission-again: #7c3aed;
+  --submission-returned: #b45309;
   --danger: #b42338;
   --danger-action: #b42338;
   --banner: #e3f0f1;
@@ -68,6 +71,9 @@
   --input: #0d1c2b;
   --field-line: #647f97;
   --green: #87dfb7;
+  --submission-first: #93c5fd;
+  --submission-again: #c4b5fd;
+  --submission-returned: #fbbf24;
   --danger: #ff9aa8;
   --banner: #173b43;
   --banner-text: #d3f4f3;
@@ -185,3 +191,11 @@ input::placeholder, textarea::placeholder { opacity: 1; }
 @media (max-width: 600px) {
   .case-analysis .chat-composer { padding: 14px; }
 }
+
+/* Formal-work status colors supplement their text labels in both themes. */
+.case-submission-state{--submission-color:var(--muted)}
+.case-submission-state[data-submission-state=submitted]{--submission-color:var(--submission-first)}
+.case-submission-state[data-submission-state=resubmitted]{--submission-color:var(--submission-again)}
+.case-submission-state[data-submission-state=returned]{--submission-color:var(--submission-returned)}
+.case-submission-state[data-submission-state=accepted]{--submission-color:var(--green)}
+.case-status-badge{display:inline-block;width:fit-content;max-width:100%;padding:3px 8px;border:1px solid color-mix(in srgb,var(--submission-color) 35%,var(--line));border-radius:5px;color:var(--submission-color);background:color-mix(in srgb,var(--submission-color) 10%,var(--surface));font-size:.82rem;font-weight:600;line-height:1.5;overflow-wrap:anywhere}

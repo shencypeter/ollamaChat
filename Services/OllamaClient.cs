@@ -28,6 +28,7 @@ public interface IOllamaClient
 public sealed class OllamaClient(HttpClient httpClient, IOptions<OllamaOptions> options, ILogger<OllamaClient> logger, OllamaPayloadDiagnostics? diagnostics = null, OllamaRequestInspection? inspection = null) : IOllamaClient
 {
     private readonly OllamaOptions _options = options.Value;
+    private static readonly CaseChatOptions CaseFeedbackLimits = new() { MaxContextBytes = 48000 };
 
     public Task<(string Content, string? Thinking, RequestMetrics Metrics)> ChatAsync(
         IReadOnlyList<OllamaMessage> messages, CancellationToken cancellationToken) => ChatCoreAsync(messages, null, cancellationToken);
@@ -59,20 +60,14 @@ public sealed class OllamaClient(HttpClient httpClient, IOptions<OllamaOptions> 
         // Raw Chat uses ConversationAsync and retains its independent memory.
         var answer=messages.LastOrDefault(m=>m.Role=="user")??throw new InvalidOperationException("Case feedback requires a current answer.");
         var definitions=answer.CaseRules;
+        var snapshot=messages.FirstOrDefault(m=>m.Role=="system")?.Content;
+        var custom=CaseModelPrompts.ReadSnapshot(snapshot);
         var slots=CaseAnnotationSlots.For(answer.Content,_options.CompactCaseFeedback);
-        var request=messages.Where(m=>m.Role=="system").Select(m=>new OllamaMessage(m.Role,m.Content)).Append(new OllamaMessage("user",answer.Content)).ToArray();
-        var current=request.Length-1;
-        request[current]=new("user",System.Text.Json.JsonSerializer.Serialize(new {
-            currentPhase=stage.HasValue?AnalysisStageCatalog.PhaseCode(stage.Value):null,
-            currentStage=stage.HasValue?AnalysisStageCatalog.Get(stage.Value).Key:null,
-            currentStageLabel=stage.HasValue?AnalysisStageCatalog.Get(stage.Value).Label:null,
-            outputRequirements=CaseChatPrompts.FeedbackRequirements(stage,answer.Content.Length)+(slots is null?"":CaseAnnotationSlots.Instructions),
-            annotationSlots=slots?.Input,
-            answerText=request[current].Content
-        },new System.Text.Json.JsonSerializerOptions{Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping}));
+        var request=messages.Where(m=>m.Role=="system").Select(m=>new OllamaMessage(m.Role,m.Content))
+            .Append(CaseFeedbackUserMessage(answer.Content,stage,custom is not null,slots)).ToArray();
         var schema=slots?.Schema(_options.CompactCaseFeedback,stage==AnalysisStage.IllnessCourse,definitions)
             ??CaseAnnotationContract.SchemaFor(_options.CompactCaseFeedback,annotationsFirst:stage==AnalysisStage.IllnessCourse,original:answer.Content,definitions:definitions);
-        CaseChatBudget.EnsureFits(request,new CaseChatOptions{MaxContextBytes=48000},_options,_options.CaseFeedbackMaxTokens);
+        CaseChatBudget.EnsureFits(request,CaseFeedbackLimits,_options,_options.CaseFeedbackMaxTokens);
         var result=await IsolatedConversationAsync(request,schema,cancellationToken,_options.CaseFeedbackMaxTokens);
         if(slots is not null)result=(slots.Normalize(result.Content),result.Thinking,result.Metrics);
         CaseAnnotationContract.FeedbackResult parsed;
@@ -82,27 +77,52 @@ public sealed class OllamaClient(HttpClient httpClient, IOptions<OllamaOptions> 
             // One fresh, full classification pass; never feed the broken output or
             // previous drafts back into the model, or silently dedupe a partial prefix.
             var retry=request.ToArray();
+            var instructions=custom is null?AnnotationRetryInstructions:CustomAnnotationRetryInstructions;
             retry[0]=retry[0].Role=="system"
-                ?new("system",retry[0].Content+"\n"+AnnotationRetryInstructions)
+                ?new("system",retry[0].Content+"\n"+instructions)
                 :retry[0];
-            if(retry[0].Role!="system")retry=new[]{new OllamaMessage("system",AnnotationRetryInstructions)}.Concat(retry).ToArray();
-            CaseChatBudget.EnsureFits(retry,new CaseChatOptions{MaxContextBytes=48000},_options,_options.CaseFeedbackMaxTokens);
+            if(retry[0].Role!="system")retry=new[]{new OllamaMessage("system",instructions)}.Concat(retry).ToArray();
+            CaseChatBudget.EnsureFits(retry,CaseFeedbackLimits,_options,_options.CaseFeedbackMaxTokens);
             var repairedAnnotations=await IsolatedConversationAsync(retry,schema,cancellationToken,_options.CaseFeedbackMaxTokens,"case-annotation-repair");
             parsed=CaseAnnotationContract.Parse(repairedAnnotations.Content,answer.Content,definitions);
             result=(repairedAnnotations.Content,repairedAnnotations.Thinking,ChatPerformanceMetrics.Combine(result.Metrics,repairedAnnotations.Metrics));
         }
         if(!CaseFeedbackText.Applies(stage,answer.Content.Length))return result;
-        if(!CaseFeedbackText.RequiresRepair(parsed.Feedback))return result;
-        var repairRequest=CaseFeedbackText.RepairRequest(answer.Content,parsed.Annotations);
-        CaseChatBudget.EnsureFits(repairRequest,new CaseChatOptions{MaxContextBytes=48000},_options,512);
+        if(!CaseFeedbackText.RequiresRepair(parsed.Feedback,custom is null))return result;
+        var repairRequest=CaseFeedbackText.RepairRequest(answer.Content,parsed.Annotations,custom?.TeachingPrompt).ToArray();
+        var supplementSnapshot=custom?.ProtectedTail??snapshot;
+        if(supplementSnapshot is not null)repairRequest[0]=repairRequest[0] with{Content=CaseTeachingRules.AppendFeedbackRepair(repairRequest[0].Content,supplementSnapshot)};
+        CaseChatBudget.EnsureFits(repairRequest,CaseFeedbackLimits,_options,512);
         var repaired=await IsolatedConversationAsync(repairRequest,CaseFeedbackText.Schema,cancellationToken,512,"case-feedback-repair");
-        var feedback=CaseFeedbackText.ParseRepair(repaired.Content);CaseFeedbackText.EnsureAcceptable(feedback);
+        var feedback=CaseFeedbackText.ParseRepair(repaired.Content);CaseFeedbackText.EnsureAcceptable(feedback,custom is null);
         using var first=System.Text.Json.JsonDocument.Parse(result.Content);
         var content=System.Text.Json.JsonSerializer.Serialize(new{annotations=first.RootElement.GetProperty("annotations"),feedback});
         return (content,null,ChatPerformanceMetrics.Combine(result.Metrics,repaired.Metrics));
     }
 
+    private static OllamaMessage CaseFeedbackUserMessage(string answer,AnalysisStage? stage,bool custom,CaseAnnotationSlots? slots) =>
+        new("user",System.Text.Json.JsonSerializer.Serialize(new {
+            currentPhase=stage.HasValue?AnalysisStageCatalog.PhaseCode(stage.Value):null,
+            currentStage=stage.HasValue?AnalysisStageCatalog.Get(stage.Value).Key:null,
+            currentStageLabel=stage.HasValue?AnalysisStageCatalog.Get(stage.Value).Label:null,
+            outputRequirements=(custom?CaseChatPrompts.CustomFeedbackRequirements:CaseChatPrompts.FeedbackRequirements(stage,answer.Length))
+                +(slots is null?"":custom?CaseAnnotationSlots.CustomInstructions:CaseAnnotationSlots.Instructions),
+            annotationSlots=slots?.Input,
+            answerText=answer
+        },new System.Text.Json.JsonSerializerOptions{Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping}));
+
+    // A configuration must leave room for at least the normal smallest structured request.
+    // Actual answers and retries still pass through their regular budget checks.
+    internal static void ValidateCasePromptBudget(string prompt,AnalysisStage stage,CaseChatOptions limits,OllamaOptions options)
+    {
+        var system=new OllamaMessage("system",prompt);
+        const string sample="例";
+        CaseChatBudget.EnsureFits([system,new("user",sample)],limits,options,options.CaseFeedbackMaxTokens);
+        CaseChatBudget.EnsureFits([system,CaseFeedbackUserMessage(sample,stage,true,null)],CaseFeedbackLimits,options,options.CaseFeedbackMaxTokens);
+    }
+
     private const string AnnotationRetryInstructions="本次重新完整分類：由answerText開頭逐片段讀至最後一段，只依實際語意檢查ABCD。每個text與occurrence及codes集合只能出現一次；多碼合併，禁止反覆輸出同一片段。explanation限短句；不強迫每句有碼、不補造分類。feedback用精簡自然語言，不列重複分類清單。";
+    private const string CustomAnnotationRetryInstructions="依本回合教師提示重新產生完整 JSON。每個 text、occurrence 與 codes 集合只能出現一次；不得重複標註或使用表外代碼。";
 
     private async Task<(string Content, string? Thinking, RequestMetrics Metrics)> IsolatedConversationAsync(
         IReadOnlyList<OllamaMessage> messages,System.Text.Json.JsonElement? schema,CancellationToken cancellationToken,int? maxOutputTokens=null,string? conversationPurpose=null)

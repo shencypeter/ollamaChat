@@ -13,9 +13,9 @@ public static class OfflineExamGradePolicy
             scores.TryGetValue(inputScore.StudentId,out var saved);
             if(inputScore.ExpectedVersion!=(saved?.Version??0))throw new AssignmentWorkflowException(409,"得分已被修改，請重新載入；本次整班操作未套用。");
             if(!publish)GradebookPolicy.ValidateScore(inputScore.Score,max);
-            else if(saved?.Score is null)throw new AssignmentWorkflowException(409,"全班有效學生皆須完成登分，才能一次發布。空白不會視為 0 分。");
+            else if(saved?.Score is null)throw new AssignmentWorkflowException(409,"全班有效學生皆須完成登分，才能一次公布。空白不會視為 0 分。");
             else GradebookPolicy.ValidateScore(saved.Score,max);
         }
-        if(publish&&students.Count==0)throw new AssignmentWorkflowException(409,"尚無有效學生，無法發布考試成績。");
+        if(publish&&students.Count==0)throw new AssignmentWorkflowException(409,"尚無有效學生，無法公布考試成績。");
     }
 }

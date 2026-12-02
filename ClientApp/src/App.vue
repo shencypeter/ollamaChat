@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import {BookOpen,Settings,LogOut,Moon,Sun,GraduationCap,Menu,X,UserRoundCog,ChevronDown,ChevronLeft,KeyRound,Home,History} from '@lucide/vue'
 import {api} from './api'
 import {courseNotifications} from './composables/notifications'
-import {courseSections} from './utils/courseNavigation'
+import {courseSections,resolveCourseSection} from './utils/courseNavigation'
 import NotificationBadge from './components/NotificationBadge.vue'
 import {notifications,refreshNotifications,resetNotifications} from './composables/notifications'
 import { auth, roleLabels, signOut } from './composables/auth'
@@ -35,7 +35,7 @@ const studentPortal=computed(()=>route.path==='/student/courses' || experience.s
 const portalPath=computed(()=>studentPortal.value?'/student/courses':'/courses')
 const portalLabel=computed(()=>studentPortal.value?'我的修課':'我的授課')
 const sections=computed(()=>course.value?courseSections(course.value):[])
-const section=computed(()=>route.params.unitId?'home':route.query.section==='units'?'home':route.query.section||'home')
+const section=computed(()=>route.params.unitId?'home':resolveCourseSection(course.value,route.query.section??(route.path==='/courses/'+course.value?.id?undefined:'home')))
 const current=computed(()=>course.value?(sections.value.find(p=>p.key===section.value)?.label||route.meta.title):route.meta.title)
 async function closeDrawer(focus=true){mobileOpen.value=false;await nextTick();if(focus)menuButton.value?.focus()}
 async function openDrawer(){mobileOpen.value=true;await nextTick();drawer.value?.querySelector('a')?.focus()}
@@ -54,7 +54,6 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',keys);wide.removeEvent
 watch(()=>route.fullPath,async()=>{if(mobileOpen.value){await closeDrawer(false);document.getElementById('main-content')?.focus()}})
 const userName = computed(() => givenName(auth.user?.displayName) || 'U')
 const initials = computed(() => Array.from(userName.value).slice(0, 2).join(''))
-async function switchView(){await router.push({path:'/courses/'+courseId.value,query:{section:'home',view:experience.student?'teaching':'preview'}})}
 const accountOpen=ref(false),accountBox=ref(null),accountButton=ref(null)
 function outside(event){if(!accountBox.value?.contains(event.target))accountOpen.value=false}
 function closeAccount(){accountOpen.value=false;accountButton.value?.focus()}
@@ -68,13 +67,13 @@ async function logout() { try { await signOut(); router.replace('/login') } catc
   <div v-else class="workspace-shell">
     <a class="skip-link" href="#main-content">跳至主要內容</a>
     <header class="global-bar">
-      <button ref="menuButton" class="icon-button mobile-menu" :aria-label="mobileOpen ? '關閉選單' : '開啟選單'" :aria-expanded="mobileOpen" aria-controls="workspace-navigation" @click="mobileOpen ? closeDrawer() : openDrawer()"><X v-if="mobileOpen" :size="20" /><Menu v-else :size="20" /><NotificationBadge :count="notifications.total" label="工作區未讀通知" /></button>
+      <button ref="menuButton" class="icon-button mobile-menu" :aria-label="mobileOpen ? '關閉選單' : '開啟選單'" :aria-expanded="mobileOpen" aria-controls="workspace-navigation" @click="mobileOpen ? closeDrawer() : openDrawer()"><X v-if="mobileOpen" :size="20" /><Menu v-else :size="20" /><NotificationBadge :count="notifications.total" label="未讀通知" /></button>
       <RouterLink to="/" aria-label="CSMU Learn 首頁" title="中山醫學大學個案分析 AI 助教系統" class="brand"><span class="brand-icon"><GraduationCap :size="23" /></span><span>CSMU <b>Learn</b></span></RouterLink>
 
       <div class="global-actions"><button class="icon-button" :aria-label="theme === 'dark' ? '切換淺色模式' : '切換深色模式'" @click="toggleTheme"><Sun v-if="theme === 'dark'" :size="19" /><Moon v-else :size="19" /></button><div ref="accountBox" class="account-control" @keydown.esc.stop="closeAccount" @focusout="!accountBox?.contains($event.relatedTarget) && (accountOpen=false)">
         <button ref="accountButton" type="button" class="global-user" :aria-label="userName+'，帳號選單'" aria-controls="account-actions" :aria-expanded="accountOpen" @click="accountOpen=!accountOpen"><span class="avatar">{{ initials }}</span><span class="user-copy">{{userName}}<small>{{roleLabels[auth.user.role]}}</small></span><ChevronDown :size="15"/></button>
         <nav v-show="accountOpen" id="account-actions" aria-label="帳號操作" @click="accountOpen=false">
-          <RouterLink to="/"><Home :size="16"/>我的首頁（Portal）</RouterLink>
+          <RouterLink to="/"><Home :size="16"/>我的首頁</RouterLink>
           <RouterLink to="/account"><UserRoundCog :size="16"/>個人資料</RouterLink>
           <RouterLink to="/account/password"><KeyRound :size="16"/>更改密碼</RouterLink>
           <button type="button" @click.stop="logout"><LogOut :size="16"/>登出</button>
@@ -82,21 +81,19 @@ async function logout() { try { await signOut(); router.replace('/login') } catc
         </nav></div></div>
     </header>
     <aside ref="drawer" id="workspace-navigation" class="workspace-sidebar" :class="{ 'mobile-open': mobileOpen }" :role="mobileOpen?'dialog':undefined" :aria-modal="mobileOpen||undefined" aria-label="平台導覽">
-      <nav aria-label="工作區導覽">
+      <nav aria-label="平台導覽">
         <template v-if="course">
-          <RouterLink :to="unit?`/courses/${course.id}`:portalPath" class="course-exit" :aria-label="unit?'返回課程內容':'返回'+portalLabel"><ChevronLeft :size="20"/>{{unit?'返回課程內容':'返回'+portalLabel}}</RouterLink>
-          <header class="sidebar-course"><strong>{{course.title}}</strong><span>{{course.code}} · {{course.termCode}} {{course.classLabel}}</span><b v-if="unit" class="sidebar-unit">UNIT {{unit.sortOrder}} · {{unit.name}}</b></header>
+          <RouterLink :to="unit?`/courses/${course.id}?section=home`:portalPath" class="course-exit" :aria-label="unit?'返回課程內容':'返回'+portalLabel"><ChevronLeft :size="20"/>{{unit?'返回課程內容':'返回'+portalLabel}}</RouterLink>
+          <header class="sidebar-course"><strong>{{course.title}}</strong><span>{{course.code}} · {{course.termCode}} {{course.classLabel}}</span><b v-if="unit" class="sidebar-unit">單元 {{unit.sortOrder}} · {{unit.name}}</b></header>
           <RouterLink v-for="p in sections" :key="p.key" :to="{path:'/courses/'+course.id,query:{section:p.key}}" :class="{selected:section===p.key,'course-primary':p.primary}" :aria-current="section===p.key?'page':undefined">
             <component :is="p.icon" :size="18"/>{{p.label}} <NotificationBadge v-if="p.badge" :count="courseNotifications(course.id)[p.badge]"/>
           </RouterLink>
-          <RouterLink v-if="course.canPractice && !experience.student" to="/student/courses"><GraduationCap :size="18"/>學生視角 · 我的修課</RouterLink>
-          <button v-if="course?.canPractice && (course.status!=='draft' || course.courseRole!=='ta')" class="button secondary experience-toggle" type="button" :aria-pressed="experience.student" @click="switchView">{{ experience.student ? '返回教師視角' : '學生視角（預覽）' }}</button>
         </template>
         
         <template v-else>
           <RouterLink to="/" :class="{selected:route.path==='/'}"><Home :size="18"/>我的首頁 <NotificationBadge :count="notifications.total" label="未讀課程通知"/></RouterLink>
           <RouterLink v-if="hasTeachingPortal" to="/courses" :class="{selected:route.path==='/courses'}"><BookOpen :size="18"/>我的授課</RouterLink>
-          <RouterLink to="/student/courses" :class="{selected:route.path==='/student/courses'||(!hasTeachingPortal&&route.path==='/courses')}"><GraduationCap :size="18"/>{{hasTeachingPortal?'學生視角 · 我的修課':'我的修課'}}</RouterLink>
+          <RouterLink v-if="!hasTeachingPortal" to="/student/courses" :class="{selected:route.path==='/student/courses'||route.path==='/courses'}"><GraduationCap :size="18"/>我的修課</RouterLink>
           <RouterLink to="/learning-history" :class="{selected:route.path==='/learning-history'}"><History :size="18"/>我的學習歷程</RouterLink>
         </template>
         <RouterLink v-if="auth.user.role==='Administrator'&&!experience.student" to="/admin"><Settings :size="18"/>管理後台</RouterLink>
@@ -104,7 +101,6 @@ async function logout() { try { await signOut(); router.replace('/login') } catc
       
     </aside>
     <main id="main-content" class="workspace-main" tabindex="-1" :inert="mobileOpen"><nav class="breadcrumb" aria-label="所在位置"><RouterLink to="/">我的首頁</RouterLink><template v-if="course||['/courses','/student/courses'].includes(route.path)"><span>/</span><RouterLink :to="portalPath">{{portalLabel}}</RouterLink></template><template v-if="course"><span>/</span><RouterLink :to="'/courses/'+course.id">{{course.title}}</RouterLink></template><template v-if="unit"><span>/</span><strong>{{unit.name}}</strong></template><template v-else-if="route.path!=='/'&&!['/courses','/student/courses'].includes(route.path)"><span>/</span><strong>{{current}}</strong></template></nav>
-      <p v-if="experience.student" class="experience-banner" role="status">學生視角預覽 · 唯讀，無法交卷、評分或累積學習紀錄。</p>
       <RouterView :key="route.path+':'+experience.student" />
     </main>
     <button v-if="mobileOpen" class="sidebar-backdrop" aria-label="關閉導覽" tabindex="-1" @click="closeDrawer()"></button>

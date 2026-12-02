@@ -47,10 +47,10 @@ public sealed class CaseChatModelSelectionTests
 
     [FormativeDatabaseFact] public async Task StaffControllerOffersModelsAndRoutesRawPerMessageWithoutDatabaseWrites()
     {
-        await using var f=await SelectionFixture.Create();var limits=Microsoft.Extensions.Options.Options.Create(new CaseChatOptions());var model=Microsoft.Extensions.Options.Options.Create(new OllamaOptions{Model="environment-default"});
+        await using var f=await SelectionFixture.Create();var limits=Microsoft.Extensions.Options.Options.Create(CaseTestBudget.Deployed(new CaseChatOptions()));var model=Microsoft.Extensions.Options.Options.Create(CaseTestBudget.Deployed(new OllamaOptions{Model="environment-default"}));
         using var raw=new RawChatSessions(TimeProvider.System,limits,model);
-        var context=new DefaultHttpContext{User=new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier,f.Teacher.ToString())],"test"))};
-        var accessor=new HttpContextAccessor{HttpContext=context};var experience=new LearnerExperience(accessor);var inspection=new OllamaRequestInspection(accessor,experience);
+        var context=new DefaultHttpContext{User=new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier,f.Teacher.ToString()),new Claim(ClaimTypes.Role,"Administrator")],"test"))};
+        context.Request.QueryString=new("?engineering=true");var accessor=new HttpContextAccessor{HttpContext=context};var experience=new LearnerExperience(accessor);var inspection=new OllamaRequestInspection(accessor,experience);
         var controller=new CaseAnalysisChatController(f.Workflow,raw,new Reply(),model,limits,experience,inspection,f.Models){ControllerContext=new(){HttpContext=context}};
         var config=JsonSerializer.SerializeToElement(Assert.IsType<OkObjectResult>(await controller.Configuration(f.Course,default)).Value);
         Assert.True(config.GetProperty("canChooseModel").GetBoolean());Assert.True(config.GetProperty("canInspectRequests").GetBoolean());Assert.Equal(2,config.GetProperty("modelProfiles").GetArrayLength());
@@ -66,10 +66,10 @@ public sealed class CaseChatModelSelectionTests
     }
     [FormativeDatabaseFact] public async Task StudentControllerHidesModelChoicesAndRejectsRawEvenForLegacyMemory()
     {
-        await using var f=await SelectionFixture.Create();var limits=Microsoft.Extensions.Options.Options.Create(new CaseChatOptions());var model=Microsoft.Extensions.Options.Options.Create(new OllamaOptions{Model="environment-default"});
+        await using var f=await SelectionFixture.Create();var limits=Microsoft.Extensions.Options.Options.Create(CaseTestBudget.Deployed(new CaseChatOptions()));var model=Microsoft.Extensions.Options.Options.Create(CaseTestBudget.Deployed(new OllamaOptions{Model="environment-default"}));
         using var raw=new RawChatSessions(TimeProvider.System,limits,model);
         var context=new DefaultHttpContext{User=new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier,f.Student.ToString())],"test"))};
-        var accessor=new HttpContextAccessor{HttpContext=context};var experience=new LearnerExperience(accessor);var inspection=new OllamaRequestInspection(accessor,experience);
+        context.Request.QueryString=new("?engineering=true");var accessor=new HttpContextAccessor{HttpContext=context};var experience=new LearnerExperience(accessor);var inspection=new OllamaRequestInspection(accessor,experience);
         var controller=new CaseAnalysisChatController(f.Workflow,raw,f.Default,model,limits,experience,inspection,f.Models){ControllerContext=new(){HttpContext=context}};
         var config=JsonSerializer.SerializeToElement(Assert.IsType<OkObjectResult>(await controller.Configuration(f.Course,default)).Value);
         Assert.False(config.GetProperty("canChooseModel").GetBoolean());Assert.False(config.GetProperty("canUseTesting").GetBoolean());Assert.False(config.GetProperty("canInspectRequests").GetBoolean());Assert.Equal(JsonValueKind.Null,config.GetProperty("modelProfiles").ValueKind);
@@ -109,14 +109,14 @@ public sealed class CaseChatModelSelectionTests
             foreach(var id in new[]{f.Teacher,f.Ta,f.Student})await f.Sql("INSERT INTO app_users(id,display_name) VALUES($1,'合成模型比較帳號')",id);
             await f.Sql("INSERT INTO courses(id,code,title,term_code,owner_user_id,status,case_analysis_enabled) VALUES($1,$2,'合成模型比較','115-1',$3,'active',true)",f.Course,"MODEL-"+f.Course.ToString("N"),f.Teacher);
             foreach(var (id,role) in new[]{(f.Teacher,"teacher"),(f.Ta,"ta"),(f.Student,"student")})await f.Sql("INSERT INTO course_members(course_id,user_id,course_role) VALUES($1,$2,$3)",f.Course,id,role);
-            f.Workflow=new(f.Db,f.Default,Microsoft.Extensions.Options.Options.Create(new OllamaOptions{Model="environment-default"}),Microsoft.Extensions.Options.Options.Create(new CaseChatOptions()),TimeProvider.System,f.Models);return f;
+            f.Workflow=new(f.Db,f.Default,Microsoft.Extensions.Options.Options.Create(CaseTestBudget.Deployed(new OllamaOptions{Model="environment-default"})),Microsoft.Extensions.Options.Options.Create(CaseTestBudget.Deployed(new CaseChatOptions())),TimeProvider.System,f.Models);return f;
         }
         public async ValueTask DisposeAsync(){await Sql("DELETE FROM case_analysis_messages WHERE session_id IN (SELECT id FROM case_analysis_sessions WHERE course_id=$1)",Course);await Sql("DELETE FROM case_analysis_sessions WHERE course_id=$1",Course);await Sql("DELETE FROM course_members WHERE course_id=$1",Course);await Sql("DELETE FROM courses WHERE id=$1",Course);await Sql("DELETE FROM app_users WHERE id=ANY($1)",new[]{Teacher,Ta,Student});await Db.DisposeAsync();}
     }
     private sealed class ChoiceModels:ICaseChatModels
     {
         public Reply Llama=new(),Qwen=new();public IReadOnlyList<CaseChatModelProfile> Profiles=>[new("llama3","Llama","selected-llama"),new("qwen","Qwen","selected-qwen")];
-        public CaseChatModelRuntime Select(string key)=>key switch{"llama3"=>new(new(key,new(){Model="selected-llama"},new()),Llama),"qwen"=>new(new(key,new(){Model="selected-qwen"},new()),Qwen),_=>throw new CaseChatException(400,"unknown profile")};
+        public CaseChatModelRuntime Select(string key)=>key switch{"llama3"=>new(new(key,CaseTestBudget.Deployed(new OllamaOptions{Model="selected-llama"}),CaseTestBudget.Deployed(new CaseChatOptions())),Llama),"qwen"=>new(new(key,CaseTestBudget.Deployed(new OllamaOptions{Model="selected-qwen"}),CaseTestBudget.Deployed(new CaseChatOptions())),Qwen),_=>throw new CaseChatException(400,"unknown profile")};
         public CaseChatModelRuntime FromChoice(CaseChatModelChoice choice)=>new(choice,choice.Profile=="llama3"?Llama:Qwen);
     }
     private sealed class Reply:IOllamaClient

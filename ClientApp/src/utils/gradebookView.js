@@ -28,7 +28,7 @@ export function normalizedGrade(items,scores,studentId){
 }
 export function gradeSummary(items,scores,studentId){const mean=predicate=>normalizedGrade(items.filter(predicate),scores,studentId);return {assignment:mean(item=>assignments.has(item.category)),quiz:mean(item=>item.category==='quiz'),regular:mean(item=>!formal.has(item.category)),formal:mean(item=>formal.has(item.category))}}
 export function scoreStatus(score,staff){
- if(!staff)return score?.score==null?'未發布':'已發布'
- if(score?.publishedScore!=null)return score.score!==score.publishedScore?'已發布（另有草稿）':'已發布'
- return score?.score==null?'未登錄':'草稿（未發布）'
+ if(!staff)return score?.score==null?'未公布':'已公布'
+ if(score?.publishedScore!=null)return score.score!==score.publishedScore?'已公布（另有草稿）':'已公布'
+ return score?.score==null?'未登錄':'草稿（未公布）'
 }

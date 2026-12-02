@@ -21,7 +21,7 @@ public sealed partial class LearningAssessmentsController
         var report=await ReadReport(conn,id,true,ct);
         AssignmentPolicy.RequireStaff(report.CourseRole);
         if(report.Status=="draft" || report.Version!=input.ExpectedVersion)
-            return Conflict(new{error="作業狀態或版本已變更，請重新載入後再發布。"});
+            return Conflict(new{error="作業狀態或版本已變更，請重新載入後再公布。"});
 
         var audience=new List<Guid>();
         var grouped=report.SubmissionMode=="group";
@@ -46,10 +46,10 @@ public sealed partial class LearningAssessmentsController
 
         if(audience.Count==0 || rows.Count!=audience.Count || rows.Select(row=>row.Audience).Distinct().Count()!=audience.Count ||
            rows.Any(row=>row.Returned || !row.Score.HasValue || grouped&&!row.HasMembers))
-            return Conflict(new{error="尚有未繳交、退回或未評分的對象，必須完成本作業全班評分才能一次發布。"});
+            return Conflict(new{error="尚有未繳交、退回或未評分的對象，必須完成本作業全班評分才能一次公布。"});
         if(input.Submissions is null || input.Submissions.Any(row=>row is null) || input.Submissions.Length!=rows.Count || input.Submissions.DistinctBy(row=>row.Id).Count()!=rows.Count ||
            rows.Any(row=>!input.Submissions.Any(expected=>expected.Id==row.Id&&expected.ExpectedVersion==row.Version)))
-            return Conflict(new{error="繳交或評分版本已變更，請重新載入並確認全班成績後再發布。"});
+            return Conflict(new{error="繳交或評分版本已變更，請重新載入並確認全班成績後再公布。"});
 
         foreach(var row in rows)
         {

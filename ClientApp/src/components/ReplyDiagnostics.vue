@@ -3,7 +3,7 @@ import {computed,nextTick,onBeforeUnmount,onMounted,ref,useId,watch} from 'vue'
 import {Gauge,CodeXml} from '@lucide/vue'
 const props=defineProps({modelName:{type:String,default:''},canInspectRequests:Boolean})
 const emit=defineEmits(['performance','request'])
-const actions=computed(()=>[{key:'performance',label:'查看回覆效能',title:'回覆效能',description:'Token 用量、生成速度與往返時間',icon:Gauge},...(props.canInspectRequests?[{key:'request-inspection',label:'查看 Ollama 請求',title:'Ollama 請求',description:'查看本輪請求封包與診斷資料',icon:CodeXml}]:[])])
+const actions=computed(()=>[{key:'performance',label:'查看 AI 回覆效能',title:'AI 回覆效能',description:'Token 用量、生成速度與往返時間',icon:Gauge},...(props.canInspectRequests?[{key:'request-inspection',label:'查看 Ollama 請求',title:'Ollama 請求',description:'查看本輪請求封包與診斷資料',icon:CodeXml}]:[])])
 const active=ref(null),tooltip=ref(null),position=ref({}),tooltipId=`reply-diagnostic-${useId()}`
 let anchor=null,leaveTimer=null
 function cancelLeave(){clearTimeout(leaveTimer);leaveTimer=null}

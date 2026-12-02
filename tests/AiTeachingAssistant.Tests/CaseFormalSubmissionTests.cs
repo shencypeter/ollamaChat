@@ -15,7 +15,7 @@ public sealed partial class CaseAnalysisChatTests
         await using var f=await Fixture.Create();Guid message=Guid.Empty;
         for(var i=0;i<10;i++)message=await Analyze(f,answer:$"合成分析版本 {i}");
         Assert.Empty((await f.Workflow.FormalSubmissions(f.Course,f.Teacher,default)).Submissions);
-        Assert.Equal(403,(await Assert.ThrowsAsync<CaseChatException>(()=>f.Workflow.ReviewHistory(f.Course,f.Teacher,f.Student,"premorbid",default))).StatusCode);
+        Assert.Equal(10,(await f.Workflow.ReviewHistory(f.Course,f.Teacher,f.Student,"premorbid",default)).Sessions.SelectMany(s=>s.Messages).Count(m=>m.Role=="user"));
         var input=new CaseFormalSubmissionInput{RequestId=Guid.NewGuid(),MessageId=message};
         var all=await Task.WhenAll(f.Workflow.SubmitFormal(f.Course,f.Student,input,default),f.Workflow.SubmitFormal(f.Course,f.Student,input,default));
         Assert.All(all,envelope=>Assert.Single(envelope.Submissions));

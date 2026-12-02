@@ -32,17 +32,17 @@ public sealed partial class CaseAnalysisChat
                 Add(read,message);await using var row=await read.ExecuteReaderAsync(ct);await row.ReadAsync(ct);
                 status=row.GetString(0);lease=row.IsDBNull(1)?null:row.GetFieldValue<DateTimeOffset>(1);previous=row.IsDBNull(2)?null:row.GetFieldValue<DateTimeOffset>(2);
             }
-            // SubmitFormal takes the same stage lock, so submission and trash cannot both commit.
+            // Both submission workflows take the same stage lock, so submission and trash cannot both commit.
             if(trashed)
             {
-                await using var submitted=new NpgsqlCommand("SELECT EXISTS(SELECT 1 FROM case_formal_submissions WHERE analysis_message_id=$1 AND course_id=$2 AND student_id=$3)",conn);
+                await using var submitted=new NpgsqlCommand("SELECT EXISTS(SELECT 1 FROM case_formal_submissions WHERE analysis_message_id=$1 AND course_id=$2 AND student_id=$3) OR EXISTS(SELECT 1 FROM case_formal_package_stages s JOIN case_formal_packages p ON p.id=s.package_id WHERE s.analysis_message_id=$1 AND p.course_id=$2 AND p.student_id=$3)",conn);
                 Add(submitted,message,course,actor);
-                if(await submitted.ExecuteScalarAsync(ct) is true)throw new CaseChatException(409,"此作答已正式提交，不能移至垃圾桶；退回的正式版本也會保留。");
+                if(await submitted.ExecuteScalarAsync(ct) is true)throw new CaseChatException(409,"此作答已正式繳交，不能刪除；退回的正式版本也會保留。");
             }
             var now=clock.GetUtcNow();
             if(status=="pending")
             {
-                if(!lease.HasValue||lease>now)throw new CaseChatException(409,"本次作答仍在等待 AI 回覆，請完成後再移至垃圾桶。");
+                if(!lease.HasValue||lease>now)throw new CaseChatException(409,"本次作答仍在等待 AI 回覆，請完成後再刪除。");
                 await using var expired=new NpgsqlCommand("UPDATE case_analysis_messages SET response_status='failed',failure_code='expired',lease_until=NULL WHERE id=$1",conn);Add(expired,message);await expired.ExecuteNonQueryAsync(ct);
             }
             if(trashed!=previous.HasValue)

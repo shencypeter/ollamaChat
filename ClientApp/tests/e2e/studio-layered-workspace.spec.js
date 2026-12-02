@@ -18,7 +18,7 @@ test('teacher browses from course content into a focused unit workspace',async({
  await page.getByRole('link',{name:/進入單元/}).first().click()
  await expect(page).toHaveURL(new RegExp(`/courses/${course.id}/units/${unit.id}$`))
  await expect(page.getByRole('heading',{name:unit.name})).toBeVisible()
- await expect(page.getByRole('navigation',{name:'工作區導覽'}).getByRole('link',{name:'返回課程內容'})).toBeVisible()
+ await expect(page.getByRole('navigation',{name:'平台導覽'}).getByRole('link',{name:'返回課程內容'})).toBeVisible()
  await expect(page.getByRole('link',{name:'課程討論'})).toBeVisible()
  await context.close()
 })

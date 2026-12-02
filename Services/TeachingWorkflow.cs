@@ -37,7 +37,7 @@ public sealed partial class AssignmentWorkflow
     {
         await using var cmd=new NpgsqlCommand("SELECT s.id,s.student_user_id FROM submission_revisions r JOIN submissions s ON s.id=r.submission_id WHERE r.id=$1 AND s.assignment_id=$2 AND s.is_practice=$3",conn);
         Add(cmd,snapshot);Add(cmd,a.Id);Add(cmd,Practice);await using var reader=await cmd.ExecuteReaderAsync(ct);
-        if(!await reader.ReadAsync(ct))throw new AssignmentWorkflowException(404,"找不到提交版本。");
+        if(!await reader.ReadAsync(ct))throw new AssignmentWorkflowException(404,"找不到繳交版本。");
         var student=reader.GetGuid(1);
         if(!AssignmentPolicy.IsStaff(a.CourseRole) && (a.CourseRole!="student" || actor!=student))Fail(403,"無權查看此提交版本。");
         return(reader.GetGuid(0),student);

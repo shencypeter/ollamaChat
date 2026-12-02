@@ -75,20 +75,20 @@ test('P1 real PostgreSQL: versioned submissions, immutable rubrics, draft/releas
 test('P1 browser: create rubric, submit twice, compare, grade and release feedback', async ({ page, request }) => {
   test.setTimeout(120000)
   await login(request, professor); const c = await course(request, 'p1-browser')
-  async function signIn(user) { await page.goto('/login'); await page.getByLabel('電子郵件', { exact: true }).fill(user.email); await page.getByLabel('密碼', { exact: true }).fill(state.password); await page.getByRole('button', { name: '登入工作區', exact: true }).click(); await expect(page).toHaveURL(/\/$/) }
+  async function signIn(user) { await page.goto('/login'); await page.getByLabel('電子郵件', { exact: true }).fill(user.email); await page.getByLabel('密碼', { exact: true }).fill(state.password); await page.getByRole('button', { name: '登入系統', exact: true }).click(); await expect(page).toHaveURL(/\/$/) }
   async function switchTo(user, url) { await page.getByRole('button', { name: '登出帳號', exact: true }).click(); await expect(page).toHaveURL(/\/login$/); await signIn(user); await page.goto(url) }
   await signIn(professor); await page.goto(`/courses/${c.id}?section=assignments`); await page.getByRole('button', { name: '建立規準', exact: true }).click()
   await page.getByLabel('規準名稱', { exact: true }).fill('P1 Demo 規準'); await page.getByLabel('規準項目 1', { exact: true }).fill('證據品質')
   for (let i = 1; i <= 4; i++) await page.getByLabel(`${i} 級描述`, { exact: true }).fill(`第 ${i} 級證據`)
   await page.getByRole('button', { name: '儲存規準', exact: true }).click(); await expect(page.getByText('P1 Demo 規準 · v1 · 1 項')).toBeVisible()
   await page.getByRole('button', { name: '建立個人作業', exact: true }).click(); await page.getByLabel('作業名稱', { exact: true }).fill('P1 Demo 修訂與回饋'); await page.getByLabel('題目 1 內容', { exact: true }).fill('請提出證據與限制。')
-  await page.getByLabel('評分規準', { exact: true }).selectOption({ label: 'P1 Demo 規準 · v1' }); await page.getByLabel('允許學生在截止前提交修訂版本').check(); await page.getByRole('button', { name: '儲存作業草稿' }).click()
+  await page.getByLabel('評分規準', { exact: true }).selectOption({ label: 'P1 Demo 規準 · v1' }); await page.getByLabel('允許學生在截止前繳交修訂版本').check(); await page.getByRole('button', { name: '儲存作業草稿' }).click()
   await page.getByRole('link', { name: /P1 Demo 修訂與回饋/ }).click(); page.once('dialog', d => d.accept()); await page.getByRole('button', { name: '發布作業', exact: true }).click(); await expect(page.getByText('作業已發布。', { exact: true })).toBeVisible()
   const url = page.url(); await switchTo(student, url)
-  for (const answer of ['初次提交的分析', '修訂後：有證據支持的部分與資料不足的限制。']) { await page.getByLabel('題目 1 作答', { exact: true }).fill(answer); page.once('dialog', d => d.accept()); await page.getByRole('button', { name: '提交給教師／助教', exact: true }).click(); await expect(page.getByText('作答已成功提交，教師與助教現在可以查看。', { exact: true })).toBeVisible(); await expect(page.getByLabel('檢視版本')).toContainText(answer.startsWith('初次') ? '第 1 次提交' : '第 2 次提交') }
+  for (const answer of ['初次繳交的分析', '修訂後：有證據支持的部分與資料不足的限制。']) { await page.getByLabel('題目 1 作答', { exact: true }).fill(answer); page.once('dialog', d => d.accept()); await page.getByRole('button', { name: '繳交給教師／助教', exact: true }).click(); await expect(page.getByText('作答已成功繳交，教師與助教現在可以查看。', { exact: true })).toBeVisible(); await expect(page.getByLabel('檢視版本')).toContainText(answer.startsWith('初次') ? '第 1 次繳交' : '第 2 次繳交') }
   await switchTo(professor, url); await page.getByRole('button', { name: '查看作答', exact: true }).click()
-  await expect(page.locator('.revision-comparison')).toContainText('初次提交的分析'); await expect(page.locator('.revision-comparison')).toContainText('修訂後：有證據支持的部分')
-  await page.getByLabel('證據品質（權重 1）').selectOption('3'); await page.getByLabel('教師回饋', { exact: true }).fill('請進一步說明案例證據的範圍。'); await page.getByRole('button', { name: '儲存評分草稿', exact: true }).click(); await expect(page.getByText('人工評分草稿已儲存，尚未發布。')).toBeVisible()
+  await expect(page.locator('.revision-comparison')).toContainText('初次繳交的分析'); await expect(page.locator('.revision-comparison')).toContainText('修訂後：有證據支持的部分')
+  await page.getByLabel('證據品質（權重 1）').selectOption('3'); await page.getByLabel('教師回饋', { exact: true }).fill('請進一步說明案例證據的範圍。'); await page.getByRole('button', { name: '儲存評分草稿', exact: true }).click(); await expect(page.getByText('人工評分草稿已儲存，尚未公布。')).toBeVisible()
   page.once('dialog', d => d.accept()); await page.getByRole('button', { name: '發布回饋', exact: true }).click(); await expect(page.getByText('回饋已發布。', { exact: true })).toBeVisible()
   await page.screenshot({ path: 'test-results/p1-teacher-review.png', fullPage: true, animations: 'disabled' })
   await switchTo(student, url); await expect(page.getByText('人工評分 75 / 100 · 已發布')).toBeVisible(); await expect(page.getByText('請進一步說明案例證據的範圍。', { exact: true })).toBeVisible()

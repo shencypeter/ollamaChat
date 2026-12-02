@@ -10,6 +10,7 @@ internal sealed class CaseAnnotationSlots
     private readonly Dictionary<string,Reference> slots=new();
     public object Input=>slots.ToDictionary(x=>x.Key,x=>new{text=x.Value.Text});
     public const string Instructions="若提供annotationSlots，annotations須是以s000等key為欄位的物件，逐一依完整answerText脈絡判讀所有欄位至末段。每欄只回codes、explanation、status，不回text或occurrence；沒有充分分類依據時codes=[]。不可跳欄、重複欄位或發明代碼；explanation簡短。分類仍由你判斷，不強迫每句或每碼出現。";
+    public const string CustomInstructions="若提供 annotationSlots，annotations 須是以所提供 key 為欄位的物件。每欄只回 codes、explanation、status，不回 text 或 occurrence；沒有原文證據時 codes=[]。不可跳欄、重複欄位或使用表外代碼。";
     private CaseAnnotationSlots(string source,IReadOnlyList<string> clauses)
     {
         var cursor=0;

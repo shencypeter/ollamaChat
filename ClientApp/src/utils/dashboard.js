@@ -17,7 +17,7 @@ function limitedApi(api, concurrency = 4) {
 export async function loadDashboard(api, teaching, {taskPage=1,taskPageSize=5,year='',semester=''}={}) {
   const query=termQuery(year,semester),suffix=query?`&${query}`:''
   const request = limitedApi(api)
-  const data = { courses: [], learningCourses: [], tasks: [], taskTotal: 0, grades: [], pending: [], recent: [], discussions: [], errors: [], unavailable: {}, restricted: [] }
+  const data = { courses: [], learningCourses: [], tasks: [], taskTotal: 0, grades: [], pending: [], recent: [], discussions: [], summary:null, errors: [], unavailable: {}, restricted: [] }
   async function read(path, label, area, accept) {
     try { await accept(await request(path)) }
     catch (error) { data.errors.push(`${label}：${error.message}`); data.unavailable[area] = true }
@@ -34,6 +34,7 @@ export async function loadDashboard(api, teaching, {taskPage=1,taskPageSize=5,ye
     ])
     return data
   }
+  const summary=read(`/case-dashboard/teaching-summary${query?'?'+query:''}`, '教學待辦統計', 'summary', result=>{data.summary=result})
   await courses
   await Promise.all(data.courses.filter(course => course.status === 'active').flatMap(course => {
     const jobs = [read(`/courses/${course.id}/questions?all=true`, `${course.title}討論`, 'discussions', result => {
@@ -54,6 +55,7 @@ export async function loadDashboard(api, teaching, {taskPage=1,taskPageSize=5,ye
     }))
     return jobs
   }))
+  await summary
   data.recent.sort((a, b) => (Date.parse(b.submittedAt) || 0) - (Date.parse(a.submittedAt) || 0))
   data.discussions.sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0))
   return data

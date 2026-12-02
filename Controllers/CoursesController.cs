@@ -24,7 +24,7 @@ public sealed class CoursesController(NpgsqlDataSource source,LearnerExperience 
               c.owner_user_id=$1 AND NOT $2,m.course_role IN ('teacher','ta'),c.class_label,CASE WHEN m.course_role='ta' THEN m.ta_restrictions ELSE '{}'::text[] END,c.version,c.updated_at,
               (SELECT count(*)::int FROM course_resources r WHERE r.course_id=c.id AND r.resource_type='youtube'),c.case_analysis_enabled
             FROM courses c JOIN course_members m ON m.course_id=c.id
-            WHERE m.user_id=$1 AND m.status='active' AND (NOT $3 OR m.course_role IN ('student','teacher')) AND (c.status<>'draft' OR ($3 AND m.course_role='teacher') OR (NOT $2 AND m.course_role IN ('teacher','ta'))) ORDER BY c.created_at DESC
+            WHERE m.user_id=$1 AND m.status='active' AND (NOT $3 OR m.course_role='student') AND (c.status<>'draft' OR (NOT $2 AND m.course_role IN ('teacher','ta'))) ORDER BY c.created_at DESC
             """);
         cmd.Parameters.AddWithValue(UserId);cmd.Parameters.AddWithValue(experience.IsPractice || studentPortal);cmd.Parameters.AddWithValue(studentPortal);await using var r=await cmd.ExecuteReaderAsync(ct);var courses=new List<CourseSummary>();
         while(await r.ReadAsync(ct)) courses.Add(new(r.GetGuid(0),r.GetString(1),r.GetString(2),r.GetString(3),r.GetString(4),r.GetString(5),r.GetInt32(6),r.GetInt32(7),r.GetInt32(8),r.GetInt32(9),r.GetInt32(10),r.GetInt32(11),r.GetBoolean(12),r.GetBoolean(13),r.GetString(14),r.GetFieldValue<string[]>(15),r.GetInt32(16),r.GetFieldValue<DateTimeOffset>(17),r.GetInt32(18),r.GetBoolean(19)));
@@ -117,7 +117,7 @@ public sealed class CoursesController(NpgsqlDataSource source,LearnerExperience 
         cmd.Parameters.AddWithValue(id);cmd.Parameters.AddWithValue(UserId);cmd.Parameters.AddWithValue(request.Code.Trim());cmd.Parameters.AddWithValue(request.Title.Trim());cmd.Parameters.AddWithValue(request.TermCode.Trim());cmd.Parameters.AddWithValue(request.ClassLabel.Trim());cmd.Parameters.AddWithValue(request.ExpectedVersion);
         try
         {
-            if(await cmd.ExecuteNonQueryAsync(ct)==0)return Conflict(new{error="課程已被更新、已封存或你不是課程擁有者，請重新載入。"});
+            if(await cmd.ExecuteNonQueryAsync(ct)==0)return Conflict(new{error="課程已被更新、已封存或你不是課程負責人，請重新載入。"});
             await using var audit=new NpgsqlCommand("INSERT INTO audit_events(actor_user_id,entity_type,entity_id,action) VALUES($1,'courses',$2,'course.updated')",conn,tx);audit.Parameters.AddWithValue(UserId);audit.Parameters.AddWithValue(id);await audit.ExecuteNonQueryAsync(ct);
             await tx.CommitAsync(ct);return NoContent();
         }
@@ -129,7 +129,7 @@ public sealed class CoursesController(NpgsqlDataSource source,LearnerExperience 
         if(experience.IsPractice)return Forbid();
         await using var conn=await source.OpenConnectionAsync(ct);await using var tx=await conn.BeginTransactionAsync(ct);
         await using var cmd=new NpgsqlCommand("UPDATE courses SET status='archived',version=version+1,updated_at=now() WHERE id=$1 AND owner_user_id=$2 AND status<>'archived'",conn,tx);cmd.Parameters.AddWithValue(id);cmd.Parameters.AddWithValue(UserId);
-        if(await cmd.ExecuteNonQueryAsync(ct)==0)return Conflict(new{error="課程已封存或你不是課程擁有者。"});
+        if(await cmd.ExecuteNonQueryAsync(ct)==0)return Conflict(new{error="課程已封存或你不是課程負責人。"});
         await using var audit=new NpgsqlCommand("INSERT INTO audit_events(actor_user_id,entity_type,entity_id,action) VALUES($1,'courses',$2,'course.archived')",conn,tx);audit.Parameters.AddWithValue(UserId);audit.Parameters.AddWithValue(id);await audit.ExecuteNonQueryAsync(ct);await tx.CommitAsync(ct);return NoContent();
     }
     [HttpDelete("{id:guid}")]
@@ -195,7 +195,7 @@ public sealed class CoursesController(NpgsqlDataSource source,LearnerExperience 
         await using var conn=await source.OpenConnectionAsync(ct);await using var tx=await conn.BeginTransactionAsync(ct);
         await using var owner=new NpgsqlCommand("SELECT c.owner_user_id FROM courses c JOIN course_members m ON m.course_id=c.id AND m.user_id=c.owner_user_id AND m.status='active' AND m.course_role='teacher' WHERE c.id=$1 AND c.status<>'archived' FOR UPDATE OF c",conn,tx);owner.Parameters.AddWithValue(id);
         if(await owner.ExecuteScalarAsync(ct) is not Guid ownerId || ownerId!=UserId)return Forbid();
-        if(request.UserId==ownerId && request.CourseRole!="teacher")return BadRequest(new{error="課程擁有者必須保留授課教師角色。"});
+        if(request.UserId==ownerId && request.CourseRole!="teacher")return BadRequest(new{error="課程負責人必須保留授課教師角色。"});
         await using var target=new NpgsqlCommand("SELECT u.status FROM portal_credentials c JOIN app_users u ON u.id=c.user_id WHERE c.user_id=$1 AND u.status='active'",conn,tx);target.Parameters.AddWithValue(request.UserId);
         var role=await target.ExecuteScalarAsync(ct) as string;
         if(role is null)return BadRequest(new{error="成員不存在或已停用。"});

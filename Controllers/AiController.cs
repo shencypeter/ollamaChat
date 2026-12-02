@@ -108,7 +108,7 @@ public class AiController(
     public IActionResult SetMemoryStrategy([FromBody] SetMemoryStrategyRequest request)
     {
         if (!ModelState.IsValid)
-            return BadRequest(new { error = "Memory strategy must be None, Window, Buffer, or Summary." });
+            return BadRequest(new { error = "記憶模式必須為 None、Window、Buffer 或 Summary。" });
 
         var strategy = char.ToUpperInvariant(request.Strategy[0]) + request.Strategy[1..].ToLowerInvariant();
         sessionStore.SetMemoryStrategy(strategy);

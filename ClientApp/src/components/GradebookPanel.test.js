@@ -5,7 +5,7 @@ import {api} from '../api'
 import {experience} from '../composables/experience'
 vi.mock('../api',()=>({api:vi.fn()}))
 vi.mock('vue-router',()=>({onBeforeRouteLeave:vi.fn(),onBeforeRouteUpdate:vi.fn()}))
-const items=[{id:'a',title:'檔案繳交作業',category:'assignment',sourceReportId:'r',maxScore:50,weight:1},{id:'q',title:'觀念測驗',category:'quiz',sourceAssignmentId:'q1',maxScore:100,weight:3}]
+const items=[{id:'a',title:'檔案作業',category:'assignment',sourceReportId:'r',maxScore:50,weight:1},{id:'q',title:'觀念測驗',category:'quiz',sourceAssignmentId:'q1',maxScore:100,weight:3}]
 const curriculum={units:[{id:'u1',name:'基礎單元'},{id:'u2',name:'進階單元'}],activities:[{id:'r',kind:'report',unitId:'u1'},{id:'q1',kind:'quiz',unitId:'u2'}]}
 function data(staff=true){return {staff,items,students:[{id:'s',displayName:'同學甲',studentNumber:'001'}],scores:[{studentId:'s',itemId:'a',score:0,publishedScore:0}],averages:[{studentId:'s',average:0}],itemAverages:[],classAverage:0,gradedStudentCount:1,finals:[],classAdjustment:0,canPublishFinal:staff}}
 function render(staff=true,course={}){api.mockImplementation(async path=>path.endsWith('/curriculum')?curriculum:data(staff));return mount(GradebookPanel,{props:{course:{id:'c',status:'active',...course}},global:{stubs:{RouterLink:{props:['to'],template:'<a :href="to"><slot /></a>'}}}})}
@@ -14,7 +14,7 @@ it('routes paper exam publication to the whole-class workspace while preserving 
  const payload={...data(),items:[{id:'mid',title:'期中筆試',category:'midterm',maxScore:100,version:1}],scores:[]}
  api.mockImplementation(async path=>path.endsWith('/curriculum')?curriculum:payload)
  const view=mount(GradebookPanel,{props:{course:{id:'c',status:'active'}},global:{stubs:{RouterLink:{props:['to'],template:'<a :href="to"><slot /></a>'}}}});await flushPromises()
- expect(view.findAll('button').some(button=>button.text()==='發布得分')).toBe(false)
+ expect(view.findAll('button').some(button=>button.text()==='公布得分')).toBe(false)
  expect(view.get('a[href="/courses/c?section=assessments"]').text()).toContain('全班')
  expect(view.findAll('button').some(button=>button.text()==='儲存得分草稿')).toBe(true)
  view.unmount()
@@ -58,7 +58,7 @@ it('defaults staff to assessment rows and student columns, with all original man
  expect(table.get('thead th').text()).toBe('評量項目／滿分')
  expect(table.findAll('thead th')).toHaveLength(2)
  expect(table.findAll('thead th')[1].text()).toContain('同學甲')
- expect(table.findAll('tbody tr').map(row=>row.get('th').text()).join(' ')).toContain('檔案繳交作業')
+ expect(table.findAll('tbody tr').map(row=>row.get('th').text()).join(' ')).toContain('檔案作業')
  expect(view.get('[data-testid="grade-overview"]').text()).toContain('0.00')
  expect(view.find('[data-testid="grade-details"]').exists()).toBe(false)
  expect(view.find('details.grade-management').exists()).toBe(true)
@@ -68,7 +68,7 @@ it('defaults staff to assessment rows and student columns, with all original man
  expect(view.get('[data-testid="grade-details"] thead').findAll('th').map(x=>x.text())).toEqual(['學號／姓名','單元','活動','類型','繳交狀態','滿分','得分','評分狀態'])
  expect(view.get('[data-testid="grade-details"]').text()).toContain('前往原評量查看')
  await view.get('select[aria-label="成績單元"]').setValue('u1')
- expect(view.get('[data-testid="grade-details"]').text()).toContain('檔案繳交作業')
+ expect(view.get('[data-testid="grade-details"]').text()).toContain('檔案作業')
  expect(view.get('[data-testid="grade-details"]').text()).not.toContain('觀念測驗')
  view.unmount()
 })
@@ -80,8 +80,8 @@ it('maps each assessment score to the correct student column with zero, missing 
  const assignment=table.get('tr[data-item-id="a"]'),quiz=table.get('tr[data-item-id="q"]')
  expect(assignment.get('th').text()).toContain('滿分 50');expect(assignment.get('td[data-student-id="s"]').text()).toContain('0.00 分')
  expect(assignment.get('td[data-student-id="s2"]').text()).toContain('25.00 分');expect(assignment.get('td[data-student-id="s2"]').text()).toContain('另有草稿')
- expect(quiz.get('td[data-student-id="s"]').text()).toContain('未登錄');expect(quiz.get('td[data-student-id="s2"]').text()).toContain('草稿（未發布）')
- expect(table.get('tfoot').text()).toContain('已發布課程總成績');expect(table.get('tr[data-summary="published"] td[data-student-id="s"]').text()).toBe('0.00 分')
+ expect(quiz.get('td[data-student-id="s"]').text()).toContain('未登錄');expect(quiz.get('td[data-student-id="s2"]').text()).toContain('草稿（未公布）')
+ expect(table.get('tfoot').text()).toContain('已公布課程總成績');expect(table.get('tr[data-summary="published"] td[data-student-id="s"]').text()).toBe('0.00 分')
  await v.get('select[aria-label="成績單元"]').setValue('u1');expect(table.findAll('tbody tr')).toHaveLength(1);expect(table.findAll('thead th')).toHaveLength(3);v.unmount()
 })
 it('paginates vertical detail rows and resets the page when filters change',async()=>{
@@ -104,12 +104,12 @@ it('shows students one grade table with actual units, zero and unreleased status
  expect(view.findAll('table')).toHaveLength(1)
  const table=view.get('table')
  expect(table.text()).toContain('基礎單元')
- expect(table.text()).toContain('已發布')
- expect(table.text()).toContain('未發布')
+ expect(table.text()).toContain('已公布')
+ expect(table.text()).toContain('未公布')
  expect(table.text()).not.toContain('未繳交')
  expect(table.findAll('tbody tr')[0].text()).toContain('0')
  expect(view.find('details.grade-management').exists()).toBe(false)
- expect(view.findAll('button').some(button=>button.text()==='發布課程總成績')).toBe(false)
+ expect(view.findAll('button').some(button=>button.text()==='公布課程總成績')).toBe(false)
  await view.get('select[aria-label="成績類型"]').setValue('quiz')
  expect(view.findAll('tbody tr')).toHaveLength(1)
  expect(view.get('tbody').text()).toContain('觀念測驗')

@@ -17,8 +17,8 @@ public sealed class AcademicCalendarController(NpgsqlDataSource source, LearnerE
         await using var cmd = source.CreateCommand("""
             SELECT DISTINCT c.term_code FROM courses c JOIN course_members m ON m.course_id=c.id
             WHERE m.user_id=$1 AND m.status='active'
-              AND (NOT $3 OR m.course_role IN ('student','teacher'))
-              AND (c.status<>'draft' OR ($3 AND m.course_role='teacher') OR (NOT $2 AND m.course_role IN ('teacher','ta')))
+              AND (NOT $3 OR m.course_role='student')
+              AND (c.status<>'draft' OR (NOT $2 AND m.course_role IN ('teacher','ta')))
             ORDER BY c.term_code DESC
             """);
         cmd.Parameters.AddWithValue(Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
