@@ -24,12 +24,13 @@ it.each(['ta','student'])('does not offer guidance editing to %s',async role=>{c
 it('bounds teacher guidance while allowing multiline text and preserves both inputs after a failed save',async()=>{
  const v=view();await open(v);await v.get('[data-feedback-guidance]').setValue('x'.repeat(2001));expect(v.get('[data-action="save-teaching-rules"]').element.disabled).toBe(true);await v.get('[data-feedback-guidance]').setValue('第一行\n\t第二行');expect(v.get('[data-action="save-teaching-rules"]').element.disabled).toBe(false);await v.get('[data-classification-guidance]').setValue('分類\u0085控制字元');expect(v.get('[data-action="save-teaching-rules"]').element.disabled).toBe(true);await v.get('[data-classification-guidance]').setValue('分類補充');api.mockRejectedValueOnce(new Error('連線中斷'));await v.get('[data-action="save-teaching-rules"]').trigger('click');await flushPromises();expect(v.get('[data-feedback-guidance]').element.value).toBe('第一行\n\t第二行');expect(v.get('[data-classification-guidance]').element.value).toBe('分類補充')
 })
-it('places close in the footer, keeps focus inside the modal and restores the opener',async()=>{
+it('places a close icon in the header, keeps focus inside the modal and restores the opener',async()=>{
  const v=view();await open(v)
- expect(v.find('header button').exists()).toBe(false)
- const close=v.get('footer [data-action="close-teaching-rules"]'),first=v.get('[data-feedback-guidance]'),last=v.get('[data-action="save-teaching-rules"]')
+ expect(v.find('footer [data-action="close-teaching-rules"]').exists()).toBe(false)
+ const close=v.get('header [data-action="close-teaching-rules"]'),last=v.get('[data-action="save-teaching-rules"]')
+ expect(close.attributes('aria-label')).toBe('關閉');expect(close.attributes('title')).toBe('關閉');expect(close.text()).toBe('');expect(close.get('svg').attributes('aria-hidden')).toBe('true')
  expect(document.activeElement).toBe(close.element)
- first.element.focus();await first.trigger('keydown',{key:'Tab',shiftKey:true});expect(document.activeElement).toBe(last.element)
- await last.trigger('keydown',{key:'Tab'});expect(document.activeElement).toBe(first.element)
+ await close.trigger('keydown',{key:'Tab',shiftKey:true});expect(document.activeElement).toBe(last.element)
+ await last.trigger('keydown',{key:'Tab'});expect(document.activeElement).toBe(close.element)
  await close.trigger('click');expect(v.get('dialog').element.open).toBe(false);expect(document.activeElement).toBe(v.get('[data-action="edit-teaching-rules"]').element)
 })

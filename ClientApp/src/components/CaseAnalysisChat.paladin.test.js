@@ -133,6 +133,18 @@ it('uses classification and phase menus without changing the active answer or ex
  await phase.trigger('click');await flushPromises();document.querySelector('[role="menu"] [data-action="edit-teaching-rules"]').click();await flushPromises();expect(v.get('.teaching-rules-dialog').text()).toContain('B 疾病病程 教學規則');expect(v.get('[data-mode="premorbid"]').attributes('aria-selected')).toBe('true');expect(v.get('#case-chat-draft').element.value).toBe('保留A未送出的測試作答')
  await v.get('[data-action="close-teaching-rules"]').trigger('click');await flushPromises();expect(document.activeElement).toBe(phase.element)
  await phase.trigger('click');await flushPromises();document.querySelector('[role="menu"] [data-action="edit-model-prompts"]').click();await flushPromises();expect(api.mock.calls.some(([path])=>path===base+'/rules/prompts/illnessCourse/llama3')).toBe(true);expect(v.get('[data-model-teaching-prompt]').element.value).toBe('合成教學提示');expect(v.get('#case-chat-draft').element.value).toBe('保留A未送出的測試作答')
+ await v.get('[data-action="close-model-prompts"]').trigger('click');await flushPromises();expect(document.activeElement).toBe(phase.element)
+ const guides=[['premorbid','A 病前功能','個案生病以前是什麼樣子？'],['illnessCourse','B 疾病病程','個案經歷了什麼？'],['functionalAssessment','C 功能評估結果','個案現在的功能如何？'],['psychosocial','D 心理社會條件','哪些心理及環境因素影響個案？']]
+ for(const [stage,title,question] of guides){
+  const trigger=v.get(`[data-phase-settings="${stage}"] [data-settings-menu-trigger]`);await trigger.trigger('click');await flushPromises()
+  const items=[...document.querySelectorAll('[role="menu"] [role="menuitem"]')];expect(items.map(item=>item.textContent)).toEqual(['模型提示詞','教學規則','階段提示詞']);expect(items[2].dataset.action).toBe('edit-writing-guide')
+  items[2].click();await flushPromises();expect(v.get('.writing-guide-dialog').attributes('open')).toBeDefined();expect(v.get('.writing-guide-dialog h2').text()).toBe(`${title} 階段說明`);expect(v.get('[data-guide-core-question]').element.value).toBe(question)
+  expect(v.get('[data-mode="premorbid"]').attributes('aria-selected')).toBe('true');expect(v.get('#case-chat-draft').element.value).toBe('保留A未送出的測試作答')
+  await v.get('[data-action="close-writing-guide"]').trigger('click');await flushPromises();expect(document.activeElement).toBe(trigger.element)
+ }
+ const guidanceGear=v.get('[data-guidance-settings] [data-settings-menu-trigger]');await guidanceGear.trigger('click');await flushPromises();document.querySelector('[role="menu"] [data-action="edit-writing-guide"]').click();await flushPromises()
+ expect(v.get('.writing-guide-dialog h2').text()).toBe('A 病前功能 階段說明');expect(v.get('[data-guide-core-question]').element.value).toBe('個案生病以前是什麼樣子？');expect(v.get('#case-chat-draft').element.value).toBe('保留A未送出的測試作答')
+ await v.get('[data-action="close-writing-guide"]').trigger('click');await flushPromises();expect(document.activeElement).toBe(guidanceGear.element)
  expect(api.mock.calls.some(([,options])=>['PUT','POST'].includes(options?.method))).toBe(false)
 })
 

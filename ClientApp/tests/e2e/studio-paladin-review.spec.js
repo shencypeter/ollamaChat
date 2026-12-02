@@ -18,6 +18,21 @@ async function openClassificationEditor(page){
  await page.locator('[data-definition-settings] [data-settings-menu-trigger]').click()
  await page.locator('[role="menu"] [data-action="edit-rules"]').click()
 }
+async function checkDialogClose(page,modal,name){
+ const width=page.viewportSize().width
+ await page.evaluate(dark=>{document.documentElement.dataset.theme=dark?'dark':'light'},width<500)
+ const close=modal.getByRole('button',{name:'關閉',exact:true})
+ await expect(close).toHaveCount(1);await expect(close).toBeVisible();await expect(close.locator('svg')).toBeVisible()
+ await expect(modal.locator('header').getByRole('button',{name:'關閉',exact:true})).toHaveCount(1)
+ await expect(modal.locator('footer').getByRole('button',{name:'關閉',exact:true})).toHaveCount(0)
+ expect(await close.evaluate(button=>{
+  const header=button.closest('header'),r=button.getBoundingClientRect(),h=header.getBoundingClientRect(),s=getComputedStyle(header),d=button.closest('dialog')
+  const top=h.top+parseFloat(s.paddingTop)+parseFloat(s.borderTopWidth),right=h.right-parseFloat(s.paddingRight)-parseFloat(s.borderRightWidth)
+  return r.width>=44&&r.height>=44&&Math.abs(r.top-top)<2&&Math.abs(r.right-right)<2
+   &&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth+1
+ })).toBe(true)
+ await modal.screenshot({path:`test-results/dialog-close-${name}-${width}.png`})
+}
 async function fixture(page,{administrator=false,student=false,ownStaffCourse=true,reviewData=false,statusData=false,modelPromptData=false,composeGuideData=false}={}){
  const requests=[],unexpected=[],modelPromptValues=new Map()
  const modelPromptProfiles=['llama3','qwen','breeze','qwen25-omni'].map(key=>({key,label:key,modelName:key+'-model'}))
@@ -261,6 +276,7 @@ for(const width of [1440,390])test(`Paladin teacher saves separate phase feedbac
  await expect(modal.locator('textarea')).toHaveCount(2)
  await expect(modal.locator('[data-feedback-guidance]')).toHaveValue('既有B回饋補充')
  await expect(modal.locator('[data-classification-guidance]')).toHaveValue('')
+ await checkDialogClose(page,modal,'teaching')
  await modal.locator('[data-feedback-guidance]').fill('合成B回饋補充：以時間說明可核對的內容。')
  await modal.locator('[data-classification-guidance]').fill('合成B分類補充：依原文辨識目前病程。')
  await modal.locator('[data-action="save-teaching-rules"]').click()
@@ -278,6 +294,7 @@ for(const width of [1440,390])test(`Paladin teacher saves separate phase feedbac
  await phaseA.locator('[data-action="close-teaching-rules"]').click()
  await openClassificationEditor(page)
  const classification=page.getByRole('dialog',{name:'編輯分類說明',exact:true})
+ await checkDialogClose(page,classification,'classification')
  await expect(classification.locator('[data-edit-rule="A1"]')).toBeVisible();await classification.locator('[data-edit-rule="A1"]').click()
  await expect(classification.getByLabel('分類名稱',{exact:true})).toHaveValue('人口學資料')
  await expect(classification.getByLabel('分類說明',{exact:true})).toHaveValue('合成分類說明')
@@ -301,6 +318,7 @@ for(const width of [1440,390])test(`Teacher edits full phase prompts independent
  await page.goto('/courses/paladin-own?section=case-analysis');await page.locator('[data-teacher-workspace="practice"]').click();await expect(page.locator('[data-stage-settings-tools]')).toHaveCount(0);await expect(page.locator('[data-phase-settings]')).toHaveCount(4);await openPhaseEditor(page,'premorbid','edit-model-prompts')
  const modal=page.getByRole('dialog'),profile=modal.locator('[data-model-prompt-profile]'),teaching=modal.locator('[data-model-teaching-prompt]'),classification=modal.locator('[data-model-classification-prompt]')
  await expect(teaching).toHaveValue('既有完整教學提示詞 premorbid llama3');await expect(classification).toHaveValue('既有完整分類提示詞 premorbid llama3')
+ await checkDialogClose(page,modal,'model-prompts')
  await teaching.fill('本課Llama A教學新版');await classification.fill('本課Llama A分類新版');await modal.locator('[data-action="save-model-prompts"]').click();await expect(modal.getByRole('status')).toContainText('套用')
  await profile.selectOption('qwen');await expect(teaching).toHaveValue('既有完整教學提示詞 premorbid qwen');await teaching.fill('本課Qwen A教學新版');await classification.fill('本課Qwen A分類新版');await modal.locator('[data-action="save-model-prompts"]').click();await expect(modal.getByRole('status')).toContainText('套用')
  await profile.selectOption('llama3');await expect(teaching).toHaveValue('本課Llama A教學新版');await expect(classification).toHaveValue('本課Llama A分類新版');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:`test-results/model-prompt-editor-${width}.png`,fullPage:true})
@@ -341,8 +359,21 @@ for(const width of [1440,390])test(`AI settings menus keep inactive phase edits 
  const draft=page.locator('#case-chat-draft');await draft.fill('合成A作答：設定其他階段不應切換或送出。')
  const phase=page.locator('[data-phase-settings="illnessCourse"] [data-settings-menu-trigger]');await phase.focus();await phase.press('ArrowDown')
  const popup=page.getByRole('menu');await expect(popup).toBeVisible();expect(await popup.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})).toBe(true)
+ await expect(popup.getByRole('menuitem')).toHaveText(['模型提示詞','教學規則','階段提示詞'])
+ await page.screenshot({path:`test-results/stage-writing-guide-menu-${width}.png`,fullPage:true})
  await popup.press('Escape');await expect(phase).toBeFocused();await expect(popup).toHaveCount(0)
  await openPhaseEditor(page,'illnessCourse','edit-teaching-rules');await expect(page.getByRole('dialog')).toHaveAccessibleName('B 疾病病程 教學規則');await page.locator('[data-action="close-teaching-rules"]').click();await expect(phase).toBeFocused()
+ for(const stage of stages){
+  const trigger=page.locator(`[data-phase-settings="${stage.key}"] [data-settings-menu-trigger]`)
+  await openPhaseEditor(page,stage.key,'edit-writing-guide')
+  const guide=page.getByRole('dialog',{name:stage.label+' 階段說明',exact:true});await expect(guide).toBeVisible();await expect(guide.locator('[data-guide-core-question]')).not.toHaveValue('')
+  await expect(phaseButton(page,'premorbid')).toHaveAttribute('aria-selected','true');await expect(draft).toHaveValue('合成A作答：設定其他階段不應切換或送出。')
+  await guide.getByRole('button',{name:'關閉',exact:true}).click();await expect(trigger).toBeFocused()
+ }
+ const guideGear=page.locator('[data-guidance-settings] [data-settings-menu-trigger]')
+ await guideGear.click();await page.locator('[role="menu"] [data-action="edit-writing-guide"]').click()
+ const activeGuide=page.getByRole('dialog',{name:'A 病前功能 階段說明',exact:true});await expect(activeGuide).toBeVisible();await expect(activeGuide.locator('[data-guide-core-question]')).toHaveValue('個案生病以前是什麼樣子？')
+ await activeGuide.getByRole('button',{name:'關閉',exact:true}).click();await expect(guideGear).toBeFocused()
  await expect(phaseButton(page,'premorbid')).toHaveAttribute('aria-selected','true');await expect(draft).toHaveValue('合成A作答：設定其他階段不應切換或送出。')
  await expect(page.locator('[data-stage-settings-tools]')).toHaveCount(0);await expect(page.locator('[data-action="edit-rules"],[data-action="edit-teaching-rules"],[data-action="edit-model-prompts"]')).toHaveCount(0)
  expect(state.requests.filter(request=>request.method!=='GET')).toEqual([]);expect(state.unexpected).toEqual([])
@@ -354,6 +385,7 @@ for(const width of [1440,390])test(`Teacher edits visible stage guide without lo
  const draft=page.locator('#case-chat-draft');await draft.fill('保留合成C作答，編輯說明不會送出。');const details=page.locator('[data-stage-guidance]'),gear=page.locator('[data-guidance-settings] [data-settings-menu-trigger]')
  await expect(details).not.toHaveAttribute('open');await gear.click();await page.locator('[role="menu"] [data-action="edit-writing-guide"]').click();await expect(details).not.toHaveAttribute('open')
  const modal=page.getByRole('dialog',{name:'C 功能評估結果 階段說明',exact:true});await expect(modal.locator('[data-guide-core-question]')).toHaveValue('個案現在的功能如何？');await expect(modal.locator('[data-guide-topics]')).toHaveValue(/注意力/)
+ await checkDialogClose(page,modal,'writing-guide')
  await modal.locator('[data-guide-core-question]').fill('本課合成核心問題：現在有哪些功能觀察？');await modal.locator('[data-guide-description]').fill('本課合成階段說明');await modal.locator('[data-guide-topics]').fill('合成觀察面向一\n合成觀察面向二');await modal.locator('[data-guide-writing-focus]').fill('合成撰寫重點：區分原文與推論。')
  await modal.locator('[data-action="save-writing-guide"]').click();await expect(modal.getByRole('status')).toContainText('已套用');await modal.locator('[data-action="close-writing-guide"]').click();await expect(gear).toBeFocused();await expect(draft).toHaveValue('保留合成C作答，編輯說明不會送出。');await expect(page.locator('[data-phase-question]')).toHaveText('本課合成核心問題：現在有哪些功能觀察？')
  await details.locator('summary').click();await expect(details).toContainText('本課合成階段說明');await expect(details.locator('.guide-topics li')).toHaveText(['合成觀察面向一','合成觀察面向二']);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:`test-results/editable-stage-guide-${width}.png`,fullPage:true})

@@ -1,4 +1,5 @@
 <script setup>
+import { X } from '@lucide/vue'
 import {computed,nextTick,onBeforeUnmount,ref,useId,watch} from 'vue'
 import {api} from '../api'
 import {auth} from '../composables/auth'
@@ -33,13 +34,13 @@ defineExpose({open})
  <div v-if="authorized" class="teaching-rules-entry" :class="{'headless-entry':headless}">
   <button v-if="!headless" ref="opener" type="button" class="button secondary" data-action="edit-teaching-rules" @click="open">編輯 {{phases[stage]}} 教學規則</button>
   <dialog ref="dialog" class="teaching-rules-dialog" :aria-labelledby="titleId" aria-modal="true" @cancel.prevent="close()" @keydown="keepFocus">
-   <header><h2 :id="titleId">{{phases[stage]}} 教學規則</h2></header>
+   <header><h2 :id="titleId">{{phases[stage]}} 教學規則</h2><button ref="closeButton" type="button" class="button secondary dialog-close" data-action="close-teaching-rules" aria-label="關閉" title="關閉" :disabled="saving" @click="close()"><X :size="20" aria-hidden="true" /></button></header>
    <p class="field-hint">分別補充 AI 回饋與分類標註的教學要求。儲存後直接套用本課所有模型的本階段學生分析與教師試用；不影響其他課程。留白沿用既有規則；分類項目與關鍵字請使用分類規則編輯。</p>
    <p v-if="loaded" class="field-hint">規則版本：{{version}}</p>
    <p v-if="loading" role="status">載入教學規則中…</p><p v-if="error" role="alert" class="error-text">{{error}}</p><p v-if="notice" role="status">{{notice}}</p>
    <template v-if="loaded"><label>AI 回饋補充指引<textarea v-model="feedbackGuidance" data-feedback-guidance rows="6" maxlength="2000" :disabled="saving"/></label><label>分類標註補充指引<textarea v-model="classificationGuidance" data-classification-guidance rows="6" maxlength="2000" :disabled="saving"/></label></template>
    <p v-if="validation" role="alert" class="error-text">{{validation}}</p>
-   <footer><button type="button" class="button secondary" data-action="reload-teaching-rules" :disabled="loading||saving" @click="load">重新載入規則</button><button ref="closeButton" class="button secondary" type="button" data-action="close-teaching-rules" :disabled="saving" @click="close()">關閉</button><button type="button" class="button primary" data-action="save-teaching-rules" :disabled="!loaded||loading||saving||!!validation" @click="save">{{saving?'套用中…':'儲存並套用至本課'}}</button></footer>
+   <footer><button type="button" class="button secondary" data-action="reload-teaching-rules" :disabled="loading||saving" @click="load">重新載入規則</button><button type="button" class="button primary" data-action="save-teaching-rules" :disabled="!loaded||loading||saving||!!validation" @click="save">{{saving?'套用中…':'儲存並套用至本課'}}</button></footer>
   </dialog>
  </div>
 </template>
@@ -47,4 +48,8 @@ defineExpose({open})
 .headless-entry{display:contents}
 
 .teaching-rules-entry{margin:12px 0}.teaching-rules-dialog{width:min(720px,calc(100vw - 40px));max-height:calc(100dvh - 48px);overflow:auto;box-sizing:border-box;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text)}.teaching-rules-dialog::backdrop{background:#0008}.teaching-rules-dialog header,.teaching-rules-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.teaching-rules-dialog h2{font-size:1.2rem}.teaching-rules-dialog label{display:grid;gap:8px;margin:16px 0}.teaching-rules-dialog textarea{box-sizing:border-box;min-width:0;width:100%;resize:vertical}.error-text{color:var(--danger)}
+
+.teaching-rules-dialog header{flex-wrap:nowrap;align-items:flex-start}
+.teaching-rules-dialog header h2{min-width:0;overflow-wrap:anywhere}
+.dialog-close{flex:none;width:44px;min-height:44px;padding:8px}
 </style>

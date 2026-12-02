@@ -1,4 +1,5 @@
 <script setup>
+import { X } from '@lucide/vue'
 import {computed,nextTick,onBeforeUnmount,onMounted,ref,useId,watch} from 'vue'
 import {api} from '../api'
 import {auth} from '../composables/auth'
@@ -42,7 +43,7 @@ defineExpose({open,confirmDeparture})
 </script>
 <template>
  <dialog v-if="authorized" ref="dialog" class="writing-guide-dialog" :aria-labelledby="titleId" aria-modal="true" @cancel.prevent="close()" @keydown="keepFocus">
-  <header><h2 :id="titleId">{{phase.phase}} {{phase.title}} 階段說明</h2></header>
+  <header><h2 :id="titleId">{{phase.phase}} {{phase.title}} 階段說明</h2><button ref="closeButton" type="button" class="button secondary dialog-close" data-action="close-writing-guide" aria-label="關閉" title="關閉" :disabled="saving" @click="close()"><X :size="20" aria-hidden="true" /></button></header>
   <p class="field-hint">編輯本課這個階段的撰寫指引。儲存後供學生閱讀及後續 AI 回饋參考；ABCD 名稱、分類碼及模型設定不受影響。</p>
   <p v-if="loading" role="status">載入階段說明中…</p><p v-if="error" role="alert" class="error-text">{{error}}</p><p v-if="notice" role="status">{{notice}}</p>
   <template v-if="loaded"><p class="field-hint">設定版本：{{version}}</p>
@@ -52,9 +53,13 @@ defineExpose({open,confirmDeparture})
    <label>撰寫重點<textarea v-model="fields.writingFocus" data-guide-writing-focus rows="4" maxlength="2000" :disabled="saving"/></label>
    <p v-if="validation" role="alert" class="error-text">{{validation}}</p>
   </template>
-  <footer><button type="button" class="button secondary" data-action="reload-writing-guide" :disabled="loading||saving" @click="load">重新載入</button><button type="button" class="button secondary" data-action="reset-writing-guide" :disabled="!loaded||loading||saving" @click="reset">帶入預設內容</button><button ref="closeButton" type="button" class="button secondary" data-action="close-writing-guide" :disabled="saving" @click="close()">關閉</button><button type="button" class="button primary" data-action="save-writing-guide" :disabled="!loaded||loading||saving||!!validation" @click="save">{{saving?'儲存中…':'儲存並套用至本課'}}</button></footer>
+  <footer><button type="button" class="button secondary" data-action="reload-writing-guide" :disabled="loading||saving" @click="load">重新載入</button><button type="button" class="button secondary" data-action="reset-writing-guide" :disabled="!loaded||loading||saving" @click="reset">帶入預設內容</button><button type="button" class="button primary" data-action="save-writing-guide" :disabled="!loaded||loading||saving||!!validation" @click="save">{{saving?'儲存中…':'儲存並套用至本課'}}</button></footer>
  </dialog>
 </template>
 <style scoped>
 .writing-guide-dialog{width:min(760px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;box-sizing:border-box;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text)}.writing-guide-dialog::backdrop{background:#0008}.writing-guide-dialog header,.writing-guide-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.writing-guide-dialog h2{font-size:1.2rem}.writing-guide-dialog label{display:grid;gap:8px;margin:16px 0}.writing-guide-dialog textarea,.writing-guide-dialog input{box-sizing:border-box;min-width:0;width:100%}.writing-guide-dialog textarea{resize:vertical}.error-text{color:var(--danger)}
+
+.writing-guide-dialog header{flex-wrap:nowrap;align-items:flex-start}
+.writing-guide-dialog header h2{min-width:0;overflow-wrap:anywhere}
+.dialog-close{flex:none;width:44px;min-height:44px;padding:8px}
 </style>

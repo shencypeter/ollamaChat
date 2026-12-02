@@ -1,4 +1,5 @@
 <script setup>
+import { X } from '@lucide/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { api } from '../api'
 import { auth } from '../composables/auth'
@@ -257,6 +258,7 @@ defineExpose({ confirmDeparture, open, canOpen: authorized })
     <dialog ref="dialog" class="model-prompts-dialog" :aria-labelledby="titleId" :aria-describedby="scopeId" aria-modal="true" @cancel.prevent="close()" @keydown="keepFocus">
       <header>
         <h2 :id="titleId">{{ phase }} 模型提示詞</h2>
+        <button ref="closeButton" type="button" class="button secondary dialog-close" data-action="close-model-prompts" aria-label="關閉" title="關閉" :disabled="saving" @click="close()"><X :size="20" aria-hidden="true" /></button>
       </header>
       <p :id="scopeId" class="field-hint">儲存後立即套用至本課所選模型及階段，供學生下一次 AI 分析及教師試用。</p>
       <label class="prompt-model-select">
@@ -287,7 +289,6 @@ defineExpose({ confirmDeparture, open, canOpen: authorized })
         <div class="prompt-secondary-actions">
           <button type="button" class="button secondary" data-action="reset-model-prompts" :disabled="!canReset" @click="persist(true)">還原預設提示詞</button>
           <button type="button" class="button secondary" data-action="reload-model-prompts" :disabled="loading || saving" @click="reload">重新載入</button>
-          <button ref="closeButton" class="button secondary" type="button" data-action="close-model-prompts" :disabled="saving" @click="close()">關閉</button>
         </div>
         <button type="button" class="button primary" data-action="save-model-prompts" :disabled="!canSave" @click="persist(false)">儲存並套用至本課</button>
       </footer>
@@ -330,4 +331,8 @@ defineExpose({ confirmDeparture, open, canOpen: authorized })
   .prompt-fields { grid-template-columns: minmax(0, 1fr); }
   .prompt-fields textarea { height: 11rem; }
 }
+
+.model-prompts-dialog header{flex-wrap:nowrap;align-items:flex-start}
+.model-prompts-dialog header h2{min-width:0;overflow-wrap:anywhere}
+.dialog-close{flex:none;width:44px;min-height:44px;padding:8px}
 </style>

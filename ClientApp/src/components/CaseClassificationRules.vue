@@ -1,4 +1,5 @@
 <script setup>
+import { X } from '@lucide/vue'
 import {computed,nextTick,onBeforeUnmount,ref,useId,watch} from 'vue'
 import {api} from '../api'
 import {auth} from '../composables/auth'
@@ -109,7 +110,7 @@ defineExpose({open:openEditor})
  <div v-if="authorized" class="rules-entry" :class="{'headless-entry':headless}" data-case-rules-editor>
   <button v-if="!headless" ref="opener" type="button" class="button primary" data-action="edit-rules" aria-haspopup="dialog" :aria-expanded="opened" @click="openEditor">編輯分類說明</button>
   <dialog ref="dialog" class="case-rules-editor" :aria-labelledby="titleId" aria-modal="true" @cancel.prevent="closeEditor" @close="()=>!dialog?.open&&closeEditor()" @keydown="keepFocus">
-  <header class="rules-header"><h2 :id="titleId">編輯分類說明</h2></header>
+  <header class="rules-header"><h2 :id="titleId">編輯分類說明</h2><button ref="closeButton" type="button" class="button secondary dialog-close" data-action="cancel-rules" aria-label="關閉" title="關閉" :disabled="saving" @click="closeEditor"><X :size="20" aria-hidden="true" /></button></header>
   <div class="rules-body">
   <p class="field-hint">修改分類名稱、說明、關鍵詞與啟用狀態，儲存為新版本並用於後續 AI 分析。歷史分析與正式繳交保留原規則。關鍵詞每行一個。既有分類可停用；停用父分類時，子分類也暫停使用，但保留各自設定。</p>
   <p v-if="loading" role="status">載入分類規則中…</p><p v-if="error" role="alert" class="error-text">{{error}}</p><p v-if="notice" role="status">{{notice}}</p>
@@ -133,7 +134,7 @@ defineExpose({open:openEditor})
   </template>
   <button type="button" class="button secondary" data-action="reload-rules" :disabled="loading||saving" @click="load">重新載入規則（捨棄未儲存修改）</button>
   </div>
-  <footer class="rules-footer"><span v-if="editingCode||adding" class="field-hint">返回清單或關閉會捨棄此項未儲存的修改。</span><button v-if="editingCode||adding" type="button" class="button secondary" data-action="back-rules" :disabled="saving||loading" @click="finishItem()">取消並返回清單</button><button ref="closeButton" type="button" class="button secondary" data-action="cancel-rules" :disabled="saving" @click="closeEditor">{{saving?'儲存中…':'關閉'}}</button><button v-if="currentItem" type="button" class="button primary" data-action="save-rules" :disabled="saving||loading||invalid" @click="save">{{saving?'儲存中…':'儲存此分類'}}</button></footer>
+  <footer v-if="editingCode||adding" class="rules-footer"><span v-if="editingCode||adding" class="field-hint">返回清單或關閉會捨棄此項未儲存的修改。</span><button v-if="editingCode||adding" type="button" class="button secondary" data-action="back-rules" :disabled="saving||loading" @click="finishItem()">取消並返回清單</button><button v-if="currentItem" type="button" class="button primary" data-action="save-rules" :disabled="saving||loading||invalid" @click="save">{{saving?'儲存中…':'儲存此分類'}}</button></footer>
  </dialog>
  </div>
 </template>
@@ -144,4 +145,8 @@ defineExpose({open:openEditor})
 .rules-entry{margin:18px 0;min-width:0}.case-rules-editor{border:1px solid var(--line);border-radius:12px;padding:0;width:min(1000px,calc(100% - 32px));max-width:calc(100% - 32px);max-height:calc(100dvh - 32px);box-sizing:border-box;color:var(--text);background:var(--surface);overflow:hidden}.case-rules-editor[open]{display:flex;flex-direction:column}.case-rules-editor::backdrop{background:#0f172a99}.rules-header,.rules-footer{display:flex;align-items:center;gap:12px;flex-shrink:0;padding:16px 20px}.rules-header{justify-content:space-between;border-bottom:1px solid var(--line)}.rules-header h2{font-size:1.2rem;margin:0}.rules-header button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px}.rules-body{padding:0 20px 20px;overflow-y:auto;min-height:0;overflow-wrap:anywhere}.rules-footer{justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line)}.rules-footer .field-hint{margin-right:auto}.case-rules-editor summary{cursor:pointer;min-height:44px;line-height:1.5;padding:10px 0;box-sizing:border-box}.case-rules-editor fieldset{border:0;padding:0;margin:0;min-width:0}.case-rules-editor label{display:grid;gap:6px;margin:10px 0}.case-rules-editor input:not([type=checkbox]),.case-rules-editor textarea,.case-rules-editor select{width:100%;box-sizing:border-box;min-width:0}.case-rules-editor textarea{resize:vertical}.rule-definition,.new-rule{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}.rule-enabled{display:flex!important;align-items:center;flex-wrap:wrap}.rules-phase{margin:10px 0}.error-text{color:var(--danger)}.rules-entry>.button.primary,.case-rules-editor .button.primary{background:var(--action);border-color:var(--action);color:#fff}.rules-entry>.button.primary:hover,.case-rules-editor .button.primary:hover{background:var(--action-hover);border-color:var(--action-hover)}.case-rules-editor :is(button,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:600px){.rules-header,.rules-footer{padding:12px}.rules-body{padding:0 12px 12px}.rules-footer .field-hint{flex-basis:100%}.rules-footer .button{min-height:44px}}
 .rules-phase h3{font-size:1rem;margin:18px 0 8px}.rule-summary{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rule-title{flex:1;min-width:0}.rule-summary>.button{flex-shrink:0;min-height:44px}.case-rules-editor .rule-summary>.button{color:var(--accent);border-color:var(--accent);background:transparent}.case-rules-editor .rule-summary>.button:hover{background:var(--accent-soft)}
+
+.rules-header{flex-wrap:nowrap;align-items:flex-start}
+.rules-header h2{min-width:0;overflow-wrap:anywhere}
+.dialog-close{flex:none;width:44px;min-height:44px;padding:8px}
 </style>

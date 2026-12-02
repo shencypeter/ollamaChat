@@ -25,14 +25,15 @@ it.each(['student','ta'])('cannot open editor for %s',async role=>{const v=view(
 it('renders saved directions as plain text and preserves fixed phase titles',()=>{
  const v=mount(Guidance,{props:{stage:'functionalAssessment',singlePhase:true,writingGuidance:{functionalAssessment:{coreQuestion:'<img src=x>',description:'<script>alert(1)</script>',topics:['<b>面向</b>'],writingFocus:'教師重點',title:'不可改名'}}}});wrappers.push(v);expect(v.find('img,script,b').exists()).toBe(false);expect(v.text()).toContain('功能評估結果');expect(v.text()).toContain('<script>alert(1)</script>')
 })
-it('puts close beside the footer actions and preserves focus cycling and return',async()=>{
+it('puts a close icon in the header and preserves focus cycling and return',async()=>{
  const v=view(),opener=document.createElement('button');document.body.append(opener)
  try{
-  await v.vm.open(opener);await flushPromises();expect(v.find('header button').exists()).toBe(false)
-  const close=v.get('footer [data-action="close-writing-guide"]'),first=v.get('[data-guide-core-question]'),last=v.get('[data-action="save-writing-guide"]')
+  await v.vm.open(opener);await flushPromises();expect(v.find('footer [data-action="close-writing-guide"]').exists()).toBe(false)
+  const close=v.get('header [data-action="close-writing-guide"]'),last=v.get('[data-action="save-writing-guide"]')
+  expect(close.attributes('aria-label')).toBe('關閉');expect(close.attributes('title')).toBe('關閉');expect(close.text()).toBe('');expect(close.get('svg').attributes('aria-hidden')).toBe('true')
   expect(document.activeElement).toBe(close.element)
-  first.element.focus();await first.trigger('keydown',{key:'Tab',shiftKey:true});expect(document.activeElement).toBe(last.element)
-  await last.trigger('keydown',{key:'Tab'});expect(document.activeElement).toBe(first.element)
+  await close.trigger('keydown',{key:'Tab',shiftKey:true});expect(document.activeElement).toBe(last.element)
+  await last.trigger('keydown',{key:'Tab'});expect(document.activeElement).toBe(close.element)
   await close.trigger('click');expect(v.get('dialog').element.open).toBe(false);expect(document.activeElement).toBe(opener)
  }finally{opener.remove()}
 })
