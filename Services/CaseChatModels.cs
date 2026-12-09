@@ -28,10 +28,10 @@ public sealed class CaseChatModels(IHostEnvironment environment,IHttpClientFacto
         if(!OllamaOptions.ProfileNames.Contains(profile))throw new CaseChatException(400,"請選擇已設定的模型，不能指定任意模型或主機。");
         try{
             // Start fresh: never inherit the currently active profile's overlay.
-            // Retain the project's base -> profile -> local -> env precedence.
+            // Retain profile isolation; runtime secret files precede environment overrides.
             var configuration=new ConfigurationBuilder().SetBasePath(environment.ContentRootPath)
                 .AddJsonFile("appsettings.json").AddJsonFile($"appsettings.{environment.EnvironmentName}.json",true)
-                .AddJsonFile($"Configuration/Ollama/{profile}.json").AddJsonFile("appsettings.Local.json",true).AddEnvironmentVariables().Build();
+                .AddJsonFile($"Configuration/Ollama/{profile}.json").AddJsonFile("appsettings.Local.json",true).AddRuntimeOverrides().Build();
             var options=configuration.GetSection("Ollama").Get<OllamaOptions>()??new();options.Profile=profile;
             var limits=configuration.GetSection("CaseChat").Get<CaseChatOptions>()??new();
             Validator.ValidateObject(options,new ValidationContext(options),true);Validator.ValidateObject(limits,new ValidationContext(limits),true);

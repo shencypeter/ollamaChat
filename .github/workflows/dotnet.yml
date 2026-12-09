@@ -14,6 +14,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.0
+
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -27,3 +32,14 @@ jobs:
 
       - name: Test
         run: dotnet test tests/AiTeachingAssistant.Tests/AiTeachingAssistant.Tests.csproj --configuration Release --no-build
+
+  docker-portability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Check shell syntax
+        run: for script in deploy/docker/*.sh; do bash -n "$script"; done
+      - name: Disposable Docker build and restore drill
+        run: sh deploy/docker/smoke.sh

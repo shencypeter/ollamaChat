@@ -33,3 +33,23 @@ it('offers collapsed all-phase terminology from the saved draft rules without a 
  definitions.element.open=false;await definitions.trigger('toggle');expect(document.querySelector('[data-writing-definition-tip]')).toBeNull()
  expect(v.text()).toContain('合成回饋1');expect(api.mock.calls.every(([,options])=>!options?.method||options.method==='GET')).toBe(true)
 })
+
+it('keeps classification coverage tied to each draft reply snapshot and distinguishes zero from unfinished analysis',async()=>{
+ const source='合成原文',rules=['A1','A1a','A1b'].map(code=>({code,phase:'A',label:code,enabled:true})),roundRules=rules.slice(0,2)
+ const data=page([1,2,3,4],null)
+ for(const message of data.sessions[0].messages){message.content=message.role==='user'?source:'合成回饋';message.ruleSnapshot=roundRules;if(message.role==='assistant')message.status='completed'}
+ const first=data.sessions[0].messages.find(message=>message.id==='a1');first.ruleSnapshot=rules
+ first.annotations=[{annotationId:'one',start:0,end:source.length,text:source,codes:['A1a','A1b'],status:'unverified'},{annotationId:'repeat',start:0,end:source.length,text:source,codes:['A1a'],status:'unverified'}]
+ const empty=data.sessions[0].messages.find(message=>message.id==='a2');delete empty.ruleSnapshot;empty.annotations=[]
+ data.sessions[0].messages=data.sessions[0].messages.filter(message=>!['a3','a4'].includes(message.id))
+ data.sessions[0].messages.find(message=>message.id==='u3').status='failed';data.sessions[0].messages.find(message=>message.id==='u4').status='pending'
+ api.mockResolvedValueOnce(data)
+ const v=view({classifications:[...rules,{code:'A9',phase:'A',label:'最新新增分類',enabled:true}]});await flushPromises()
+ const badge=()=>v.get('[data-answer-stage-heading] [data-classification-coverage="A"]')
+ expect(badge().attributes('data-analysis-state')).toBe('unanalyzed');expect(badge().text()).toBe('尚未分析')
+ await v.get('[data-round="u1"]').trigger('click');expect(badge().attributes('data-analysis-state')).toBe('analyzed');expect(badge().text()).toBe('2/3')
+ await v.get('[data-annotation-mode="badges"]').trigger('click');expect(badge().isVisible()).toBe(true);expect(badge().text()).toBe('2/3')
+ await v.get('[data-round="u2"]').trigger('click');expect(badge().attributes('data-analysis-state')).toBe('analyzed');expect(badge().text()).toBe('0/2')
+ await v.get('[data-round="u3"]').trigger('click');expect(badge().attributes('data-analysis-state')).toBe('unanalyzed');expect(badge().text()).toBe('尚未分析')
+ expect(api).toHaveBeenCalledTimes(1);expect(api.mock.calls.every(([,options])=>!options?.method||options.method==='GET')).toBe(true)
+})

@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using Npgsql;
 namespace AiTeachingAssistant.Services;
 
@@ -20,13 +18,13 @@ public static class DatabaseMigrator
         foreach (var path in Directory.GetFiles(directory, "*.sql").Order())
         {
             var version = Path.GetFileName(path); var sql = await File.ReadAllTextAsync(path);
-            var checksum = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sql)));
+            var checksum = MigrationChecksum.Compute(sql);
             await using var existing = new NpgsqlCommand("SELECT checksum FROM portal_schema_migrations WHERE version=$1", connection, transaction);
             existing.Parameters.AddWithValue(version);
             var recorded = await existing.ExecuteScalarAsync();
             if (recorded is string known)
             {
-                if (known != checksum) throw new InvalidOperationException("Applied migration checksum differs: " + version);
+                if (!MigrationChecksum.Matches(version,sql,known)) throw new InvalidOperationException("Applied migration checksum differs: " + version);
                 Console.WriteLine("Already applied: " + version); continue;
             }
             await using var command = new NpgsqlCommand(sql, connection, transaction);

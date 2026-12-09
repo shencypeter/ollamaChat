@@ -15,7 +15,7 @@ var ollamaProfile = builder.Configuration["Ollama:Profile"] ?? "breeze";
 if (!OllamaOptions.ProfileNames.Contains(ollamaProfile))
     throw new InvalidOperationException("Unknown Ollama profile. Use " + string.Join(", ", OllamaOptions.ProfileNames) + ".");
 builder.Configuration.AddJsonFile($"Configuration/Ollama/{ollamaProfile}.json", optional: false);
-builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true).AddEnvironmentVariables();
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true).AddRuntimeOverrides();
 builder.Logging.ClearProviders();builder.Logging.AddConsole();builder.Logging.AddDebug();
 var connectionString=builder.Configuration.GetConnectionString("Portal")
     ?? throw new InvalidOperationException("Configure ConnectionStrings:Portal using appsettings.Local.json or environment variables.");
@@ -26,6 +26,9 @@ if(args.Contains("--inspect-database") || args.Contains("--migrate"))
     return;
 }
 builder.Services.AddSingleton(NpgsqlDataSource.Create(connectionString));
+builder.Services.AddSingleton(services=>new DeploymentReadinessCheck(services.GetRequiredService<NpgsqlDataSource>(),builder.Environment));
+DeploymentConfiguration.ConfigureDataProtection(builder.Services,builder.Configuration);
+var trustedProxyOptions=DeploymentConfiguration.ReadTrustedProxyOptions(builder.Configuration);
 builder.Services.AddScoped<IPortalAccountStore,PortalAccountStore>();
 builder.Services.AddScoped<AssignmentWorkflow>();
 builder.Services.AddScoped<LearningHistory>();
@@ -84,11 +87,13 @@ builder.Services.AddScoped<OllamaRequestInspection>();
 builder.Services.AddScoped<ICaseChatModels,CaseChatModels>();
 builder.Services.AddSingleton<IMarkdownRenderer,MarkdownRenderer>();builder.Services.AddSingleton<OllamaPayloadDiagnostics>();
 var app=builder.Build();
+if(trustedProxyOptions is not null)app.UseForwardedHeaders(trustedProxyOptions);
 app.UseExceptionHandler(error=>error.Run(async context=>
 {
     context.Response.StatusCode=500;
     await context.Response.WriteAsJsonAsync(new{error="服務暫時無法完成請求，請稍後再試。"});
 }));
+app.UseDeploymentHealthChecks();
 app.UsePortalSwagger();
 if(!app.Environment.IsDevelopment()){app.UseHsts();app.UseHttpsRedirection();}
 app.Use(async (context,next)=>{ if(context.Request.Path.StartsWithSegments("/api")) context.Response.Headers.CacheControl="no-store"; await next(); });

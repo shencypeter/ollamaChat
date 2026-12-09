@@ -1,13 +1,16 @@
 <script setup>
 import {computed,onBeforeUnmount,onMounted,ref,useId,watch} from 'vue'
-import {api} from '../api'
+import {api as requestApi} from '../api'
+import {withAssignment} from '../utils/caseAssignmentScope'
 import {Check,X} from '@lucide/vue'
 import {caseSubmissionState,caseSubmissionLabel} from '../utils/caseSubmissionStatus'
 import {auth} from '../composables/auth'
 import {experience} from '../composables/experience'
 import PhaseAnnotatedAnswer from './PhaseAnnotatedAnswer.vue'
+import CaseClassificationCoverageBadge from './CaseClassificationCoverageBadge.vue'
 import CaseClassificationDefinitions from './CaseClassificationDefinitions.vue'
-const props=defineProps({course:{type:Object,required:true},config:{type:Object,required:true},review:Boolean,studentId:{type:String,default:''},initialPackageId:{type:String,default:''},active:{type:Boolean,default:true},busy:Boolean})
+const props=defineProps({course:{type:Object,required:true},assignmentId:String,canWrite:{type:Boolean,default:true},config:{type:Object,required:true},review:Boolean,studentId:{type:String,default:''},initialPackageId:{type:String,default:''},active:{type:Boolean,default:true},busy:Boolean})
+function api(path,options){return requestApi(withAssignment(path,props.assignmentId),options)}
 const emit=defineEmits(['loaded','ready','select-student'])
 const selectedPhase=ref('premorbid'),phasePrefix=`package-phases-${useId()}`
 function navigatePhases(event){if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;const tabs=[...event.currentTarget.querySelectorAll('[role=tab]')],index=tabs.indexOf(event.target);if(index<0)return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[next].focus();tabs[next].click()}
@@ -30,7 +33,7 @@ const reviewEvents=computed(()=>{
  return item?.status==='returned'&&latestReturn?.comment===item.returnReason?reviews.filter(event=>event!==latestReturn):reviews
 })
 const historical=computed(()=>selected.value&&selected.value.id!==latest.value?.id)
-const canSubmit=computed(()=>canRead.value&&!props.review&&props.config.canChat===true&&props.config.canSubmitFormal!==false&&!historical.value&&!targetError.value)
+const canSubmit=computed(()=>canRead.value&&props.canWrite&&!props.review&&props.config.canChat===true&&props.config.canSubmitFormal!==false&&!historical.value&&!targetError.value)
 const ready=computed(()=>canSubmit.value&&loaded.value&&!loading.value&&!saving.value&&!props.busy&&phases.every(p=>latestFor(p.key)?.isEligible===true)&&(!latest.value||latest.value.status==='returned'))
 const canReview=computed(()=>props.review&&canRead.value&&loaded.value&&!historical.value&&!targetError.value&&props.config.canChat!==false&&selected.value)
 const rosterLatest=computed(()=>{const map=new Map();for(const p of envelope.value.packages)if(!map.has(p.studentId)||map.get(p.studentId).version<p.version)map.set(p.studentId,p);return map})
@@ -77,11 +80,13 @@ async function mutate(path,body,preferred='',method='POST'){
 }
 watch(()=>[selected.value?.id,selected.value?.reviewDraft?.version],()=>{comment.value=props.review?selected.value?.reviewDraft?.comment||'':''})
 watch(loaded,value=>emit('ready',value),{immediate:true,flush:'sync'})
-watch(()=>[props.course.id,props.course.courseRole,auth.user?.id,experience.student,props.review,canRead.value,props.initialPackageId],()=>{rosterStudent.value='';void load(false,true)},{immediate:true})
+watch(()=>[props.course.id,props.assignmentId,props.course.courseRole,auth.user?.id,experience.student,props.review,canRead.value,props.initialPackageId],()=>{rosterStudent.value='';void load(false,true)},{immediate:true,flush:'sync'})
 watch(()=>props.studentId,()=>{selectedId.value='';request=null;if(props.initialPackageId&&!versions.value.some(p=>p.id===props.initialPackageId))targetError.value=true})
 watch(()=>props.active,(value,previous)=>{if(value&&!previous)void load(true)})
 function forget(){generation++;controller?.abort();loaded.value=false;loading.value=false;saving.value=false;comment.value='';request=null;accept(empty())}
 function restored(event){if(event.persisted&&!destroyed)void load()}
+function confirmDeparture(){return !props.review||comment.value===(selected.value?.reviewDraft?.comment||'')||window.confirm('目前有尚未暫存的教師評語。確定捨棄並離開？')}
+defineExpose({confirmDeparture})
 onMounted(()=>{window.addEventListener('pagehide',forget);window.addEventListener('pageshow',restored)})
 onBeforeUnmount(()=>{destroyed=true;forget();window.removeEventListener('pagehide',forget);window.removeEventListener('pageshow',restored)})
 </script>
@@ -118,8 +123,8 @@ onBeforeUnmount(()=>{destroyed=true;forget();window.removeEventListener('pagehid
     <article v-if="selected" :key="selected.id" :data-package="selected.id" class="package-snapshot">
      <h4>第 {{selected.version}} 版 · <span class="case-submission-state case-status-badge" :data-submission-state="caseSubmissionState(selected)">{{statusLabel(selected)}}</span></h4><p class="muted">{{date(selected.submittedAt)}}</p>
      <p v-if="selected.status==='returned'" class="return-reason">退回時間：{{date(selected.returnedAt)}}<br>退回原因：{{selected.returnReason}}</p>
-     <nav class="package-phase-tabs" role="tablist" aria-label="正式快照階段" @keydown="navigatePhases"><button v-for="phase in phases" :key="phase.key" type="button" class="button secondary" role="tab" :id="`${phasePrefix}-${phase.key}`" :data-package-phase-tab="phase.key" :aria-selected="selectedPhase===phase.key" :aria-controls="`${phasePrefix}-${phase.key}-panel`" :tabindex="selectedPhase===phase.key?0:-1" @click="selectedPhase=phase.key">{{phase.label}}</button></nav>
-     <section v-for="phase in phases" v-show="selectedPhase===phase.key" :key="phase.key" role="tabpanel" :id="`${phasePrefix}-${phase.key}-panel`" :aria-labelledby="`${phasePrefix}-${phase.key}`" :data-package-stage="phase.key"><h4 class="package-section-heading">學生作答 <small>{{phase.label}}</small></h4><template v-if="snapshotFor(phase.key)"><PhaseAnnotatedAnswer v-model:display-mode="displayMode" :content="snapshotFor(phase.key).answer" :stage="phase.key" :annotations="snapshotFor(phase.key).annotations||[]" :classifications="snapshotFor(phase.key).ruleSnapshot||config.classifications||[]"/><CaseClassificationDefinitions v-if="staff" :classifications="snapshotFor(phase.key).ruleSnapshot||config.classifications||[]" :visible="active&&selectedPhase===phase.key"/><h5 class="package-section-heading">AI 助教回饋</h5><p class="feedback">{{snapshotFor(phase.key).feedback}}</p></template></section>
+     <nav class="package-phase-tabs" role="tablist" aria-label="正式快照階段" @keydown="navigatePhases"><button v-for="phase in phases" :key="phase.key" type="button" class="button secondary" role="tab" :id="`${phasePrefix}-${phase.key}`" :data-package-phase-tab="phase.key" :aria-selected="selectedPhase===phase.key" :aria-controls="`${phasePrefix}-${phase.key}-panel`" :tabindex="selectedPhase===phase.key?0:-1" @click="selectedPhase=phase.key">{{phase.label}} <CaseClassificationCoverageBadge :stage="phase.key" :content="snapshotFor(phase.key)?.answer||''" :annotations="snapshotFor(phase.key)?.annotations||[]" :classifications="snapshotFor(phase.key)?.ruleSnapshot||config.classifications||[]" :has-feedback="!!snapshotFor(phase.key)"/></button></nav>
+     <section v-for="phase in phases" v-show="selectedPhase===phase.key" :key="phase.key" role="tabpanel" :id="`${phasePrefix}-${phase.key}-panel`" :aria-labelledby="`${phasePrefix}-${phase.key}`" :data-package-stage="phase.key"><h4 class="package-section-heading">學生作答</h4><template v-if="snapshotFor(phase.key)"><PhaseAnnotatedAnswer v-model:display-mode="displayMode" :content="snapshotFor(phase.key).answer" :stage="phase.key" has-feedback :annotations="snapshotFor(phase.key).annotations||[]" :classifications="snapshotFor(phase.key).ruleSnapshot||config.classifications||[]"/><CaseClassificationDefinitions v-if="staff" :classifications="snapshotFor(phase.key).ruleSnapshot||config.classifications||[]" :visible="active&&selectedPhase===phase.key"/><h5 class="package-section-heading">AI 回饋</h5><p class="feedback">{{snapshotFor(phase.key).feedback}}</p></template></section>
      <section v-if="reviewEvents.length" aria-label="教師評語與處理紀錄"><h4 class="package-section-heading">教師評語與處理紀錄</h4><article v-for="event in reviewEvents" :key="event.id" class="package-review-event case-submission-state" :data-submission-state="event.action" :aria-label="reviewLabel(event.action)"><strong v-if="event.action!=='returned'">{{reviewLabel(event.action)}}</strong><small>{{event.reviewerName}} · {{date(event.createdAt)}}</small><span v-if="event.comment" class="review-comment case-status-badge">{{event.comment}}</span></article></section>
      <div v-if="canReview" class="return-editor"><label><span class="package-section-heading">教師評語</span><textarea v-model="comment" rows="3" maxlength="2000" :disabled="saving||busy"/></label><p class="field-hint">暫存不會發布給學生；確認完成或退回時會發布目前評語。確認完成時可留白，退回時須填寫原因；不會自動公布成績。</p><div class="package-actions"><button type="button" class="button secondary" v-if="canDraft" data-action="save-package-comment" :disabled="saving||busy" @click="saveDraft">暫存評語</button><div class="package-decision-actions"><button v-if="selected.status==='submitted'" type="button" class="button success" data-action="accept-package" :disabled="saving||busy" @click="reviewPackage('accept')"><Check :size=17 aria-hidden="true" data-accept-icon/>確認完成</button><button v-if="['submitted','accepted'].includes(selected.status)" type="button" class="button danger" data-action="return-package" :disabled="saving||busy||!comment.trim()" @click="reviewPackage('return')"><X :size=17 aria-hidden="true" data-return-icon/>退回</button></div></div></div>
     </article>

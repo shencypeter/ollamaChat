@@ -6,7 +6,7 @@ import {formatDate} from '../utils/assignments'
 const courses=ref([]),items=ref([]),tasks=ref([]),total=ref(0),page=ref(1),busy=ref(false),error=ref('')
 const props=defineProps({boundCourse:String})
 const course=ref(props.boundCourse||''),term=ref(''),kind=ref(''),from=ref(''),until=ref('')
-const labels={quiz:'線上測驗',report:'檔案作業',case:'案例繳交',offline:'教師登錄成績',material:'教材學習'}
+const labels={quiz:'線上測驗',report:'檔案作業',case:'個案分析繳交',offline:'教師登錄成績',material:'教材學習'}
 const states={todo:'尚未繳交',overdue:'逾期未交',upcoming:'尚未開放',closed:'已關閉未交',pending:'已繳交，待公布成績',graded:'已公布成績',submitted:'已正式繳交',studied:'已有有效學習時間'}
 const terms=computed(()=>[...new Set(courses.value.map(c=>c.term))])
 const visibleCourses=computed(()=>courses.value.filter(c=>(!term.value||c.term===term.value)&&(!course.value||c.id===course.value)))

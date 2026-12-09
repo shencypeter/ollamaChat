@@ -49,11 +49,11 @@ public static class CaseDashboardProjection
             AND ($5='' OR c.term_code=$5) AND ($6='' OR split_part(c.term_code,'-',1)=$6)
             AND ($7='' OR split_part(c.term_code,'-',2)=$7)
         ), case_formals AS (
-          SELECT f.id,f.course_id,f.student_id,f.stage,f.version,f.status,f.submitted_at,f.returned_at,f.returned_by,f.return_reason,c.title course_title,c.status course_status,c.course_role,u.display_name student_name,u.student_number
+          SELECT f.id,f.course_id,f.student_id,f.stage,f.version,f.status,f.submitted_at,f.returned_at,f.returned_by,f.return_reason,c.title course_title,c.status course_status,c.course_role,u.display_name student_name,u.student_number,NULL::uuid assignment_id
           FROM case_eligible c JOIN case_formal_submissions f ON f.course_id=c.id JOIN app_users u ON u.id=f.student_id
           WHERE c.course_role<>'student' OR f.student_id=$1
         ), case_packages AS (
-          SELECT f.id,f.course_id,f.student_id,f.version,f.status,f.submitted_at,f.returned_at,f.returned_by,f.return_reason,c.title course_title,c.status course_status,c.course_role,u.display_name student_name,u.student_number
+          SELECT f.id,f.course_id,f.student_id,f.version,f.status,f.submitted_at,f.returned_at,f.returned_by,f.return_reason,c.title course_title,c.status course_status,c.course_role,u.display_name student_name,u.student_number,f.assignment_id
           FROM case_eligible c JOIN case_formal_packages f ON f.course_id=c.id JOIN app_users u ON u.id=f.student_id
           WHERE c.course_role<>'student' OR f.student_id=$1
         )
@@ -63,17 +63,17 @@ public static class CaseDashboardProjection
           SELECT 'submission:'||f.id event_key,f.id source_id,f.id submission_id,f.course_id,f.course_title,
             f.student_id,f.student_name,f.student_number,f.stage,f.version,f.course_role,
             CASE WHEN f.version=1 THEN 'submitted' ELSE 'resubmitted' END event_type,
-            'submitted' status,f.submitted_at occurred_at,NULL::text reviewer_name,NULL::text return_reason,false is_package
+            'submitted' status,f.submitted_at occurred_at,NULL::text reviewer_name,NULL::text return_reason,false is_package,f.assignment_id
           FROM case_formals f
           UNION ALL
           SELECT 'review:'||e.id,e.id,f.id,f.course_id,f.course_title,f.student_id,f.student_name,f.student_number,
             f.stage,f.version,f.course_role,e.action,e.action,e.created_at,r.display_name,
-            CASE WHEN e.action='returned' THEN e.comment ELSE NULL END,false
+            CASE WHEN e.action='returned' THEN e.comment ELSE NULL END,false,f.assignment_id
           FROM case_formals f JOIN case_formal_review_events e ON e.submission_id=f.id
           JOIN app_users r ON r.id=e.reviewer_id WHERE e.action IN ('accepted','returned')
           UNION ALL
           SELECT 'legacy-return:'||f.id,f.id,f.id,f.course_id,f.course_title,f.student_id,f.student_name,f.student_number,
-            f.stage,f.version,f.course_role,'returned','returned',f.returned_at,r.display_name,f.return_reason,false
+            f.stage,f.version,f.course_role,'returned','returned',f.returned_at,r.display_name,f.return_reason,false,f.assignment_id
           FROM case_formals f JOIN app_users r ON r.id=f.returned_by
           WHERE f.returned_at IS NOT NULL AND NOT EXISTS(
             SELECT 1 FROM case_formal_review_events e WHERE e.submission_id=f.id AND e.action='returned')
@@ -81,13 +81,13 @@ public static class CaseDashboardProjection
           SELECT 'package-submission:'||f.id,f.id,f.id,f.course_id,f.course_title,
             f.student_id,f.student_name,f.student_number,'all',f.version,f.course_role,
             CASE WHEN f.version=1 THEN 'submitted' ELSE 'resubmitted' END,
-            'submitted',f.submitted_at,NULL::text,NULL::text,true
+            'submitted',f.submitted_at,NULL::text,NULL::text,true,f.assignment_id
           FROM case_packages f
           UNION ALL
           SELECT 'package-review:'||e.id,e.id,f.id,f.course_id,f.course_title,
             f.student_id,f.student_name,f.student_number,'all',f.version,f.course_role,
             e.action,e.action,e.created_at,r.display_name,
-            CASE WHEN e.action='returned' THEN e.comment ELSE NULL END,true
+            CASE WHEN e.action='returned' THEN e.comment ELSE NULL END,true,f.assignment_id
           FROM case_packages f JOIN case_formal_package_reviews e ON e.package_id=f.id
           JOIN app_users r ON r.id=e.reviewer_id WHERE e.action IN ('accepted','returned')
         )
@@ -97,21 +97,21 @@ public static class CaseDashboardProjection
           SELECT 'package-task:'||f.id event_key,f.id source_id,f.id submission_id,f.course_id,f.course_title,
             f.student_id,f.student_name,f.student_number,'all'::text stage,f.version,f.course_role,
             CASE WHEN f.course_role='student' THEN 'revise' WHEN f.version=1 THEN 'submitted' ELSE 'resubmitted' END event_type,
-            f.status,COALESCE(f.returned_at,f.submitted_at) occurred_at,r.display_name reviewer_name,f.return_reason,true is_package
+            f.status,COALESCE(f.returned_at,f.submitted_at) occurred_at,r.display_name reviewer_name,f.return_reason,true is_package,f.assignment_id
           FROM case_packages f LEFT JOIN app_users r ON r.id=f.returned_by
           WHERE f.course_status='active' AND (f.course_role='student' AND f.status='returned' OR f.course_role<>'student' AND f.status='submitted')
-            AND NOT EXISTS(SELECT 1 FROM case_formal_packages n WHERE n.course_id=f.course_id AND n.student_id=f.student_id AND n.version>f.version)
+            AND NOT EXISTS(SELECT 1 FROM case_formal_packages n WHERE n.course_id=f.course_id AND n.student_id=f.student_id AND n.assignment_id IS NOT DISTINCT FROM f.assignment_id AND n.version>f.version)
         )
         """;
     // Alias x is shared by the standalone history, current tasks, and existing mixed portal feed.
     public const string Payload = """
         jsonb_build_object('id',x.event_key,'submissionId',x.submission_id,'eventType',x.event_type,'status',x.status,
-          'courseId',x.course_id,'courseTitle',x.course_title,'studentId',x.student_id,'studentName',x.student_name,
+          'assignmentId',x.assignment_id,'courseId',x.course_id,'courseTitle',x.course_title,'studentId',x.student_id,'studentName',x.student_name,
           'studentNumber',x.student_number,'stage',x.stage,'version',x.version,'occurredAt',x.occurred_at,
           'reviewerName',x.reviewer_name,'returnReason',x.return_reason,
           'isPackage',x.is_package,'packageId',CASE WHEN x.is_package THEN x.submission_id ELSE NULL END,'readOnly',NOT x.is_package,
           'url',CASE WHEN x.is_package THEN
-            '/courses/'||x.course_id||'?section=case-analysis&view=teaching&caseView=package&student='||x.student_id||'&package='||x.submission_id
+            '/courses/'||x.course_id||'?section=case-analysis&view=teaching&caseView=package&student='||x.student_id||'&package='||x.submission_id||CASE WHEN x.assignment_id IS NULL THEN '' ELSE '&assignment='||x.assignment_id END
           ELSE '/courses/'||x.course_id||'?section=case-analysis&view=teaching&caseView='||
             CASE WHEN x.course_role<>'student' THEN 'review' WHEN x.event_type='revise' THEN 'write' ELSE 'formal' END||
             '&student='||x.student_id||'&stage='||x.stage||'&submission='||x.submission_id END)

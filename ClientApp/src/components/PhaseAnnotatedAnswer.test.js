@@ -7,24 +7,42 @@ const content='  55歲 ADL😀\n'
 let wrapper
 const view=(props={})=>wrapper=mount(PhaseAnnotatedAnswer,{attachTo:document.body,props:{content,annotations,classifications,...props}})
 const marked=v=>v.findAll('[data-annotation-segment]').filter(span=>Boolean(span.attributes('data-underline-phases')))
+const selectMentionedPhases=async v=>{
+ await v.get('[data-annotation-mode="badges"]').trigger('click')
+ for(const button of v.findAll('[data-legend-phase]')){
+  await v.get(`[data-category-tab="${button.attributes('data-legend-phase')}"]`).trigger('click')
+  if(button.attributes('aria-pressed')!=='true')await button.trigger('click')
+ }
+}
 const sourceText=v=>{const copy=v.get('[data-annotated-text]').element.cloneNode(true);copy.querySelectorAll('.annotation-reference').forEach(badge=>badge.remove());return copy.textContent}
 afterEach(()=>wrapper?.unmount())
+it('keeps version coverage next to its stage heading in plain and classification modes without counting selected or inferred parent codes',async()=>{
+ const v=view({stage:'premorbid',hasFeedback:true})
+ const heading=v.get('[data-answer-stage-heading]'),badge=()=>heading.get('[data-classification-coverage="A"]')
+ expect(heading.text()).toContain('A 病前功能');expect(badge().text()).toBe('2/4');expect(badge().attributes('data-analysis-state')).toBe('analyzed')
+ expect(v.get('[data-coverage-explanation]').text()).toBe('AI 分類辨識涵蓋率，不代表正確率或作業成績。')
+ await v.get('[data-annotation-mode="badges"]').trigger('click');await v.get('[data-legend-code="A1"]').trigger('click')
+ expect(badge().text()).toBe('2/4');await v.get('[data-annotation-mode="underline"]').trigger('click');expect(badge().isVisible()).toBe(true);expect(badge().text()).toBe('2/4')
+ await v.setProps({annotations:[]});expect(badge().text()).toBe('0/4');expect(badge().attributes('data-analysis-state')).toBe('analyzed')
+ await v.setProps({hasFeedback:false});expect(badge().text()).toBe('尚未分析');expect(badge().attributes('data-analysis-state')).toBe('unanalyzed')
+})
 it('keeps ABCD tools inside the badge tab and closes category tooltips when returning to plain text',async()=>{
  const v=view(),panel=v.get('.annotation-panel'),tools=v.get('.category-sidebar'),plain=v.get('[data-annotation-mode="underline"]'),badges=v.get('[data-annotation-mode="badges"]')
  expect(panel.element.contains(tools.element)).toBe(true);expect(tools.isVisible()).toBe(false);expect(sourceText(v)).toBe(content)
+ expect(v.findAll('button').map(button=>button.text())).not.toContain('全部加上底線');expect(v.findAll('button').map(button=>button.text())).not.toContain('清除底線')
  await badges.trigger('click');expect(tools.isVisible()).toBe(true);expect(tools.find('.annotation-legend').isVisible()).toBe(true)
  expect(tools.attributes('aria-label')).toBe('作答分類標註');expect(tools.get('h3').text()).toBe('作答分類標註');expect(tools.get('.legend-hint').text().length).toBeLessThan(180)
  await v.get('[data-legend-code="A1a"]').trigger('mouseenter');expect(v.find('[data-category-definition-tip]').exists()).toBe(true)
  await plain.trigger('click');expect(tools.isVisible()).toBe(false);expect(v.find('[data-category-definition-tip],[data-tag-legend],[data-annotation-reference]').exists()).toBe(false);expect(sourceText(v)).toBe(content)
  await badges.trigger('click');expect(tools.isVisible()).toBe(true);expect(v.get('[data-legend-code="A1a"]').attributes('aria-pressed')).toBe('false')
- await v.get('[data-annotation-filter="hide-all"]').trigger('click');expect(tools.isVisible()).toBe(false);expect(document.activeElement).toBe(plain.element)
+ await badges.trigger('keydown',{key:'Home'});expect(tools.isVisible()).toBe(false);expect(document.activeElement).toBe(plain.element)
 })
 it('keeps original strictly plain and switches category selections into labeled badge mode',async()=>{
  const v=view();const plain=v.get('[data-annotation-mode="underline"]'),badges=v.get('[data-annotation-mode="badges"]')
  expect(v.get('[data-annotated-text]').element.textContent).toBe(content);expect(v.find('[data-annotation-segment],[data-annotation-reference]').exists()).toBe(false)
  await v.get('[data-legend-code="A1a"]').trigger('click');expect(badges.attributes('aria-selected')).toBe('true');expect(v.get('[data-legend-code="A1a"]').attributes('aria-pressed')).toBe('true');expect(v.get('[data-annotation-reference]').text()).toContain('A1a');expect(v.findAll('[data-underline-phases="A"]')).toHaveLength(1);expect(v.find('[data-annotation-segment][role="button"]').exists()).toBe(false)
  await plain.trigger('click');expect(v.get('[data-annotated-text]').element.textContent).toBe(content);expect(v.find('[data-annotation-segment],[data-annotation-reference]').exists()).toBe(false);expect(v.get('[data-legend-code="A1a"]').attributes('aria-pressed')).toBe('false')
- await v.get('[data-annotation-filter="show-all"]').trigger('click');expect(badges.attributes('aria-selected')).toBe('true');expect(v.findAll('[data-annotation-reference]')).toHaveLength(2);await v.get('[data-annotation-filter="hide-all"]').trigger('click');expect(plain.attributes('aria-selected')).toBe('true');expect(v.get('[data-annotated-text]').element.textContent).toBe(content);expect(v.find('[data-annotation-segment],[data-annotation-reference]').exists()).toBe(false)
+ await selectMentionedPhases(v);expect(badges.attributes('aria-selected')).toBe('true');expect(v.findAll('[data-annotation-reference]')).toHaveLength(2);await v.get('[data-annotation-mode="underline"]').trigger('click');expect(plain.attributes('aria-selected')).toBe('true');expect(v.get('[data-annotated-text]').element.textContent).toBe(content);expect(v.find('[data-annotation-segment],[data-annotation-reference]').exists()).toBe(false)
 })
 it('badges all mentioned phase letters and keeps the current stage independent of category browsing',async()=>{
  const text='55歲，肌力正常，與家人同住',facts=[['55歲','A1a'],['肌力正常','C2'],['與家人同住','D3']]
@@ -102,7 +120,7 @@ it('groups only identical complete code sets and deduplicates quote occurrences 
   quote('full',0,text.length,['A1a','C5']),quote('full-duplicate',0,text.length,['C5','A1a']),
   quote('part',12,14,['C5','A1a']),quote('repeated',15,17,['A1a','C5']),quote('subset',12,14,['C5'])
  ].map(annotation=>Object.freeze({...annotation,codes:Object.freeze(annotation.codes)}))),snapshot=JSON.stringify(coded)
- const v=view({content:text,annotations:coded});await v.get('[data-annotation-filter="show-all"]').trigger('click');await v.get('[data-annotation-reference]').trigger('click')
+ const v=view({content:text,annotations:coded});await selectMentionedPhases(v);await v.get('[data-annotation-reference]').trigger('click')
  const legend=v.get('[data-tag-legend]'),cards=legend.findAll('.tooltip-annotation');expect(cards).toHaveLength(2)
  expect(cards[0].findAll('blockquote').map(quote=>quote.text())).toEqual([text,'相同','相同']);expect(cards[0].findAll('.tooltip-code')).toHaveLength(2);expect(cards[1].get('.tooltip-code').text()).toContain('C5')
  expect(legend.text()).toContain(explanation);expect(legend.find('img').exists()).toBe(false);expect(legend.find('script').exists()).toBe(false);expect(JSON.stringify(coded)).toBe(snapshot)
@@ -128,8 +146,8 @@ it('starts with no underlines or invisible annotation interaction and selects mu
  expect(v.findAll('[data-annotation-segment]').map(span=>span.text())).toEqual(['55歲','ADL']);expect(v.get('[data-legend-code="A1a"]').attributes('aria-pressed')).toBe('true');expect(v.get('[data-legend-code="C5"]').attributes('aria-pressed')).toBe('true')
  expect(v.find('.annotation-emphasized').exists()).toBe(false);expect(v.find('.annotation-muted').exists()).toBe(false)
  await v.get('[data-legend-code="A1a"]').trigger('click');expect(marked(v).map(span=>span.text())).toEqual(['ADL'])
- await v.get('[data-annotation-filter="hide-all"]').trigger('click');expect(v.find('[data-annotation-segment]').exists()).toBe(false)
- await v.get('[data-annotation-filter="show-all"]').trigger('click');expect(v.findAll('[data-annotation-segment]')).toHaveLength(2)
+ await v.get('[data-annotation-mode="underline"]').trigger('click');expect(v.find('[data-annotation-segment]').exists()).toBe(false)
+ await selectMentionedPhases(v);expect(v.findAll('[data-annotation-segment]')).toHaveLength(2)
 })
 it('toggles mentioned ABCD and parent codes together while allowing child deselection',async()=>{
  const v=view();await v.get('[data-legend-phase="A"]').trigger('click')
@@ -166,7 +184,7 @@ it('merges consecutive identical badges at the end of each run and keeps interve
  await badges[0].trigger('click');const legend=v.get('[data-tag-legend]');expect(legend.text()).toContain('原始說明0');expect(legend.text()).toContain('原始說明1');expect(legend.text()).toContain('原始說明2');expect(legend.text()).toContain('有待查證');expect(legend.text()).not.toContain('原始說明3');expect(legend.get('[data-legend-entries]').findAll('.tooltip-annotation')).toHaveLength(3);expect(legend.text()).toContain('已合併 3 個連續片段')
  await badges[0].trigger('mouseleave');expect(v.findAll('[data-annotation-segment]').every(span=>span.element.style.backgroundImage==='')).toBe(true);expect(v.find('[data-tag-legend]').exists()).toBe(true)
  const original=v.get('[data-annotated-text]').element.cloneNode(true);original.querySelectorAll('.annotation-reference').forEach(b=>b.remove());expect(original.textContent).toBe(text)
- await v.get('[data-annotation-mode="underline"]').trigger('click');await v.get('[data-annotation-filter="show-all"]').trigger('click');expect(v.findAll('[data-annotation-segment]')).toHaveLength(5);expect(sourceText(v)).toBe(text);expect(coded).toHaveLength(5)
+ await v.get('[data-annotation-mode="underline"]').trigger('click');await selectMentionedPhases(v);expect(v.findAll('[data-annotation-segment]')).toHaveLength(5);expect(sourceText(v)).toBe(text);expect(coded).toHaveLength(5)
 })
 it('keeps overlapping Unicode evidence immutable while stacking only independently selected phase strokes',async()=>{
  const text='😀年齡與功能。',coded=Object.freeze([
@@ -188,7 +206,7 @@ it('shows a decorative badge example and clears selected underlines when choosin
  expect(v.find('[data-annotation-segment]').exists()).toBe(false);expect(sourceText(v)).toBe(content)
  await v.get('[data-legend-code="C5"]').trigger('click');await badges.trigger('click');expect(v.findAll('[data-underline-phases="C"]')).toHaveLength(1)
  await plain.trigger('click');expect(v.find('[data-annotation-reference]').exists()).toBe(false);expect(v.findAll('[data-underline-phases="C"]')).toHaveLength(0)
- await v.get('[data-annotation-filter="hide-all"]').trigger('click');expect(v.find('[data-annotation-segment]').exists()).toBe(false);expect(sourceText(v)).toBe(content)
+ await v.get('[data-annotation-mode="underline"]').trigger('click');expect(v.find('[data-annotation-segment]').exists()).toBe(false);expect(sourceText(v)).toBe(content)
 })
 it('underlines only selected code matches in badge mode without boxes, preserving mixed-code badges and toggle reset',async()=>{
  const facts=[['意識清楚',['C1']],['肌力四分',['C2']],['綜合描述',['C1','A1a']]],text=facts.map(([value])=>value).join('，')
@@ -234,15 +252,15 @@ it('switches to inline code references with safe original text and keyboard/touc
 it('separates adjacent codes of the same phase without changing the text or breaking identical-code continuity',async()=>{
  const text='受傷資訊病況嚴重程度',boundary=4
  const v=view({content:text,stage:'illnessCourse',classifications:[{code:'B1',label:'受傷資訊',phase:'B'},{code:'B2',label:'疾病嚴重度',phase:'B'}],annotations:[{...annotations[0],start:0,end:boundary,text:text.slice(0,boundary),codes:['B1']},{...annotations[1],start:boundary,end:text.length,text:text.slice(boundary),codes:['B2']}]})
- expect(sourceText(v)).toBe(text);await v.get('[data-annotation-filter="show-all"]').trigger('click')
+ expect(sourceText(v)).toBe(text);await selectMentionedPhases(v)
  const spans=v.findAll('[data-annotation-segment]');expect(spans).toHaveLength(2)
  expect(spans[0].element.style.backgroundSize).toBe('calc(100% - 3px) 2px');expect(spans[1].element.style.backgroundPosition).toContain('3px')
  await v.findAll('[data-annotation-reference]')[1].trigger('focus');expect(v.get('[role="tooltip"]').text()).toBe('點選開啟分類說明');await v.findAll('[data-annotation-reference]')[1].trigger('click');expect(v.get('[data-tag-legend]').text()).toContain('B2 — 疾病嚴重度')
  await v.setProps({annotations:[{...annotations[0],start:0,end:boundary,text:text.slice(0,boundary),codes:['B1']},{...annotations[1],start:boundary,end:text.length,text:text.slice(boundary),codes:['B1']}]})
- await v.get('[data-annotation-filter="show-all"]').trigger('click');expect(v.findAll('[data-annotation-segment]').every(span=>span.element.style.backgroundSize==='calc(100% - 0px) 2px')).toBe(true)
+ await selectMentionedPhases(v);expect(v.findAll('[data-annotation-segment]').every(span=>span.element.style.backgroundSize==='calc(100% - 0px) 2px')).toBe(true)
 })
 it('renders the original read-only answer with short hover hints and a safe detailed legend on keyboard activation',async()=>{
- const v=view();await v.get('[data-annotation-filter="show-all"]').trigger('click');expect(sourceText(v)).toBe(content);expect(v.find('textarea').exists()).toBe(false)
+ const v=view();await selectMentionedPhases(v);expect(sourceText(v)).toBe(content);expect(v.find('textarea').exists()).toBe(false)
  const trigger=v.get('[data-annotation-reference]');await trigger.trigger('mouseenter');expect(v.get('[role="tooltip"]').text()).toBe('點選開啟分類說明');expect(v.find('[data-tag-legend]').exists()).toBe(false)
  expect(v.text()).toContain('分類辨識不代表臨床正確');await trigger.trigger('focus');expect(trigger.attributes('aria-describedby')).toBe(v.get('[role="tooltip"]').attributes('id'))
  await trigger.trigger('click');const legend=v.get('[data-tag-legend]');expect(legend.text()).toContain('A1a — 年齡');expect(legend.text()).toContain('A1b — 性別');expect(legend.text()).toContain('有待查證');expect(legend.text()).toContain('年齡描述 <img src=x>');expect(v.find('img').exists()).toBe(false)
@@ -300,21 +318,21 @@ it('keeps a focused definition readable when the pointer leaves its scroll area'
  document.body.focus();tip.element.blur();await v.vm.$nextTick();expect(v.find('[data-category-definition-tip]').exists()).toBe(false)
 })
 it('moves keyboard inspection to the next segment after a pinned legend and opens only its clicked details',async()=>{
- const v=view();await v.get('[data-annotation-filter="show-all"]').trigger('click');const triggers=v.findAll('[data-annotation-reference]');await triggers[0].trigger('click');expect(v.get('[data-tag-legend]').text()).toContain('A1a — 年齡')
+ const v=view();await selectMentionedPhases(v);const triggers=v.findAll('[data-annotation-reference]');await triggers[0].trigger('click');expect(v.get('[data-tag-legend]').text()).toContain('A1a — 年齡')
  triggers[1].element.focus();await v.vm.$nextTick();expect(v.get('[role="tooltip"]').text()).toBe('點選開啟分類說明');expect(v.find('[data-tag-legend]').exists()).toBe(false)
  await triggers[1].trigger('click');expect(v.get('[data-tag-legend]').text()).toContain('C5 — 日常生活活動');expect(v.get('[data-tag-legend]').text()).toContain('階段可能不符');expect(v.get('[data-tag-legend]').text()).not.toContain('A1a — 年齡')
 })
 it('keeps keyboard tooltip visible during browser focus scrolling',async()=>{
- const v=view();await v.get('[data-annotation-filter="show-all"]').trigger('click');await v.get('[data-annotation-reference]').trigger('focus');document.body.dispatchEvent(new Event('scroll'));await v.vm.$nextTick();expect(v.find('[role="tooltip"]').exists()).toBe(true)
+ const v=view();await selectMentionedPhases(v);await v.get('[data-annotation-reference]').trigger('focus');document.body.dispatchEvent(new Event('scroll'));await v.vm.$nextTick();expect(v.find('[role="tooltip"]').exists()).toBe(true)
 })
 it('underlines every classified phase without recoloring the original while preserving current-stage and mixed-code caveats',async()=>{
  const v=view({stage:'functionalAssessment',annotations:[...annotations,{...annotations[0],annotationId:'mixed',codes:['C5'],status:'unverified'}]})
- await v.get('[data-annotation-filter="show-all"]').trigger('click');const [mixed,current]=v.findAll('[data-annotation-segment]')
+ await selectMentionedPhases(v);const [mixed,current]=v.findAll('[data-annotation-segment]')
  expect(mixed.attributes('data-current-phase')).toBe('C');expect(mixed.attributes('data-underline-phases')).toBe('A C')
  expect(mixed.element.style.backgroundImage.match(/linear-gradient/g)).toHaveLength(2);expect(mixed.element.style.color).toBe('');expect(mixed.element.style.getPropertyValue('--annotation-highlight')).toBe('')
  expect(current.attributes('data-current-phase')).toBe('C');expect(current.attributes('data-underline-phases')).toBe('C');expect(current.element.style.backgroundImage).toContain('linear-gradient')
  await v.get('[data-annotation-reference]').trigger('focus');expect(v.get('[role="tooltip"]').text()).toBe('點選開啟分類說明');await v.get('[data-annotation-reference]').trigger('click');expect(v.get('[data-tag-legend]').text()).toContain('目前階段相符不代表臨床正確');expect(v.get('[data-tag-legend]').text()).toContain('有待查證')
  await v.get('[data-annotation-mode="badges"]').trigger('click');expect(v.get('[data-annotation-reference]').findAll('[data-reference-phase]').map(code=>code.attributes('data-reference-phase'))).toEqual(['A','A','C']);await v.get('[data-annotation-mode="underline"]').trigger('click')
  expect(v.text()).toContain('目前階段：C 功能評估結果');expect(v.text()).toContain('原文以純文字呈現')
- await v.setProps({stage:'raw'});await v.get('[data-annotation-filter="show-all"]').trigger('click');expect(v.get('[data-annotation-segment]').attributes('data-current-phase')).toBe('');expect(v.get('[data-annotation-segment]').attributes('data-underline-phases')).toBe('A C')
+ await v.setProps({stage:'raw'});await selectMentionedPhases(v);expect(v.get('[data-annotation-segment]').attributes('data-current-phase')).toBe('');expect(v.get('[data-annotation-segment]').attributes('data-underline-phases')).toBe('A C')
 })

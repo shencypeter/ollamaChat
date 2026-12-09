@@ -1,13 +1,15 @@
 <script setup>
 import {computed,onBeforeUnmount,onMounted,ref,watch} from 'vue'
-import {api} from '../api'
+import {api as requestApi} from '../api'
+import {withAssignment} from '../utils/caseAssignmentScope'
 import {auth} from '../composables/auth'
 import {experience} from '../composables/experience'
 import PhaseAnnotatedAnswer from './PhaseAnnotatedAnswer.vue'
 import CaseClassificationDefinitions from './CaseClassificationDefinitions.vue'
 import AnswerRevisionDiff from './AnswerRevisionDiff.vue'
 import CaseFormalRoster from './CaseFormalRoster.vue'
-const props=defineProps({course:{type:Object,required:true},config:{type:Object,required:true},stage:{type:String,required:true},selectedRound:Object,selectedNumber:Number,initialSubmissionId:{type:String,default:''},historyOnly:Boolean,readOnly:Boolean,draft:{type:String,default:''},busy:Boolean,review:Boolean,studentId:{type:String,default:''}})
+const props=defineProps({course:{type:Object,required:true},assignmentId:String,config:{type:Object,required:true},stage:{type:String,required:true},selectedRound:Object,selectedNumber:Number,initialSubmissionId:{type:String,default:''},historyOnly:Boolean,readOnly:Boolean,draft:{type:String,default:''},busy:Boolean,review:Boolean,studentId:{type:String,default:''}})
+function api(path,options){return requestApi(withAssignment(path,props.assignmentId),options)}
 const emit=defineEmits(['loaded','ready','select-student'])
 const envelope=ref({submissions:[],assignments:[]}),loading=ref(false),loaded=ref(false),saving=ref(false),error=ref(''),targetError=ref(false),selectedId=ref(''),rosterStudent=ref(''),assignmentId=ref(''),reason=ref(''),displayMode=ref('underline')
 let generation=0,controller,request=null,destroyed=false
@@ -66,7 +68,7 @@ async function saveReview(acceptVersion=false){
  catch(e){if(!destroyed&&g===generation&&e.name!=='AbortError')error.value=e.message||'審閱儲存失敗，請重試。'}finally{if(!destroyed&&g===generation)saving.value=false}
 }
 watch(loaded,value=>emit('ready',value),{immediate:true,flush:'sync'})
-watch(()=>[props.course.id,props.course.courseRole,auth.user?.id,experience.student,props.review,canRead.value],()=>{saving.value=false;reason.value='';void load()},{immediate:true})
+watch(()=>[props.course.id,props.assignmentId,props.course.courseRole,auth.user?.id,experience.student,props.review,canRead.value],()=>{saving.value=false;reason.value='';void load()},{immediate:true,flush:'sync'})
 watch(()=>props.selectedRound?.id,()=>{request=null})
 watch(()=>[props.stage,props.studentId],()=>{selectedId.value='';targetError.value=false;reason.value='';request=null})
 function forget(){generation++;controller?.abort();loaded.value=false;loading.value=false;saving.value=false;request=null;reason.value='';accept({})}
@@ -101,7 +103,7 @@ onBeforeUnmount(()=>{destroyed=true;generation++;controller?.abort();window.remo
    <h4>{{date(selected.submittedAt)}}</h4>
    <p class="muted">第 {{selected.version}} 版 · {{statusLabel(selected.status)}}</p>
    <p v-if="selected.status==='returned'" class="return-reason">退回時間：{{date(selected.returnedAt)}}<br>退回原因：{{selected.returnReason}}</p>
-   <details :open="review||historyOnly"><summary>查看正式作答與 AI 回饋</summary><PhaseAnnotatedAnswer v-model:display-mode="displayMode" :content="selected.answer" :stage="stage" :annotations="selected.annotations||[]" :classifications="classifications"/><CaseClassificationDefinitions v-if="staff" :classifications="classifications"/><div class="formal-feedback"><h4>AI 助教回饋</h4><p>{{selected.feedback}}</p></div></details>
+   <details :open="review||historyOnly"><summary>查看正式作答與 AI 回饋</summary><PhaseAnnotatedAnswer v-model:display-mode="displayMode" :content="selected.answer" :stage="stage" has-feedback :annotations="selected.annotations||[]" :classifications="classifications"/><CaseClassificationDefinitions v-if="staff" :classifications="classifications"/><div class="formal-feedback"><h4>AI 回饋</h4><p>{{selected.feedback}}</p></div></details>
    <section v-if="selected.reviews?.length" class="formal-review-history" aria-label="教師評語與處理紀錄"><h4>教師評語與處理紀錄</h4><article v-for="event in selected.reviews" :key="event.id" class="formal-review-event"><strong>{{reviewLabel(event.action)}}</strong><small class="muted">{{event.reviewerName}} · {{date(event.createdAt)}}</small><p v-if="event.comment">{{event.comment}}</p></article></section>
    <div v-if="canWriteReview" class="return-editor"><label>教師評語<textarea v-model="reason" rows="3" maxlength="2000" :disabled="saving"/></label><p class="field-hint">可單獨儲存評語；確認完成時評語可留白；此操作不代表評分合格，也不會自動公布成績。退回修改時必須填寫原因。</p><div class="formal-review-actions"><button type="button" class="button secondary" data-action="save-formal-comment" :disabled="saving||!reason.trim()" @click="saveReview(false)">儲存評語</button><button v-if="canAccept" type="button" class="button primary" data-action="accept-formal" :disabled="saving" @click="saveReview(true)">確認完成</button><button v-if="canReturn" type="button" class="button secondary" data-action="return-formal" :disabled="saving||!reason.trim()" @click="returnSubmission">退回修改</button></div></div>
   </article>

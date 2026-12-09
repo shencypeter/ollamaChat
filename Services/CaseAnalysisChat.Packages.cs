@@ -20,9 +20,9 @@ public sealed partial class CaseAnalysisChat
         await using(var cmd=new NpgsqlCommand("""
             SELECT p.id,p.student_id,u.display_name,p.version,p.status,p.submitted_at,p.returned_at,p.return_reason
             FROM case_formal_packages p JOIN app_users u ON u.id=p.student_id
-            WHERE p.course_id=$1 AND ($2 OR p.student_id=$3) ORDER BY p.submitted_at DESC,p.version DESC,p.id
+            WHERE p.course_id=$1 AND ($2 OR p.student_id=$3) AND p.assignment_id IS NOT DISTINCT FROM @caseAssignment ORDER BY p.submitted_at DESC,p.version DESC,p.id
             """,conn))
-        {Add(cmd,course,staff,actor);await using var row=await cmd.ExecuteReaderAsync(ct);while(await row.ReadAsync(ct))packages.Add(new(row.GetGuid(0),course,row.GetGuid(1),row.GetString(2),row.GetInt32(3),row.GetString(4),row.GetFieldValue<DateTimeOffset>(5),row.IsDBNull(6)?null:row.GetFieldValue<DateTimeOffset>(6),row.IsDBNull(7)?null:row.GetString(7),[],[]));}
+        {Scoped(cmd,course,staff,actor);await using var row=await cmd.ExecuteReaderAsync(ct);while(await row.ReadAsync(ct))packages.Add(new(row.GetGuid(0),course,row.GetGuid(1),row.GetString(2),row.GetInt32(3),row.GetString(4),row.GetFieldValue<DateTimeOffset>(5),row.IsDBNull(6)?null:row.GetFieldValue<DateTimeOffset>(6),row.IsDBNull(7)?null:row.GetString(7),[],[]));}
         var stages=new Dictionary<Guid,List<CaseFormalPackageStage>>();var reviews=new Dictionary<Guid,List<CaseFormalReviewEvent>>();
         if(packages.Count>0){
             var ids=packages.Select(p=>p.Id).ToArray();
@@ -59,18 +59,18 @@ public sealed partial class CaseAnalysisChat
                 SELECT u.id,u.display_name,u.student_number,
                   EXISTS(SELECT 1 FROM course_members m WHERE m.course_id=$1 AND m.user_id=u.id AND m.course_role='student' AND m.status='active') AS enrolled
                 FROM app_users u WHERE EXISTS(SELECT 1 FROM course_members m WHERE m.course_id=$1 AND m.user_id=u.id AND m.course_role='student' AND m.status='active')
-                  OR EXISTS(SELECT 1 FROM case_formal_packages p WHERE p.course_id=$1 AND p.student_id=u.id)
-                  OR EXISTS(SELECT 1 FROM case_formal_submissions f WHERE f.course_id=$1 AND f.student_id=u.id)
+                  OR EXISTS(SELECT 1 FROM case_formal_packages p WHERE p.course_id=$1 AND p.student_id=u.id AND p.assignment_id IS NOT DISTINCT FROM @caseAssignment)
+                  OR EXISTS(SELECT 1 FROM case_formal_submissions f WHERE f.course_id=$1 AND f.student_id=u.id AND @caseAssignment IS NULL)
                 ORDER BY enrolled DESC,u.student_number NULLS LAST,u.display_name,u.id
                 """,conn);
-            Add(cmd,course);await using var row=await cmd.ExecuteReaderAsync(ct);while(await row.ReadAsync(ct))students.Add(new(row.GetGuid(0),row.GetString(1),row.IsDBNull(2)?null:row.GetString(2),row.GetBoolean(3)));
+            Scoped(cmd,course);await using var row=await cmd.ExecuteReaderAsync(ct);while(await row.ReadAsync(ct))students.Add(new(row.GetGuid(0),row.GetString(1),row.IsDBNull(2)?null:row.GetString(2),row.GetBoolean(3)));
         }else latest=await LatestPackageSources(conn,course,actor,ct);
         await tx.CommitAsync(ct);return new(packages,students,[],latest);
     }
 
     // The rank is identical to stage history: rank all original attempts first, then skip trash.
     // Eligibility is checked AFTER choosing the newest visible attempt; failed/pending never fall back silently.
-    private static async Task<IReadOnlyList<CaseFormalPackageLatest>> LatestPackageSources(NpgsqlConnection conn,Guid course,Guid student,CancellationToken ct)
+    private async Task<IReadOnlyList<CaseFormalPackageLatest>> LatestPackageSources(NpgsqlConnection conn,Guid course,Guid student,CancellationToken ct)
     {
         var result=new List<CaseFormalPackageLatest>();
         await using var cmd=new NpgsqlCommand("""
@@ -78,7 +78,7 @@ public sealed partial class CaseAnalysisChat
               SELECT s.stage,m.id,m.session_id,m.created_at,m.content,m.response_status,m.trashed_at,
                 row_number() OVER(PARTITION BY s.stage ORDER BY m.created_at,s.started_at,s.id DESC,m.sequence_number,m.id)::int AS n
               FROM case_analysis_sessions s JOIN case_analysis_messages m ON m.session_id=s.id AND m.role='user'
-              WHERE s.course_id=$1 AND s.student_id=$2 AND NOT s.is_practice AND s.stage=ANY($3)
+              WHERE s.course_id=$1 AND s.student_id=$2 AND NOT s.is_practice AND s.stage=ANY($3) AND s.assignment_id IS NOT DISTINCT FROM @caseAssignment
             ), latest AS (
               SELECT DISTINCT ON(stage) * FROM ranked WHERE trashed_at IS NULL ORDER BY stage,n DESC
             )
@@ -86,7 +86,7 @@ public sealed partial class CaseAnalysisChat
               AND EXISTS(SELECT 1 FROM case_analysis_messages a WHERE a.in_reply_to=r.id AND a.session_id=r.session_id AND a.role='assistant')
             FROM latest r
             """,conn);
-        Add(cmd,course,student,PackageStages);await using var row=await cmd.ExecuteReaderAsync(ct);
+        Scoped(cmd,course,student,PackageStages);await using var row=await cmd.ExecuteReaderAsync(ct);
         while(await row.ReadAsync(ct))result.Add(new(row.GetString(0),row.GetGuid(1),row.GetInt32(2),row.GetFieldValue<DateTimeOffset>(3),row.GetString(4),row.GetString(5),row.GetBoolean(6)));
         return result.OrderBy(s=>Array.IndexOf(PackageStages,s.Stage)).ToArray();
     }
@@ -101,15 +101,15 @@ public sealed partial class CaseAnalysisChat
               COALESCE(a.rule_version,0),COALESCE(a.rule_snapshot,$4::jsonb)
             FROM case_analysis_messages m JOIN case_analysis_sessions s ON s.id=m.session_id
               JOIN case_analysis_messages a ON a.in_reply_to=m.id AND a.session_id=s.id AND a.role='assistant'
-            WHERE m.id=$1 AND s.course_id=$2 AND s.student_id=$3 AND NOT s.is_practice
+            WHERE m.id=$1 AND s.course_id=$2 AND s.student_id=$3 AND NOT s.is_practice AND s.assignment_id IS NOT DISTINCT FROM @caseAssignment
               AND m.role='user' AND m.response_status='completed' AND m.trashed_at IS NULL
             """,conn);
-        Add(cmd,message,course,actor,JsonSerializer.Serialize(CaseClassificationRules.Defaults,PerformanceJson));
+        Scoped(cmd,message,course,actor,JsonSerializer.Serialize(CaseClassificationRules.Defaults,PerformanceJson));
         CaseFormalPackageStage result;await using(var row=await cmd.ExecuteReaderAsync(ct)){if(!await row.ReadAsync(ct))throw new CaseChatException(404,"找不到可選擇的本人已完成作答。");result=PackageStage(row);}
         await tx.CommitAsync(ct);return result;
     }
-    private static async Task LockPackage(NpgsqlConnection conn,Guid course,Guid student,CancellationToken ct)
-    {await using var cmd=new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended($1,741027045))",conn);Add(cmd,$"case-package:{course}:{student}");await cmd.ExecuteNonQueryAsync(ct);}
+    private async Task LockPackage(NpgsqlConnection conn,Guid course,Guid student,CancellationToken ct)
+    {await using var cmd=new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended($1,741027045))",conn);Add(cmd,ScopeLock($"case-package:{course}:{student}"));await cmd.ExecuteNonQueryAsync(ct);}
     private static async Task PackageAudit(NpgsqlConnection conn,Guid course,Guid actor,Guid id,string action,int version,CancellationToken ct)
     {await using var cmd=new NpgsqlCommand("INSERT INTO audit_events(actor_user_id,entity_type,entity_id,action,metadata) VALUES($1,'courses',$2,$3,jsonb_build_object('packageId',$4::text,'version',$5::int))",conn);Add(cmd,actor,course,action,id.ToString(),version);await cmd.ExecuteNonQueryAsync(ct);}
 }

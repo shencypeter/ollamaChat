@@ -28,7 +28,7 @@ it('protects all immutable package source revisions from deletion alongside lega
 })
 const empty=()=>({sessions:[],activeSessionId:null})
 let wrappers=[],rawId,rawMessages,history,config
-function view(attach=false,role='teacher',navigation={},engineering=!config.canReview&&config.canReviewFormal===undefined){const v=mount(CaseAnalysisChat,{attachTo:attach?document.body:undefined,props:{course:{id:'c',courseRole:role},navigation,engineering:engineering&&role!=='student'}});wrappers.push(v);return v}
+function view(attach=false,role='teacher',navigation={},engineering=!config.canReview&&config.canReviewFormal===undefined){const v=mount(CaseAnalysisChat,{global:{stubs:{RouterLink:{template:'<a><slot/></a>'}}},attachTo:attach?document.body:undefined,props:{course:{id:'c',courseRole:role},navigation,engineering:engineering&&role!=='student'}});wrappers.push(v);return v}
 async function enterPractice(v,raw=false){const students=v.find('[data-teacher-workspace="students"]');if(!students.exists()||students.attributes('aria-selected')!=='true')return;await v.get('[data-teacher-workspace="practice"]').trigger('click');await flushPromises();if(raw){await v.get('[data-mode="raw"]').trigger('click');await flushPromises()}}
 async function mode(v,key){await enterPractice(v);if(key!=='raw'&&!v.find('[data-phase-navigation]').exists()){await v.get(`[data-workspace-tab="${!config.canChat||history.sessions?.some(s=>s.messages?.some(m=>m.role==='user'))?'view':'write'}"]`).trigger('click');await flushPromises();if(!v.find('[data-phase-navigation]').exists())return}await v.get(`[data-mode="${key}"]`).trigger('click');await flushPromises()}
 async function chooseRound(v,id){await v.get('[data-workspace-tab="view"]').trigger('click');await v.get(`[data-round="${id}"]`).trigger('click')}
@@ -50,7 +50,7 @@ beforeEach(()=>{
  rawId=0;rawMessages=[];history=empty();config={enabled:true,canChat:true,canReview:false,canUseTesting:true,isPractice:false,modelName:'test-model',maximumMessageCharacters:8000,stages}
  vi.spyOn(window,'confirm').mockReturnValue(true)
  api.mockReset().mockImplementation(async(p,o)=>{
-  if(p===base)return config
+  if(p===base+'/assignments')return {assignments:[]};if(p===base)return config
   if(p===base+'/raw/sessions'){rawMessages=[];return {id:'raw-'+(++rawId)}}
   if(p.endsWith('/messages')&&p.includes('/raw/')){rawMessages.push({role:'user',content:o.body.content},{role:'assistant',content:'回覆 '+o.body.content});return {sessionId:'raw-'+rawId,messages:[...rawMessages],modelName:'test-model'}}
   if(o?.method==='DELETE')return null
@@ -204,7 +204,7 @@ it.each(['teacher','student'])('lists all course category definitions after the 
 it('places writing and feedback above their phase tabs and keeps Raw as an isolated top-level workspace',async()=>{
  const v=view(true);await flushPromises()
  const primary=v.get('[data-workspace-navigation]')
- expect(primary.findAll('[role="tab"]').map(item=>item.text())).toEqual(['作答','回饋','模型測試'])
+ expect(primary.findAll('[role="tab"]').map(item=>item.text())).toEqual(['作答','歷史','模型測試'])
  expect(v.find('[data-phase-navigation]').exists()).toBe(false)
  await primary.get('[data-workspace-tab="write"]').trigger('click');await flushPromises()
  expect(v.get('[data-phase-navigation]').findAll('[role="tab"]').map(item=>item.attributes('aria-label'))).toEqual(stages.map(item=>item.label))
@@ -226,7 +226,7 @@ it('separates writing and feedback tabs while preserving drafts and existing for
  await v.get('textarea').setValue('保留目前草稿')
  await reading.trigger('click');expect(v.get('textarea').element.value).toBe('保留目前草稿');expect(v.get('.chat-log').isVisible()).toBe(true);expect(v.findComponent(CaseFormalSubmissions).exists()).toBe(false)
  await reading.trigger('keydown',{key:'ArrowLeft'});expect(reading.attributes('aria-selected')).toBe('true');await writing.trigger('click');expect(writing.attributes('aria-selected')).toBe('true');expect(document.activeElement).toBe(writing.element);expect(v.get('textarea').element.value).toBe('保留目前草稿');expect(api.mock.calls.length).toBe(requests)
- expect(v.get('form').text()).toContain('A 病前功能');expect(v.get('form').text()).toContain('取得 AI 助教回饋')
+ expect(v.get('form').text()).toContain('A 病前功能');expect(v.get('form').text()).toContain('取得 AI 回饋')
  expect(v.get('[data-round="u3"] strong').text()).toBe('#3')
  expect(v.get('[data-round="u3"] small').text()).toBe(new Date('2026-11-20T03:00:00Z').toLocaleString('zh-TW'))
  expect(v.find('[role="combobox"][aria-label="分析版本"]').exists()).toBe(false)
@@ -261,7 +261,7 @@ it('numbers attempts by recorded date across sessions while retaining immutable 
  expect(v.text()).toContain('第 7 版')
 })
 it.each(['teacher','ta','student'])('shows course rules maintenance only to an explicitly authorized course teacher (%s)',async role=>{
- config.canMaintainRules=true;config.canReview=role!=='student';const v=mount(CaseAnalysisChat,{props:{course:{id:'c',courseRole:role}}});wrappers.push(v);await flushPromises();await mode(v,'premorbid')
+ config.canMaintainRules=true;config.canReview=role!=='student';const v=mount(CaseAnalysisChat,{global:{stubs:{RouterLink:{template:'<a><slot/></a>'}}},props:{course:{id:'c',courseRole:role}}});wrappers.push(v);await flushPromises();await mode(v,'premorbid')
  expect(v.find('[data-case-rules-editor]').exists()).toBe(role==='teacher')
 })
 const capture=text=>({promptVersion:'captured-v3',requests:[{purpose:'feedback',url:'http://model.test/api/chat',payload:{model:'captured-model',messages:[{role:'system',content:'實際系統提示'},{role:'user',content:text}],format:{type:'object'},options:{temperature:0.2}}}]})
@@ -357,7 +357,7 @@ it('uses side diagnostic icons with model tooltips and hides the assistant model
 function enableModelSelection(){config.canReview=true;config.canChooseModel=true;config.modelProfiles=modelProfiles;config.defaultModelProfile='qwen25-omni'}
 it.each(['teacher','ta','student','preview','disabled'])('guards model choices by current course role and student POV (%s)',async role=>{
  enableModelSelection();if(role==='preview')experience.student=true;if(role==='disabled')config.canChooseModel=false
- const v=mount(CaseAnalysisChat,{props:{course:{id:'c',courseRole:role==='preview'||role==='disabled'?'teacher':role}}});wrappers.push(v);await flushPromises()
+ const v=mount(CaseAnalysisChat,{global:{stubs:{RouterLink:{template:'<a><slot/></a>'}}},props:{course:{id:'c',courseRole:role==='preview'||role==='disabled'?'teacher':role}}});wrappers.push(v);await flushPromises()
  if(['teacher','ta','disabled'].includes(role))await enterPractice(v);const allowed=['teacher','ta'].includes(role);expect(v.find('[data-model-select]').exists()).toBe(allowed)
  if(allowed){expect(v.get('[data-model-select]').element.value).toBe('');expect(v.findAll('[data-model-select] option')).toHaveLength(5);expect(v.get('form [data-model-select]').exists()).toBe(true)}
  else expect(v.text()).not.toContain('IAN02 Llama3')
@@ -403,11 +403,11 @@ it('uses keyboard-focusable hierarchical tabs and preserves Raw departure confir
  window.confirm.mockReturnValue(true);await tabs[0].trigger('click');await flushPromises();expect(tabs[0].attributes('aria-selected')).toBe('true');expect(v.get('[id$="-workspace-panel"]').attributes('id')).toBe(tabs[0].attributes('aria-controls'))
  const phases=v.get('[data-phase-navigation]').findAll('[role="tab"]');await phases[0].trigger('keydown',{key:'ArrowRight'});expect(document.activeElement).toBe(phases[1].element);expect(phases[0].attributes('aria-selected')).toBe('true')
 })
-it.each([true,false])('shows safe failure diagnostics and a failed-request dialog only for current course staff (%s)',async staff=>{
- config.canReview=staff;config.canInspectRequests=staff;const v=view(false,'teacher',{},true);await flushPromises();await mode(v,'illnessCourse');
+it.each([true,false])('keeps safe teacher diagnostics independent from request-inspection permission (%s)',async canInspect=>{
+ config.canReview=canInspect;config.canInspectRequests=canInspect;const v=view(false,'teacher',{},true);await flushPromises();await mode(v,'illnessCourse');
  api.mockRejectedValueOnce(Object.assign(new Error('模型暫時無法回覆'),{status:502,diagnostic:{code:'provider_http',reason:'模型服務回傳 HTTP 503。',upstreamStatus:503},requestInspection:capture('合成失敗作答')}));await send(v,'合成失敗作答')
- expect(v.find('[data-failure-diagnostic]').exists()).toBe(staff);expect(v.find('[data-action="failed-request"]').exists()).toBe(staff);expect(v.get('textarea').element.value).toBe('合成失敗作答')
- if(staff){await v.get('[data-action="failed-request"]').trigger('click');expect(v.getComponent(ChatPerformanceDialog).props('requestInspection')).toEqual(capture('合成失敗作答'));expect(v.getComponent(ChatPerformanceDialog).props('modelName')).toBe('captured-model');experience.student=true;await flushPromises();expect(v.find('[data-failure-diagnostic]').exists()).toBe(false)}
+ expect(v.find('[data-failure-diagnostic]').exists()).toBe(true);expect(v.find('[data-action="failed-request"]').exists()).toBe(canInspect);expect(v.get('textarea').element.value).toBe('合成失敗作答')
+ if(canInspect){await v.get('[data-action="failed-request"]').trigger('click');expect(v.getComponent(ChatPerformanceDialog).props('requestInspection')).toEqual(capture('合成失敗作答'));expect(v.getComponent(ChatPerformanceDialog).props('modelName')).toBe('captured-model');experience.student=true;await flushPromises();expect(v.find('[data-failure-diagnostic]').exists()).toBe(false)}
 })
 it('places model setup errors below the raw compose field instead of the page header',async()=>{
  const fallback=api.getMockImplementation();api.mockImplementation(async(p,o)=>{if(p===base+'/raw/sessions')throw new Error('模型暫時無法回應');return fallback(p,o)})
@@ -575,7 +575,7 @@ it('supports authorized staff records and labels teaching practice as excluded f
  config.canReview=true;config.isPractice=true
  api.mockImplementation(async(p,o)=>{
   if(o?.method==='DELETE')return null
-  if(p===base)return config
+  if(p===base+'/assignments')return {assignments:[]};if(p===base)return config
   if(p===base+'/raw/sessions')return {id:'raw-1'}
   if(p===base+'/records')return {students:[{id:'student-1',displayName:'合成學生',studentNumber:'TEST01',statistics:{studentMessages:3,assistantReplies:2,roundTrips:2,revisionCount:1,lastActivityAt:'2026-11-16T00:00:00Z'},stages:[{stage:'premorbid',statistics:{studentMessages:3,assistantReplies:2,roundTrips:2,revisionCount:1}}]}]}
   if(p===base+'/packages')return {packages:[{id:'formal-1',studentId:'student-1',version:1,status:'returned',stages:stages.map(s=>({stage:s.key,answer:'formal student message',feedback:'formal feedback'}))}],students:[{id:'student-1',displayName:'合成學生',studentNumber:'TEST01',isEnrolled:true}]}
@@ -626,13 +626,13 @@ it('starts a new stage conversation when only closed history exists',async()=>{
 })
 it('honors read-only preview and restricted TA review capabilities',async()=>{
  config.canChat=false;config.canReview=false;config.isPractice=true
- const v=mount(CaseAnalysisChat,{props:{course:{id:'c',courseRole:'ta'}}});wrappers.push(v);await flushPromises()
+ const v=mount(CaseAnalysisChat,{global:{stubs:{RouterLink:{template:'<a><slot/></a>'}}},props:{course:{id:'c',courseRole:'ta'}}});wrappers.push(v);await flushPromises()
  expect(v.text()).toContain('目前為唯讀檢視');expect(v.find('textarea').exists()).toBe(false);expect(v.find('[data-action="review"]').exists()).toBe(false)
  expect(api.mock.calls.some(([p])=>p.includes('/records')||p.includes('/raw/sessions'))).toBe(false)
 })
 it('lets teaching staff preview every student writing phase without editing or sending',async()=>{
  experience.student=true;config.canChat=false;config.canReview=false;config.canUseTesting=false;config.canChooseModel=false;config.canInspectRequests=false;config.isPractice=true
- const v=mount(CaseAnalysisChat,{props:{course:{id:'c',courseRole:'student',canPractice:true}}});wrappers.push(v);await flushPromises()
+ const v=mount(CaseAnalysisChat,{global:{stubs:{RouterLink:{template:'<a><slot/></a>'}}},props:{course:{id:'c',courseRole:'student',canPractice:true}}});wrappers.push(v);await flushPromises()
  const writing=v.get('[data-workspace-tab="write"]');expect(writing.element.disabled).toBe(false);expect(writing.attributes('aria-selected')).toBe('true')
  for(const phase of stages){
   await mode(v,phase.key);await writing.trigger('click');const guide=v.get('[data-stage-guidance]');expect(guide.attributes('data-guidance-audience')).toBe('student');expect(guide.findAll('[data-guide-phase]')).toHaveLength(1);expect(guide.get('[data-guide-phase]').attributes('data-guide-phase')).toBe(phase.label[0])
@@ -652,7 +652,7 @@ it('creates independent drafts without a restart while keeping old attempts avai
 it('reclaims raw capacity on pagehide across more than three reloads using keepalive deletion',async()=>{
  const live=new Set();let created=0
  api.mockImplementation(async(p,o)=>{
-  if(p===base)return config
+  if(p===base+'/assignments')return {assignments:[]};if(p===base)return config
   if(p===base+'/raw/sessions'){
    if(live.size>=3)throw Object.assign(new Error('capacity reached'),{status:429})
    const id='reload-'+(++created);live.add(id);return {id}
@@ -854,7 +854,7 @@ it('clears snapshot annotation inspection when selecting another formal version'
 it('opens teaching on student participation before personal AI practice and uses primary tabs instead of the student button',async()=>{
  config.canReview=true;config.canReviewFormal=true;config.isPractice=true
  const v=view();await flushPromises();const tabs=v.get('[data-teacher-workspace-navigation]')
- expect(tabs.findAll('[role="tab"]').map(t=>t.text())).toEqual(['學生作答歷程','AI 助教設定']);expect(tabs.find('[data-settings-icon]').exists()).toBe(true);expect(v.get('[data-teacher-workspace="students"]').attributes('aria-selected')).toBe('true');expect(v.find('[data-action="review"]').exists()).toBe(false);expect(v.find('[data-workspace-navigation]').exists()).toBe(false)
+ expect(tabs.findAll('[role="tab"]').map(t=>t.text())).toEqual(['學習歷程','AI 助教設定']);expect(tabs.find('[data-settings-icon]').exists()).toBe(true);expect(v.get('[data-teacher-workspace="students"]').attributes('aria-selected')).toBe('true');expect(v.find('[data-action="review"]').exists()).toBe(false);expect(v.find('[data-workspace-navigation]').exists()).toBe(false)
  expect(api.mock.calls.some(([p])=>p.endsWith('/records'))).toBe(true);expect(api.mock.calls.some(([p])=>p.includes('/raw/')||p.includes('/stages/'))).toBe(false);expect(v.text()).not.toContain('教師／助教 AI 助教設定：')
  await v.get('[data-teacher-workspace="practice"]').trigger('click');await flushPromises();expect(v.get('[data-teacher-workspace="practice"]').attributes('aria-selected')).toBe('true');expect(v.get('[data-workspace-tab="write"]').attributes('aria-selected')).toBe('true');expect(v.get('#case-chat-draft').element.disabled).toBe(false);expect(v.text()).toContain('教師／助教 AI 助教設定：');expect(api.mock.calls.some(([p])=>p.includes('/raw/'))).toBe(false)
  await v.get('#case-chat-draft').setValue('教師未送出的練習');vi.mocked(window.confirm).mockReturnValueOnce(false);await v.get('[data-teacher-workspace="students"]').trigger('click');await flushPromises();expect(v.get('#case-chat-draft').element.value).toBe('教師未送出的練習');expect(v.get('[data-teacher-workspace="practice"]').attributes('aria-selected')).toBe('true')

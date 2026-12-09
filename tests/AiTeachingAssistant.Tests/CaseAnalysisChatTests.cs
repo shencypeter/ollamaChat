@@ -37,8 +37,11 @@ public partial class CaseAnalysisChatTests
             await h.Raw.ClearAll(actor,default);
             var stored=await f.Sql("SELECT string_agg(content,'') FROM case_analysis_messages WHERE session_id IN (SELECT id FROM case_analysis_sessions WHERE course_id=$1 AND student_id=$2)",f.Course,actor);Assert.DoesNotContain("SENSITIVE",stored!.ToString());Assert.DoesNotContain("provider_http",stored.ToString());
         }
-        using var revoked=new InspectionHarness(f,f.Teacher,"teacher");revoked.Transport.Status=503;revoked.Transport.BeforeReply=async()=>{await f.Sql("UPDATE course_members SET course_role='student' WHERE course_id=$1 AND user_id=$2",f.Course,f.Teacher);};
-        var downgraded=CaseJson(await revoked.Controller.Send(f.Course,"premorbid",new(){RequestId=Guid.NewGuid(),Content="合成降權失敗診斷"},default));Assert.False(downgraded.TryGetProperty("diagnostic",out _));Assert.False(downgraded.TryGetProperty("requestInspection",out _));
+        foreach(var engineering in new[]{false,true}){
+            await f.Sql("UPDATE course_members SET course_role='teacher' WHERE course_id=$1 AND user_id=$2",f.Course,f.Teacher);
+            using var revoked=new InspectionHarness(f,f.Teacher,"teacher",engineering:engineering);revoked.Transport.Status=503;revoked.Transport.BeforeReply=async()=>{await f.Sql("UPDATE course_members SET course_role='student' WHERE course_id=$1 AND user_id=$2",f.Course,f.Teacher);};
+            var downgraded=CaseJson(await revoked.Controller.Send(f.Course,"premorbid",new(){RequestId=Guid.NewGuid(),Content="合成降權失敗診斷"},default));Assert.False(downgraded.TryGetProperty("diagnostic",out _));Assert.False(downgraded.TryGetProperty("requestInspection",out _));
+        }
     }
     [FormativeDatabaseFact] public async Task IllnessPromptVersionIsRecordedWithoutRewritingLegacyMessagesOrRetryingThemUnderNewRules()
     {
@@ -97,10 +100,14 @@ public partial class CaseAnalysisChatTests
     }
     [FormativeDatabaseFact] public async Task StudentPreviewReceivesNoInspectionAndDoesNotCallTheModel()
     {
-        await using var f=await Fixture.Create();using var h=new InspectionHarness(f,f.Teacher,"teacher",true);
-        Assert.False(CaseJson(await h.Controller.Configuration(f.Course,default)).GetProperty("canInspectRequests").GetBoolean());
-        var result=Assert.IsAssignableFrom<ObjectResult>(await h.Controller.Send(f.Course,"premorbid",new(){RequestId=Guid.NewGuid(),Content="不得送出"},default));
-        Assert.Equal(403,result.StatusCode);Assert.Equal(0,h.Transport.Calls);Assert.Null(h.Inspection.Current);
+        await using var f=await Fixture.Create();
+        foreach(var engineering in new[]{false,true}){
+            using var h=new InspectionHarness(f,f.Teacher,"teacher",true,engineering);
+            Assert.False(CaseJson(await h.Controller.Configuration(f.Course,default)).GetProperty("canInspectRequests").GetBoolean());
+            var result=Assert.IsAssignableFrom<ObjectResult>(await h.Controller.Send(f.Course,"premorbid",new(){RequestId=Guid.NewGuid(),Content="不得送出"},default));
+            Assert.Equal(403,result.StatusCode);Assert.Equal(0,h.Transport.Calls);Assert.Null(h.Inspection.Current);
+            var body=CaseJson(result);Assert.False(body.TryGetProperty("diagnostic",out _));Assert.False(body.TryGetProperty("requestInspection",out _));
+        }
     }
     [FormativeDatabaseFact] public async Task CourseRoleDemotionAfterInferencePreventsReturningCapturedRequest()
     {
@@ -113,12 +120,12 @@ public partial class CaseAnalysisChatTests
     private sealed class InspectionHarness:IDisposable
     {
         public InspectionTransport Transport=new();public RawChatSessions Raw;public OllamaRequestInspection Inspection;public CaseAnalysisChatController Controller;private HttpClient http;
-        public InspectionHarness(Fixture fixture,Guid actor,string courseRole,bool preview=false)
+        public InspectionHarness(Fixture fixture,Guid actor,string courseRole,bool preview=false,bool engineering=true)
         {
             // Engineering administrators still need a real staff course role; a student membership cannot inspect.
             var platformStaff=courseRole=="student"||preview;
-            var context=new DefaultHttpContext{User=new ClaimsPrincipal(new ClaimsIdentity(new[]{new Claim(ClaimTypes.NameIdentifier,actor.ToString()),new Claim(ClaimTypes.Role,"Administrator"),new Claim("can_teach",platformStaff.ToString())},"test"))};
-            context.Request.QueryString=new("?engineering=true");
+            var context=new DefaultHttpContext{User=new ClaimsPrincipal(new ClaimsIdentity(new[]{new Claim(ClaimTypes.NameIdentifier,actor.ToString()),new Claim(ClaimTypes.Role,engineering?PortalRoles.Administrator:PortalRoles.Member),new Claim("can_teach",platformStaff.ToString())},"test"))};
+            if(engineering)context.Request.QueryString=new("?engineering=true");
             if(preview)context.Request.Headers[LearnerExperience.Header]="student";
             var accessor=new HttpContextAccessor{HttpContext=context};var experience=new LearnerExperience(accessor){CourseRole=courseRole};Inspection=new(accessor,experience);
             var model=Microsoft.Extensions.Options.Options.Create(CaseTestBudget.Deployed(new OllamaOptions{Model="mock-model"}));var options=Microsoft.Extensions.Options.Options.Create(CaseTestBudget.Deployed(new CaseChatOptions()));

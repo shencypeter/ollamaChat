@@ -39,7 +39,7 @@ public sealed record CaseHistoryModel(string Key,string? ModelName,int NormalCou
 public sealed record CaseHistoryPagination(int? NextCursor,int TotalCount,int TrashCount,IReadOnlyList<CaseHistoryModel> Models,Guid? ActiveLastMessageId,string ModelKey,bool Trashed,int PageSize=5,bool Focused=false);
 public sealed record CaseChatStageStatistics(string Stage,CaseChatStatistics Statistics);
 public sealed record CaseChatStudent(Guid Id,string DisplayName,string? StudentNumber,IReadOnlyList<CaseChatStageStatistics> Stages,CaseChatStatistics Statistics);
-public sealed record CaseChatAccess(string Role,string Status,bool Enabled,string[] Restrictions)
+public sealed record CaseChatAccess(string Role,string Status,bool Enabled,string[] Restrictions,bool AssignmentOpen=true)
 {
     public bool Practice=>Role is "teacher" or "ta";
     public bool CanReview=>Practice&&!(Role=="ta"&&Restrictions.Contains("statistics"));

@@ -1,6 +1,14 @@
 let csrfToken = null
 import { experience } from './composables/experience'
 export function resetCsrf() { csrfToken = null }
+export function attachmentFilename(header) {
+  if (!header) return null
+  const encoded = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(header)
+  const plain = /filename\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^;]+))/i.exec(header)
+  let name = plain?.[1]?.replace(/\\(.)/g, '$1') || plain?.[2]?.trim() || ''
+  if (encoded) { try { name = decodeURIComponent(encoded[1].trim()) } catch {} }
+  return name.split(/[\\/]/).pop()?.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 220) || null
+}
 export async function api(path, options = {}) {
   const method = options.method || 'GET'
   const mutating = !['GET', 'HEAD'].includes(method)
@@ -23,5 +31,5 @@ export async function api(path, options = {}) {
     if (response.status === 401) window.dispatchEvent(new Event('portal-session-expired'))
     throw error
   }
-  return body
+  return options.download && options.downloadMetadata ? { blob: body, fileName: attachmentFilename(response.headers.get('Content-Disposition')) } : body
 }

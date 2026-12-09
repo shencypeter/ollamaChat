@@ -1,4 +1,16 @@
 import {test,expect} from '@playwright/test'
+import {readFileSync} from 'node:fs'
+import {resolve,basename} from 'node:path'
+const portal=process.env.CASE_UI_ASSET_ROOT
+test.beforeEach(async({page})=>{
+ if(!portal)return
+ await page.route('**/*',route=>{
+  const path=new URL(route.request().url()).pathname
+  if(path.startsWith('/api/'))return route.fallback()
+  if(path.startsWith('/portal/assets/'))return route.fulfill({body:readFileSync(resolve(portal,'assets',basename(path))),contentType:path.endsWith('.js')?'text/javascript':'text/css'})
+  return route.fulfill({body:readFileSync(resolve(portal,'index.html')),contentType:'text/html'})
+ })
+})
 const student={id:'student',displayName:'林同學',role:'Member',canTeach:false,hasStudentCourses:true}
 const courses=[['current','115-1'],['history','114-S']].map(([id,termCode])=>({id,termCode,title:id==='current'?'英文文法':'歷史課程',code:id,courseRole:'student',status:'active',studentCount:3,resourceCount:1,quizCount:1,reportCount:1}))
 
@@ -20,7 +32,9 @@ test('shared static attachment returns after login with safe filename, download 
  })
  await page.goto('/courses/current/materials/file')
  await expect(page).toHaveURL(/\/login\?next=/)
- await expect(page.getByText('中山醫學大學個案分析 AI 助教系統',{exact:true})).toBeVisible()
+ await expect(page.getByText('CSMU e-Learning · 中山醫學大學',{exact:true})).toBeVisible()
+ await expect(page.locator('.login-footer')).toHaveText('CSMU e-Learning · 教學平台')
+ await expect(page).toHaveTitle(/CSMU e-Learning/)
  await page.getByLabel('電子郵件',{exact:true}).fill('student@csmu.edu.tw')
  await page.getByLabel('密碼',{exact:true}).fill('fixture-password')
  await page.getByRole('button',{name:'登入系統'}).click()
@@ -32,7 +46,7 @@ test('shared static attachment returns after login with safe filename, download 
  await expect(page.getByText('fakepath',{exact:false})).toHaveCount(0)
  await page.getByRole('button',{name:'複製連結',exact:true}).click()
  expect(requests.some(path=>path.includes('/sessions'))).toBe(false)
- await expect(page).toHaveTitle(/中山醫學大學個案分析 AI 助教系統/)
+ await expect(page).toHaveTitle(/CSMU e-Learning/)
 })
 
 test('student current-term course list hides management states and keeps historical terms accessible',async({page})=>{

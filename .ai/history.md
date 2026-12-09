@@ -1,3 +1,269 @@
+## 2026-12-09 通用品牌分支前的 checkpoint
+
+使用者先要求通用品牌及技術文件，隨後指定先 commit，並澄清 fork 是指 branch。依序保留現有原始碼、測試、Docker 部署準備與文件為 checkpoint，再建立 `codex/generic-ai-case-analysis`；品牌改名及文件起稿安排在新分支。未推送遠端、改動模型設定、啟停網站或操作資料庫。
+
+提交前重新執行 `ClientApp` 的 `node node_modules/vitest/vitest.mjs run --reporter=dot`：89 檔、710 項通過；保留既有 Vue 元件列舉警告。差異空白檢查通過，候選路徑與常見私鑰／token signature 檢查未發現新增命中；此檢查不代表完整安全稽核。既有受追蹤的本機設定保持原狀，未輸出內容。產生的 Vitest 結果及 Python bytecode 排除，保留在工作目錄；本次沒有重新驗證後端、DB、瀏覽器或 Docker。
+
+## 2026-12-03 課程成績 CSV 改為真正 Excel
+
+使用者澄清「找到了，是課程成績的 CSV 想要直接匯出 EXCEL」。盤點 GradebookPanel 原 CSV、GradebookController 原讀權限／計分及既有 ClosedXML 後，沿目前完整學生列與精確所選項目欄實作單表匯出。先前個案七表成果保留，沒有用新需求覆寫或刪除。
+
+共用 GradebookSnapshot／GradeFinal，原 GET 保持原 JSON 形狀與 GradebookPolicy，POST export 只收 itemIds；空陣列不放大範圍、重複／跨課／缺項400，1000人／500項／250000格上限413。所有保存成績與全課總分由同一 repeatable-read 取得；原教師／TA（含限制登分TA）及封存課程讀權限保持，生成後重驗並鎖會員，audit只存筆數。Writer保留文字學號、0／未知、四種公布狀態、原生數值、凍結／篩選／欄寬，防公式注入，不量測字型。UI沿原api下載，取消過期scope回應、清除失權資料及可重試；不改計分／公布／Schema／LLM。
+
+Writer 15項先紅後綠，DB/API 5項先紅後綠；合併原計分共32項全過，0skip，隔離schema清除。前端28項通過（新增13項先紅），最終合成Chrome5項全過，含1440／390px下載、精確篩選／空項／完整名單、未存輸入、封存TA、失敗重試／失權清除及原成績矩陣。第一輪Chrome因合成檔路徑不同而未讀到fixture，修正測試helper以repo根目錄輸出後重跑通過；合成xlsx 7107 bytes，原生型別／可載入／篩選已驗。獨立完整review無剩餘阻擋問題，桌機手機截圖視檢完成。
+
+正常MSBuild／Vite更新7173，核對PID28700後hidden重啟PID9540；login／ready200、匿名新POST401/no-store、stderr0。實際 index-C_c3wE1I.js SHA256 0EE8C1A145E21D191423F9DA896E43AA55AA273D64D1887079D59634F9DE64FA 與成品一致。已同步gradebook、README、計畫及三份.ai；本機無Docker，Linux runtime未實跑，無真實學生資料操作、正式部署、commit/push。
+
+## 2026-12-03 測驗與一般作業併入同份 Excel
+
+先盤點現有五表匯出、普通線上 submissions/revisions、PDF/report_snapshot、仍啟用的 exams，以及其他 CSV。使用者確認採同份工作簿新增兩表，非另建匯出入口。CaseLearningExportReport 新增共用 metadata DTO 與 QuizRecords／AssignmentRecords，原 LearningExport 在相同 repeatable-read 依精確名單批次讀取；資訊表與 UI 明示一般評量跨本課活動，不以 case assignmentId 誤篩。audit 僅新增兩表列數。
+
+線上依不可變 submission_revisions 及各版最新保存／已公布 grades；無正式版本保留草稿／未開始。PDF 只列目前紀錄，歸屬依歷史 report_snapshot；override 0 與個人公布 0 保留，不以目前小組或代交者推斷所有權。檔案版次不當正式次數，舊檔沒有逐版成績不套現分；exams 沿原唯一學生／考試與交卷鎖定確認 0／1，並行 version 不輸出為正式版號。純線下登分無提交，本輪不列。新增每表 20,000 列預檢與 writer 防線，超限不截斷；無全文、機密、Schema 或 LLM。
+
+Writer RED 14 fail／21 pass 後 GREEN35；資料 reader 原4項 RED，再補不支援線上 group、較晚公布時間及 started-only 時間的 RED，最終5項 GREEN。覆核修正目前狀態與歷史快照區別，欄名改「目前繳交狀態」「已知更新時間」。最終合併96項全過、0skip（Learning32／writer35／分類29），34Vue與最終3Chrome下載全過，合成七表檔含兩表各3列；桌機手機截圖視檢及獨立完整覆核通過。測試 schema 已清除。
+
+正常 MSBuild／Vite 成功（原 bundle 提示），核對本機 7173 後 hidden 更新 PID21912→28700；login／ready200、匿名 export401且no-store、stderr空。index-DHtlk1Vk.js SHA256 20A547117472A45F172CD1E38754EE09A05D220A11D2B37FB9B232C4B8A61426 與成品一致。Docker checker 改七表與按名稱定位資訊表，Python 語法通過；無 Docker/Podman，未宣稱 Linux runtime 已驗證。同步 README、匯出／部署文件、規格計畫與三份 .ai；保留既有未提交成果，未真實學生資料操作、正式部署、commit/push。
+
+## 2026-12-03 歷史作答與繳交紀錄移除 Badge 底色
+
+使用者要求歷史作答與繳交紀錄也移除紅色 Badge，隨即澄清保留紅色文字。僅修改 CaseClassificationCoverageBadge 樣式：透明背景、零內距／邊框／圓角，已分析紅字 #dc2626、深色 #f87171，未分析維持 muted。共用 span 與原命名保持，師生版本標題及正式階段頁籤一致；分類數、快照、百分比提示及非成績說明未改。
+
+70 項 Vue 與 8 項既有師生桌機／手機 Chrome 全過；既有 E2E helper 更新為純紅字／透明容器期待，截圖停用轉場，未新增案例。驗證涵蓋未分析、0／0分母、歷史快照／階段切換、百分比、無新增 API；桌機淺色與手機深色截圖視檢通過。Vite staged／正式 build 成功（原 bundle 提示），7173 維持 PID21912，login／ready200、stderr空。實際 index-CL6HZhf8.js SHA256 166FF771EDAD4F4BDE87864741940D777A67511604AE191F097E08BF1D7BAF3F 與成品一致。規格與交接同步，保留舊決策沿革；無後端／DB／LLM／真實資料操作或 commit/push。
+
+## 2026-12-03 時間軸移除彩色與分數 Badge
+
+使用者要求「no color in the timeline, just red score number」，因此以 CaseLearningTimeline 局部色彩變數統一中性色，移除階段／正式事件色彩綁定，選取反白改灰色。數字容器改透明、無內距與圓角；只有已分析分類數紅字，箭頭維持中性，未知 — 灰色，深色模式另設有對比的紅字。分類數與緊接前版比較沿前筆實作，逐份標記、日期欄、尺寸及上下留白不改；其他頁面共用紅白 Badge 不受影響。
+
+更新既有兩項 Chrome 樣式驗證，未新增測試案例。49 項 Vue 與 2 項桌機／手機合成 Chrome 通過，獨立 CSS review 無阻擋問題。正式 Vite build 成功（既有 bundle 提示），7173 維持 PID21912；login／ready200、stderr空。實際 index-Bsh6m5tY.js SHA256 B89C181196E0B195E8EC3FE153C3EDE081B7245BBBE5DB202B71C67A65C6D9D8 與成品一致。同步三份 .ai 與個案規格，保留先前色彩決策的時間脈絡；無後端／DB／LLM／真實資料操作或 commit/push。
+
+截圖檢查發現原 0.16 秒背景轉場可能被截進深色畫面，因此既有兩處截圖加 animations:disabled；同一測試補核對穩定深色背景、紅字與中性箭頭，紅字對比至少 4.5:1。兩項 Chrome 再次通過，桌機淺色／手機深色截圖視檢完成。
+
+## 2026-12-03 時間軸分類辨識數與前版箭頭
+
+使用者在「涵蓋率接到時間軸」討論後指定簡單辨識數量與gain/loss/flat箭頭。沿原Bot與階段外框加入紅底白字數字及↑／↓／→，例如6↑、4↓、4→；使用既有distinct分類數，非自動評分。比較同scope、stage的canonical n−1，不跳過未知；首次／任一未分析無箭頭、完成0仍為0、等待／失敗／缺結果顯示—。已刪除保存版仍依原版本順序，模型／分類快照不同可能影響數字，不解讀為學習進退。
+
+CaseLearningTimeline DTO加optional Attempts與CaseLearningTimelineAttempt，單批沿LearningHistoryRanks及ReadLearningCoverage取得全ABCD exactID/n/status/coverage，與頁面清單共用觀測時間與既有repeatable-read／授權。原文瞬時驗證但不進metadata；原100bins每階段／400桶及AttemptTimes由同批記錄重建，無額外N+1／Schema／LLM。前端用messageId而非重複timestamp索引，驗完整metadata再呈現；缺漏回原相容時間軸不猜數。44×36框以Bot14＋小數字標籤保留列高、日期中心、12px留白、正式事件及原地階段切換。
+
+新4Vue／3DB測試先紅後綠。62相關Vue、27隔離LearningDB/API（含舊export）、29分類全過；19Chrome桌機手機回歸含新數字箭頭、精確同時刻ID、0／failed／pending／不跳版、正式事件與日期、選取及scroll保持、原Excel下載。4004attempt仍最多400桶；測試schema清除。另做UI唯讀review並修首次pending tooltip優先狀態說明，明暗截圖已視檢。
+
+正常VS/MSBuild含Vue成功（沿既有bundle提示）。核對原7173PID18416後hidden重啟PID21912；login/ready200、匿名history401、stderr0，實際index-asb22p01.js SHA256 3F5BCF5129CFA2A3049D83F922420350E4B397E3F9C31447D4BFCCC41A131076與成品一致。同步三份.ai、個案規格及實作計畫，保留前述Excel等未提交成果，未commit/push、正式部署、模型或真實學生資料操作。
+
+## 2026-12-03 教師個案分析學習歷程 Excel 匯出
+
+依使用者完整開發需求先盤點Git HEAD761eef4及大量既有未提交成果，確認現有Vue/Npgsql多作業、全班／個別歷程、分類快照、ABCD package與舊Studio CSV；保留成果、不用舊規格覆寫。新增ClosedXML0.105.1（MIT），5表真正xlsx及metadata-only DTO，兩頁共用匯出按鈕和GET learning-export。沿已套用條件、不限分頁，個別完整ABCD，NULL精確scope；資料層共用原統計、版本排序／內容關係、分類distinct驗證和正式事件，單一repeatable-read，不重算第二套公式、不呼叫LLM。
+
+原文僅於分類驗證瞬時讀取，不進report；正文、AI全文、評語、提示詞／profile及機密排除。正式事件精確對應當次來源messageID版號；分類缺快照明示系統預設，全停用與未知／零辨識分開。學號文字、日期UTC+8原生值、比例數值、無公式／外連、LF正規化、安全檔名。1000學生／20000版本／20000事件在讀payload前拒超限；同作答重試歷史未保存者不推造。
+
+權限沿teacher/assignment/person，生成後fresh transaction再驗權及counts-only case_learning.exported audit，no-store。獨立review發現匯出403/404後頁面仍留資料，補scope-invalid與四項先紅後綠；同時把同文關係的逐列LATERAL全掃改等價分區LAG，保留parent優先語意。沒有改既有作業寫入流程或Schema。
+
+驗證：24隔離Learning DB/API（16既有＋8新增）、29分類、22writer全過；涵蓋57人跨頁、20,001版本／1,001人上限、並發snapshot、不同scope／原修課、快照／預設／失敗／零、模型、精確package、撤權／audit及實際controller FileResult。689Vue全套通過後36項受影響再過；17Chrome含桌機手機真實合成xlsx bytes下載及既有時間軸／Diff／階段回歸，截圖視檢。OpenXML schema、重開／排序／篩選及typed cell通過。隔離schema清除，沒有模型或真實學生資料操作。
+
+Docker原smoke延伸check-learning-export.py，僅一次性空stack建立合成師生，憑證stdin、cookie/tmp清除、真下載驗5表與型別。PythonAST／Shell語法通過；本機無Docker/Podman及WSL distro，Linux runtime沒有執行，文件明示待驗，不把Windows／CI設定當已驗收。
+
+正常VS/MSBuild含Vite成功，既有bundle大小提示保持。核對7173 PID22840後hidden重啟PID18416；login/ready200、匿名export401/no-store、ClosedXML部署檔存在、stderr0。實際index-DJ0u1g3E.js SHA256 E63CB9A852298D412ED870395BF65C405A0D5C0ECA6126CA39CBB2A90CBD173F與成品一致。同步三份.ai、README、個案／部署文件及新增完整匯出文件／實作計畫，未commit/push或正式部署；舊歷程保留。
+
+## 2026-12-03 A列上方增加未反白留白
+
+使用者追加要求A列往下保留相同未反白空間。以.timeline-chart:not(:empty)增加12px padding-top，留白位於A反白之外，選取任一階段皆保持；空chart的formal-only不增加留白。原行內12px、日期中心與資料保持。沿既有2項桌機／手機Chrome驗證通過、截圖視檢及獨立review完成；無新增測試邏輯，Vite staged／正式build成功（原bundle提示）。7173 PID22840未重啟，login／ready200，實際index-BtoJqrO5.js SHA256 F0AE3C2A5F4D943C94F0F1A81DDE43364EF24F1807390D962C869871BBF4E230與成品一致。同步規格／交接，無API／DB／模型／真實資料操作、commit/push。
+
+## 2026-12-03 時間軸反白留白與日期幾何對齊
+
+使用者要求綠色反白有留白、時間軸置中並檢查日期位置。synthetic Chrome先確認A–D正常54px圖示／日期群貼齊78px列頂，上0／下24；新bbox斷言先紅。CaseLearningTimeline僅以.timeline-chart限定stage列padding-block12、正常plot54及sticky左右欄min-height0／stretch，達成上下各12px且列高維持78；date明示text-align:center。正式事件列不在chart內、舊range inline90px及超寬日期sticky維持，沒有改資料、日期分組、序號或選取邏輯。
+
+39Vue及6受影響桌機／手機Chrome通過；更新原sample timeline流程驗證上下留白差≤2px與非超寬日期文字Range中心對圖示群中心差≤1px，另保留共享橫捲、日期可見、ABCD viewport、詳情與深色流程。獨立唯讀review無阻斷問題，桌機／手機截圖視檢完成。Vite staged與正式build成功（原bundle提示）。
+
+既有7173 PID22840未重啟，login／ready200；實際index-BdjsjnkQ.js SHA256 C56A286023DE613802D836B9F0B582A527DEB5181EE43DA063269A53F5C34E2C與成品一致。無API／DB／LLM／真實資料操作或commit/push；三份.ai與個案規格同步，保留原歷程。
+
+## 2026-12-03 分類辨識紅白 Badge、百分比提示與「歷史」頁籤
+
+使用者要求分類數鮮紅、考慮mouseover百分比，隨後明確澄清紅底白字；又要求截圖中的「回饋」頁籤改「歷史」。CaseClassificationCoverageBadge已分析背景#dc2626／白字（4.83:1），未分析沿中性色。沿原span/title/aria，依既有identified／total用Intl percent最多1位小數，0/0顯示百分比不適用，未分析不顯示%。既有distinct有效分類與快照定義不變，不新增模型請求或巢狀互動元件。CaseAnalysisChat同步頁籤文案、nav無障礙名稱與學生操作說明；原view key及AI回饋內容語意保持。
+
+更新既有Badge與頁籤測試期待、Chrome helper百分比／實際紅白色驗證，160Vue通過（3Badge、22計數、18packages、117chat），8師生桌機／手機合成Chrome全過，涵蓋明暗、所有階段／快照／版本、零結果與未分析、學生歷史頁籤及無新增API。Badge獨立唯讀review無阻斷問題，桌機淺色及手機深色截圖已視檢。Vite staged／正式build成功，保留原bundle大小提示。
+
+7173維持PID22840未重啟，login／ready200；實際index-DkEf93nD.js SHA256 7DE2D18E3AC03A460376F1D15A9CD745D0553E755722642BC02438D41A464120與成品一致。無後端／API／DB／LLM／真實資料操作，未commit/push；三份.ai及個案規格同步，保留舊決策沿革。
+
+## 2026-12-03 退役舊單階段繳交入口
+
+使用者表示舊版繳交可退役。盤點確認舊單階段POST繳交／退回／完成／評語原已回409，教師常規審閱預設也是ABCD。此次移除CaseLearningStatistics／CaseLearningHistory的「舊版正式繳交」按鈕、導引後句與defineEmits，CaseAnalysisChat同步移除兩個legacy事件綁定；保留NULL範圍的ABCD計數說明。歷史動態仍會產生review／formal URLs、舊write書籤仍需唯讀相容，因此保留原CaseFormalSubmissions與target parser、資料保護及教師授權。未將NULL「舊版／未指定作業」範圍誤當舊功能刪除，不混算舊單階段與ABCD，也未更改API／SQL或清理資料。
+
+更新既有舊入口測試期待及合成Chrome流程，141項Vue通過（117主元件、20歷程、4連結解析）；2項桌機／手機Chrome通過，覆蓋兩頁NULL範圍無舊按鈕、目前package連結／Diff及多作業切換。獨立唯讀review無阻斷問題，Vite staged／正式build通過（原bundle提示），diff check通過。既有7173 PID22840保持未重啟，login／ready200；實際index-DomBtOkK.js SHA256 F0F8DC0BCDB831634A6EDE835813C4010D59398FB377D7208149AD92477F30AD與成品一致。無後端／Migration／LLM／真實學生資料操作、commit/push，三份.ai與個案規格已同步並保留歷史決策。
+
+## 2026-12-03 共用日期欄、逐份作答外框與同日事件橫排
+
+使用者明確放寬一致線性尺度，要求每份作答各自一個階段外框、同日正式紀錄橫向並排，可將較早日期左移騰出空間，並將「事件」改「繳交次數」。CaseLearningTimeline 改以本地完整年月日（ordinal避免DST）共用欄位；每欄取各列最大圖示數預留寬度，日期間有最小間距與依日期差分配的剩餘空間。每個實際作答各一Bot／外框，不再雙圖合框或多筆數字收合；正式事件仍逐筆、同時刻沿API次序、Send下標取formalVersion，右總數只計submitted／resubmitted。五列一個橫捲viewport，sticky標籤／總數與focus留白；超寬同日欄日期靠左並sticky，舊彙總range分行保留高度。
+
+原時間桶只有min／max／count，無法可靠把跨日多筆分到實際日期，因此CaseLearningTimelineBucket新增optional AttemptTimes；原LearningTimeline SQL同一scope批次加array_agg(created_at ORDER BY created_at)，reader讀取第七欄，保留重複時間。最多400桶不變，但timestamp總量為O(作答數)，不聲稱整體固定大小。原course／nullable assignment／student／非practice與教師授權前後檢查保持，無額外查詢、Schema／Migration、模型呼叫或重複歷程。前端驗證完整時間陣列並用stage＋實際時間＋同時間序號保存選取；舊缺明細資料保留可證實單／雙端點或明示範圍彙總，不插值猜測。新要求取代前筆嚴格比例與垂直碰撞分列。
+
+後端4項時間軸回歸先紅後綠，16項Learning隔離DB測試全過，含同桶跨本地午夜、同時刻重複、4004份全部時間、scope／stage／page；schema已清除。前端12項新語意初測紅，最終19項時間軸＋20項整合共39項通過。14項合成桌機／手機Chrome通過：15份作答與7正式事件的日期分布、D同日兩個獨立外框、同日四事件同列、日期欄跨列對齊、正式版次、總數、連結、深色與ABCD scrollY保持。review補正超寬日期標籤後39Vue及6受影響Chrome再通過，新增手機橫捲前後MM/DD均位於sticky欄間的bounding檢查。最終獨立唯讀review無阻斷問題，桌機／手機與深色截圖視檢完成。
+
+正常VS/MSBuild含前端通過，保留原bundle大小提示。核對原7173唯一路徑PID13844後hidden重啟為PID22840；login／ready200、匿名history401、stderr空。實際index-KiMgAhsI.js SHA256 E4FA321A296879A92AA52BB8FD084282D60EBB9E65F1AB13DD24E6ED813B0DCC與成品一致。只使用合成測試紀錄，未另開站台、正式Migration、LLM或真實學生作答操作、commit/push。同步三份.ai、個案規格與原正式時間軸計畫，保留歷史沿革。
+
+## 2026-12-03 正式事件比例定位與簡單 Bot
+
+使用者最新要求正式事件也在時間軸、助教圖樣簡單一些。CaseLearningTimeline 事件採與A–D同一domain、position與plot寬度，依真實timestamp決定x；52px碰撞間距不足時加入76px下方平行列，只改y。每筆事件仍獨立，保留同時刻原API次序、日期、類型、Send實際正式版次、精確版本連結與正式繳交總數。event ID key不含row／位置；formal-only以事件plot作ResizeObserver來源。此需求取代前筆等距橫列，不回復事件聚合。時間軸助教圖改Lucide Bot，原1圖／2圖／多筆加數字保持，其他TutorAvatar使用處不動。
+
+六項語意回歸先紅後綠，最終23項時間軸加20項整合全過；涵蓋共用0／50／100位置、同時刻四列、60筆密集保留、formal-only實際寬度與選取、Bot數量及正式版次2／3／5／缺值。12項合成Chrome全過，新增desktop／mobile實際plot左緣與寬度一致、事件中心符合timestamp比例（1px內）、同日四筆上下不重疊；既有範圍連結、長評語、深色對比及ABCD scrollY保持。獨立唯讀review無阻斷問題，截圖視檢通過。
+
+Vite staged／正式build成功（原bundle提示）。7173 PID13844未重啟，login／ready200；實際index-fBZWgluD.js SHA256 0B6BB4237843ABFB7E36ADA3451862584DB1F5D518C40E515F9D82A5BFAF09E3與成品一致。無API、SQL、Migration、LLM或真實學生資料操作，未另開網站／commit／push。同步三份.ai、個案規格及原時間軸計畫，保留歷史沿革。
+
+## 2026-12-03 AI 助教圖示、事件位置及紙飛機下標
+
+依使用者連續指示完成三項視覺調整：A–D timeline count1／2 分別顯示1／2個既有 TutorAvatar，count>=3 顯示1圖加數字；標記44×32維持日期間距，完整次數仍在 aria-label／title／詳情。使用者反映繳交／退回不易看到並確認維持時間序，將逐筆正式事件列移至 D 正下方、首末日期前；事件排序與無比例距離說明保持，取代前筆日期說明後的位置。重交依要求改與首次相同紙飛機，以該筆正式 formalVersion 作右下 subscript，圖例紙飛機₂；不把事件序號當版次，缺值不猜測。
+
+39 項既有 Vue 通過；4 項桌機／手機既有流程通過並視檢單圖／雙圖／多筆、日期及正式事件。事件位置調整後4項另通過；最後紙飛機下標後39項Vue及2項正式事件Chrome再通過，確認第三個事件是正式第2版而非第3版、事件列緊接D、同日逐筆順序與範圍連結、深色對比及階段切換捲動保持。獨立唯讀review無阻斷問題，最後截圖及Vite build通過，原bundle提示保持。
+
+7173 PID13844 未重啟，login／ready200；實際 index-CljwYOZv.js SHA256 B8582981FBA690335DF6B959D6A1B1832D4B8A8514846B7AFB5734A45CDD2ED3 與成品一致。只改前端視覺及相關既有驗證，無 API／SQL／Migration／模型／真實學生資料操作，未另開網站或commit/push。同步三份.ai與個案規格，保留前述決策沿革。
+
+## 2026-12-03 同日正式事件逐筆呈現
+
+使用者明確要求事件不要合併，讓同日繳交／退回／重交／退回各成一塊。CaseLearningTimeline 正式事件改 direct map，每筆 event ID 為穩定 key，不使用 cluster／比例 position／多筆圖例；保留同時刻原 API 順序、種類圖示及短標籤、MM/DD、該筆詳情與精確正式版連結。事件列置於比例軸後，明示依序及間距不代表時間差，窄畫面僅該列可橫捲。A–D 原比例圖、聚合、日期與右欄不變；正式總數仍僅 submitted／resubmitted。本筆取代前述正式事件聚合規格。
+
+整合測試先因四筆合併為一塊而紅；元件七項語意回歸亦先紅後綠，最終 19 項元件與 20 項整合全過。12 項合成 Chrome 全過，包含同日四筆逐筆點擊／日期／順序／個別連結、手機末筆橫捲可達、只顯示選取事件、長評語捲區、深色對比及 ABCD 切換保留詳情／scrollY。獨立唯讀 review 無阻斷問題，桌機與手機截圖視檢通過。
+
+Vite staged／正式前端 build 成功，原 bundle 大小提示保持。7173 PID13844 未重啟，login／ready200；實際 index-QO9MbQ6B.js SHA256 D7A406B231EB4E3CB352BEC3F18761C3E7AAFF671AC6EC215CCC241A1C0B08CB 與成品一致。無後端、SQL、Migration、模型呼叫或真實學生資料操作；未另開站台、commit/push。同步三份 .ai、個案規格與原正式時間軸計畫，保留舊決策時間脈絡。
+
+## 2026-12-03 時間軸標記下方日期與右側總次數
+
+依使用者附圖補上 MM/DD 日期與列總數。CaseLearningTimeline 依本地完整年月日判斷同日，單日只一個標籤，跨日密集群顯示兩行起迄日期；原完整年份／時間詳情保留。ABCD 各列右側總數加總所有 count，正式事件列只計 submitted／resubmitted，不把審閱算繳交。日期寬 44px、聚合間距 52px、端點 24px 留白與右側 64px 總數欄共用對齊；階段代碼／總數與時間線對齊。沿現有 timeline／events，不新增查詢、資料、Migration 或模型呼叫。
+
+四項新語意測試及加強間距回歸先紅後綠；18 項時間軸與 20 項整合測試全過。12 項合成 Chrome 全過，新增日期與標記數對應、MM/DD 格式、正確作答／正式繳交總數及桌機／手機 label bounding 檢查；最終 CSS 對齊後 2 項階段切換流程另通過，保留選取、scrollY 與無水平溢位。獨立唯讀 review 無阻斷問題，截圖視檢通過。
+
+Vite staged／正式前端 build 成功，沿原 bundle 大小提示。既有 7173 PID13844 未重啟，login／ready200；實際 index-BK1sBQHY.js SHA256 FDAE6978B6D4A8C226439272DA144BB219C953619695342C98F612A0E972D0C3 與成品一致。未讀寫真實學生作答、另開站台、commit/push；同步三份 .ai 與個案規格，保留舊歷程。
+
+## 2026-12-03 正式繳交與評閱事件加入同一時間軸
+
+使用者認為獨立「正式繳交時間序列」重複，改將正式繳交／重新繳交／退回修改／確認完成顯示於既有個別時間軸。CaseLearningHistory 移除舊區塊、文案映射與 CSS，把既有 events 傳入 CaseLearningTimeline，event-link slot 沿既有 target 保留每筆正式 package 的精確課程／作業／學生連結。無後端／SQL／資料表／模型改動。
+
+顯示軸採作答首末與有效正式事件時間聯集，避免最後作答後的評閱被錯壓到作答端點；軸端標活動開始／最後活動，擴展時保留原作答首末。這項後續要求取代前筆「顯示尺度僅限作答首末」；後端 timeline DTO 定義不變。事件用現有 Lucide 圖示與主題色區分，密集事件合併但保留每筆、同時刻維持 API 順序。選取詳情含日期、版號、教師、評語及連結，260px 上限可捲；跨階段同值回應保留選取與高度。文字仍採 Vue escaping。
+
+新增整合回歸先紅後綠；時間軸六項新事件測試亦先紅後綠，含事件種類、範圍前後擴展、僅正式事件、同時刻、60 筆密集完整保留及同值選取／安全文字。最終 34 項時間軸／歷程加 17 項 tooltip／原文／Diff／作業範圍測試全過，共 51 項。12 項合成 Chrome 全過；視檢後修正連結與日期相黏、事件標記高度及深色選取對比，4 項受影響流程最終皆通過。新對比檢查最初捕捉既有 .16 秒主題背景 transition 的中間色，改以 expect.poll 等待穩定後驗 >=4.5；不是略過對比。亦驗事件末筆鍵盤焦點、詳情捲區、原地切階段 scrollY 與已選內容保持。
+
+獨立唯讀 review 無阻斷問題，桌機淺色／手機深色截圖視檢通過。Vite staged 與正式前端 build 成功，保留原 bundle 大小提示。既有 7173 PID13844 未重啟；login／ready200、匿名 history401，實際 index-C0Yhh4WD.js SHA256 4A02284B0C0563CB128C0ED1F4FA240D5124FA5174D9A6D5B66F7CDC1FF2B2FD 與成品一致。未另開網站、套 Migration、查閱／寫入真實作答或呼叫 LLM、commit/push。同步三份 .ai、個案規格與本次計畫，保留舊歷史。
+
+## 2026-12-03 個別學習歷程比例時間軸與模型資訊tooltip
+
+依使用者最新圖片與說明，保留模型資訊為tooltip，加入依首次／最後作答比例呈現的個別時間軸，ABCD只換列表並保持viewport。新增LearningModelDetails與CaseLearningTimeline，統計列表／個別卡使用共用資訊按鈕；沿用metadata不刪改歷史。時間軸四列共享完整course／assignment／student範圍，位置依真實時間，手機密集點合併保留count與實際起迄，單點置中與空資料說明明確，不表示成績／學習效果。
+
+LearningHistory新增可選timeline DTO與單批metadata SQL，在repeatable-read及原教師授權前後核對內讀取user-message時間，最多100bin／階段，共400；涵蓋等待／失敗／刪除，排除practice／其他範圍。3項新DB測試先因缺timeline紅，再實作後15項全部學習歷程隔離DB回歸通過，包含4,004筆作答聚合至400區間仍保留全筆數、跨階段／頁碼範圍一致、空／同時刻及範圍排除。未呼叫模型，group_test_ schema已清除。
+
+跳頁根因為CourseDetailView的CaseAnalysisChat key包含URL stage；ABCD RouterLink會重建整個視圖。改local selectedStage與button，只清版本區，保留學生／正式事件／圖／控制列；必要min-height僅保留viewport所需高度，不永久保留整份20筆高度，不以scrollTo拉回。新深連結不誤帶原階段messageId，generation／Abort防過期回應，401／403／404階段讀取失權時清summary。原正式歷程、分類覆蓋率與Diff維持。
+
+Tooltip5項、timeline7項與history新回歸皆先紅後綠；150項相關Vue批次通過。獨立review找到同值timeline新物件清除選取可能改上方高度，新增1項先紅後綠並改按marker.key保留／更新選取，受影響32項全過（與150項重疊不相加）。10項Chrome桌機1440／手機390全過，涵蓋長20筆→短1筆→空→2筆時scrollY在2px內不變、URL不改、父config只載一次、模型tooltip換行與範圍；最後2項重跑另驗選取標記及軸範圍不變、載入中手動捲動不被拉回。明暗既有流程及時間軸／tooltip截圖視檢，獨立覆核無剩餘阻斷問題。
+
+正常VS/MSBuild含前端完成，保留既有bundle大小提示。核對原唯一7173 PID340專案路徑後同步前後端hidden重啟PID13844；login200、ready200、匿名history401、實際index-C_9vuWhf.js SHA256 0D54640245D4C8BC840F64D243C8E649873851C4699712E58492AF3FA6748E9F與成品一致、stderr空。無正式Migration、真實學生資料寫入／模型呼叫、另開網站或commit/push；重啟Raw暫存清除，持久歷史保持。同步三份.ai、個案分析規格與本次計畫，保留前筆分組需求與歷程。
+
+## 2026-12-03 學習歷程區分已交與未交學生
+
+依使用者要求，CaseLearningStatistics新增兩組切換／全班人數與選中樣式。已交依本課本作業正式package次數>0，包含returned；草稿／分析及其他作業提交不算本作業已交。原summary handed保持submitted＋accepted，改可見名稱「目前已繳交」並說明；查詢／分頁／scope及個別連結沿用。後端只在既有status allowlist及filtered CTE增加hasSubmission，SQL分頁前套用，不新增Schema、Migration或DTO。
+
+新前端切組及預設回歸先紅（3失敗、11通過）後綠；133項相關Vue通過。新DB回歸先因未支援hasSubmission回400而紅，最終12項學習歷程／權限／scope等隔離DB回歸全過，5名合成學生驗returned／accepted／submitted、draft-only、other-assignment-only、搜尋、三頁分組及summary不變，未呼叫Provider；group_test_ schema已清除。Chrome fixture改為真正按status/search/page篩選，8項桌面／手機流程通過，包含新2項分組流程；主色樣式後重跑2項通過（不重複加總）。四張明暗／桌機手機截圖視檢，頁面無橫向溢出，表格沿原橫捲。
+
+獨立唯讀review無阻斷問題。隔離build、正常VS/MSBuild含Vite成功，保留既有bundle大小提示。為避免新前端hasSubmission被舊後端拒絕，核對原唯一7173 PID13836／專案路徑後同步建置並hidden重啟PID340；login200、ready200、匿名統計401，實際index-B7BdH99p.js雜湊CBEF6AF763A3BB8D628BE1712E9D2D9A947EFB97639F1495A5684851BB5D26F0與成品一致、stderr空。未另開站台、正式migration、真實學生資料寫入／模型呼叫或commit/push。重啟清除Raw記憶體，持久歷史保持。
+
+更新三份.ai、個案分析規格與本次計畫，保留舊摘要／分頁與部署歷程。
+
+## 2026-12-03 重開機後恢復 7173
+
+依使用者要求，讀取持久文件、Git狀態及啟動設定，確認7173無listener，以既有Debug成品／專案content root／Development hidden啟動PID13836。驗證127.0.0.1及::1僅該PID監聽，HTTPS login200，啟動stderr空。未重建、套Migration、呼叫模型或改產品功能；更新agents執行狀態與本歷程，規格無改動。
+
+## 2026-12-02 Docker 可移植性與部署文件準備
+
+依使用者要求檢查九項 Docker 準備，先盤點後確認原專案無 Dockerfile／Compose，仍沿既有 .NET8／Vue／Npgsql／PostgreSQL／Ollama。新增多階段 Dockerfile、預設拒絕的 .dockerignore、Compose、外部 DB overlay、無密碼 .env.example、秘密產生／DB 初始化／備份／空目標還原／合成 smoke 腳本、TLS proxy 範例與部署手冊。未引入 EF、Kubernetes、內建 GPU 或新學習資料表。前端 Node22、runtime UID1654，DB 非超級使用者；PG18 volume 掛 parent path，另保存 DP keys。Local 檔依既有要求仍 tracked，但不進 Docker context／publish。
+
+新增 DeploymentConfiguration／DeploymentHealthChecks，接 Program 與 CaseChatModels：secret files 後 env 覆寫、固定 DP ApplicationName／路徑、明確可信代理、匿名最少 live／ready。四 profile 的 endpoint 切換保留各自 payload／採樣／模型參數。ready 不依賴 LLM，三秒上限且核對 migration 集合與 checksum；不隱含正常啟動自動 migration。
+
+MigrationChecksum 對新 ledger 使用 LF canonical，接受原 raw／LF／CRLF 及五份經 HEAD canonical 核對的歷史 mixed 雜湊，綁定檔名與內容；不回寫舊 ledger，實質 SQL 改動仍拒絕。沿 DatabaseMigrator 的 transaction／advisory lock，.gitattributes 增 SQL／sh／Dockerfile LF。最初回歸先紅（30失敗、6通過、1 DB略過），實作後補 readiness 新版 ledger 測試先紅（40通過、1預期失敗、1略過）再綠。
+
+最終隔離 build 0 warnings／errors，完整後端586通過、154 DB opt-in略過。另以隨機 group_test_ schema 執行1項真實 migration整合通過：舊 CRLF ledger 換 LF重跑不改列、新 checksum canonical、失敗 SQL 整筆 rollback、實質更動拒絕；fixture已清除 schema，無正式 migration。隔離 Release publish核對 DLL、49份SQL、4份模型設定、SPA index與其JS存在，Local不在成品。前端以對齊Docker COPY的隔離來源、既有套件與Node24.22.3建置通過（原bundle大小提示保留）；首次因隔離目錄無node_modules解析失敗，連結既有套件後通過，沒有修改產品依賴。
+
+五份 shell 逐檔 bash -n、Compose／external overlay／CI YAML靜態解析與部署約束檢查通過。獨立 review 找到並補正：Vite跨目錄共用JSON需COPY至frontend stage；Postgres初始化暫存socket不能算ready，改TCP probe；ready拒絕較新DB ledger；smoke明確驗CSRF200、真實DP key checksum還原與SPA資產。CI固定Node22並新增Linux合成Docker build／health／migration／bytea與key備份還原腳本，無push或遠端workflow觸發。
+
+本機確認無Docker CLI／Engine、無WSL發行版；**實際Docker context、image build、容器權限／網路、backup／restore仍未實跑**，不可將靜態或Windows結果當Linux驗收。部署手冊列完整新裝、更新、外部DB TLS、同機／遠端Ollama、秘密與備份限制；.NET8於2026-11-10結束支援，正式發布前另需升級與回歸，不暗中升級本專案。
+
+原7173 PID20724專案路徑及login200唯讀核對保持；未停止／重啟／另開網站、無真實學生資料讀寫／模型呼叫、無正式環境部署、未commit/push。同步更新三份.ai、README、Ollama說明、實作計畫與部署手冊；保留先前歷程與未提交變更。
+
+## 2026-12-02 CSMU e-Learning 品牌與介面用語（現行）
+
+依使用者要求，平台統一為 CSMU e-Learning，中山醫學大學縮寫使用 CSMU。登入、導覽、瀏覽器頁名、舊 Razor 首頁、個案管理／作答／回饋／歷程、可見錯誤與 CSV 表頭同步「個案分析」「AI 助教」「AI 回饋」「分類辨識」「學習歷程」。介面原始碼未發現 CSMUH 混用；分類涵蓋率不是正確率或作業成績。一般測驗與實際評閱工具的原計分含義保留。此次品牌工作只改文案、aria/title 和可見下載名稱，不改 Namespace、Schema、Route 或識別名稱；先前獨立要求的學習歷程／多作業功能另見下節。
+
+逐檔文案對照：[ui-copy-2026-12-02.md](../docs/ui-copy-2026-12-02.md)。已同步現有測試期待；原有儲存內容及後端模型提示不批次改寫。
+
+## 2026-12-02 同課多作業學習歷程（現行）
+
+使用者已確認同課需區分多份個案作業，並明確改採現有 Npgsql／SQL。沿用既有 individual assignments，049 為 case sessions/packages 增加可空 assignment_id 與同課複合 FK、範圍唯一性及來源／版本／審閱約束；不新增重複作業或歷程資料表。既有 NULL 記錄保留「舊版／未指定作業」，不自動指派；課內作業選單以既有作業管理建立的項目為來源。學生僅可在已發布且開放期限內作答；歷史可讀，教師仍可審閱截止作業。
+
+所有原有作答、讀取、重試、修改來源、刪除／還原、ABCD 繳交、審閱／評語暫存與 Dashboard 待辦，均以課程＋作業隔離。URL assignment、API assignmentId；省略明確表示舊 NULL 範圍，非法或外課 ID 不回退；課程級提示詞／分類設定仍共用。切換作業保留既有未送作答／未暫存評語確認。原 identifier／route 不更名，新增唯讀查詢端點。
+
+課內教師的「學習歷程」加入全班統計與個別學生歷程；助教與學生／學生視角不能讀取教師草稿統計。全班以現有 active student 課程成員統計；已繳交＝待審閱＋已完成，摘要有重疊且畫面明示。正式次數每份 ABCD package 計一次，退回僅計已發布 returned 事件；私人暫存評語、未送輸入與 AI 重試都不算正式繳交。NULL 範圍的舊單階段正式記錄與 ABCD 不混算，畫面說明並提供原「舊版正式繳交」入口。
+
+學生列提供姓名／學號、狀態、正式／退回次數、ABCD 與總版本數、完成分析與未正式繳交版本數、最近有效分類涵蓋率、最後更新及個別歷程連結。版本數包含等待、失敗及已刪除紀錄，同一訊息重試不增加版本；最近有效分析指最近完成且未刪除的版本，可能不是最新作答。最後更新彙整作答、正式事件及既有刪除／還原 audit；兩種整理 audit 使用同次應用程式時間，避免 DB 與主機時鐘差使還原後時間倒退，不改 session 閒置語意。
+
+個別歷程顯示初交→完成／退回→重交等正式事件，排除私人評語與舊 comment；ABCD 版本沿既有 canonical 建立順序與編號，保存模型／profile／規則與提示版本有紀錄才顯示。parent 及相同原文比對只描述內容修改或再次分析，不把換模型誤認為修改；缺少模型紀錄不猜測。版本原文／AI 回饋連結使用精確 UUID（包含已刪除），缺失不替換成最新；Diff 點選才讀同課／作業／學生／階段兩個版本，沿用原 Diff 元件。
+
+分類數沿原快照、原文位置與有效分類驗證計 distinct；動態分母不寫死，零結果與未完成分析分開，零分母百分比顯示不適用。無快照沿既有 API 初始分類 fallback，顯式空快照不回退。兩頁均明示涵蓋率僅供觀察，不代表正確率、成績或學習進步／退步，不排名、不重新呼叫 LLM。
+
+查詢以固定批次與分頁聚合；全班最多讀本頁每人四筆分析快照計數，不逐人／逐版本查詢。回應後再次核對教師權限；前端撤權／scope 變動／pagehide 清除資料，忽略晚到結果，BFcache 恢復重新授權。
+
+驗證：645 項全 Vue、545 項一般後端通過（153 DB opt-in 未啟用）；另 141 項相關隔離 DB／分類／權限／Dashboard 回歸全過，包含 11 項新學習歷程、7 項 scope／非空升級測試，與一般套件有重疊不相加，隔離 schema 已清除。67 項適用 Chrome 全過（新流程6、既有彙整／Badge／Paladin49、case-chat10、品牌2），桌面／手機四張截圖已視檢。2 項依賴已停用 view=preview 的舊 E2E 保留但不列本次適用集合；既有鍵盤測試改用實際教師與 B 頁籤。首次失敗分別為文案期待未更新、合成 review 缺 created_at 及 restore 時鐘差，已逐因修正並重跑；未放寬產品約束。
+
+獨立 scope／品牌 review 覆核完成，正常 VS/MSBuild 含前端與 diff check 通過，保留既有 bundle 大小提示。已套用 049，12 張現有資料表 fingerprint 前後一致，舊 assignment_id 全為 NULL。核對原唯一7173 PID24612專案路徑後正常重建，原 bin hidden 重啟為 PID20724；login200、新匿名端點401、JS 路徑／SHA256 與成品一致、stderr 空。未另開服務、寫入真實作答／代交／代審、呼叫 LLM 或 commit/push。重啟清除 Raw 暫存，持久歷史保持。
+
+同步更新三份 .ai、個案分析規格、多作業實作計畫及逐檔文案對照；保留既有決策時間脈絡。
+
+## 2026-12-02 版本階段分類辨識 Badge
+
+使用者要求 ABCD 標題旁顯示 distinct 有效 Tag／階段有效分類總數，並確認位置為所選版本階段標題及正式繳交頁籤。新增共用 classificationCoverage helper 與 CaseClassificationCoverageBadge，沿用原文 validateAnnotations、版本 ruleSnapshot／config fallback；排除停用／缺父或停用父碼子類及 A2c/B2c，不補父碼、不受標註選取影響。PhaseAnnotatedAnswer 標題及各版本入口傳入明確 hasFeedback，無完整同輪 assistant 顯示尚未分析，完成空結果顯示 0/N，零分類設定顯示 0/0。正式快照以伺服器僅允許 completed 建立的不變量識別已分析；StudioFeedback 維持原 answerVersionId 與完成狀態門檻。固定說明涵蓋率非正確率／成績。
+
+helper／Badge 25 新測試先紅後綠，Phase 整合新增 1 項先紅後綠，師生／歷史／正式入口新增 7 項整合，最終 83 檔共 631 項前端全過。8 項師生 1440／390px Chrome 全過，驗證版本快照、0/N、0/0、尚未分析、兩處 Badge 一致、分類選取不改數字且無新增請求。第一輪正式快照測試錯放不可能的 null feedback，依 Packages.Write 已完成前提修合成 fixture，產品契約未改。截圖視檢無橫向溢出，獨立 review 無剩餘問題，Vite build 與 diff check 通過；既有 bundle 大小／Vue 測試警告保持。
+
+7173 login200，實際 index-CMOIrHLI.js 與本機成品路徑及 SHA256 fc9fc48bd033347fa5d0128be98defceb66649fe797e56ddaf18f3da6ef2532a 一致。只更新前端、測試與三份 .ai／chat 規格／計畫，無新增 API、LLM、後端、DB 或真實資料操作，無服務重啟或 commit/push。
+
+## 2026-12-02 移除兩個底線快捷操作
+
+依使用者附圖刪除 PhaseAnnotatedAnswer 的「全部加上底線／清除底線」、專用 selectAll／hideAnnotations 函式及無用樣式；保留 clearSelection 與原有其他操作。同步既有 Vue／Chrome 流程改走保留的分類選取或原文頁籤，沒有新增產品測試。首次 Vite 從根目錄執行誤用 cwd，修正為 ClientApp 後建置通過，無產品編譯問題；既有 bundle 大小提示保持。更新三份 .ai，不涉及後端、模型、DB、真實資料或服務重啟，未 commit/push。
+
+48 項既有元件測試通過；20 項受影響桌面／手機 Chrome 案例分批全數通過，保留多階段選取、原文、引用範圍、tooltip、深色與歷史分類快照。回歸另遇既有舊階段提醒、分類編輯入口及單階段快照入口期待，依現行元件／單元測試改為不存在提醒、齒輪選單及明確歷史深連結，沒有改產品或放寬證據驗證。node語法、diff check與截圖視檢通過；7173 login200、JS路徑／SHA256與最新成品一致。
+
+## 2026-12-02 模型測試說明移至 placeholder
+
+依使用者連續兩項指示，CaseAnalysisChat 的 Raw placeholder 改為指定完整用途文字，並刪除上方 data-raw-purpose 段落。同步既有 Chrome 驗證新位置，並將其中過時的教師成功回覆無效能期待調整為前筆已核定的保留效能；學生與原始工程封包隔離保持。145 項相關 Vue、3 項 teacher／student／administrator Chrome 流程及 Vite build 通過，既有 bundle 提示保留。只改前端文案／說明位置及測試，更新三份 .ai，未新增產品測試、呼叫模型、寫真實資料、重啟或 commit/push。
+
+## 2026-12-02 Omni D 輸出上限診斷、ABCD 實測與教師效能
+
+依使用者授權，以指定作答查詢匹配紀錄的狀態／長度及原請求快照；作答與模型原文均未寫檔或文件。昨日同 prompt 曾 stop，今日失敗為 provider_failed。對既有 Omni 服務重現：207 字、3949 input tokens，66.84 秒／8192 output tokens／done_reason=length，JSON 未完成；81 次證據輸出中同一證據重複 80 次，確認為生成循環。原輸入容量沒有超限。
+
+僅 Omni 新增 UseFixedCaseAnnotationSlots=true，短作答沿用固定分句 schema 與 Normalize；不放大 token、關閉驗證、接受部分輸出或改其他模型。模型提示保存的最小組合預檢同步固定欄位格式。成功／失敗效能原被 engineering UI gate 隱藏，恢復一般課內教師／助教；controller 重驗課內角色才回 safe diagnostic，原始封包仍 engineering。CaseChatFailure 增加安全模型名與 Clean(performanceMetrics)，截斷／空回覆保留數據，缺值依 AvailableFields 顯示未提供。
+
+修正後同一 Omni 實測 A／B／C／D：A 15.58 秒、input 5248／output 1661；B 7.89 秒、4548／898；C 19.93 秒、4453／2402；D 11.74 秒、4282／1384。四者皆 stop、JSON／固定欄位及原文引用驗證通過。ABC 使用合成作答與本課設定，D 使用指定原文及失敗輪快照；未代寫課程資料或正式繳交，這只驗傳輸完整性，未宣稱臨床內容正確。
+
+教師 UI 先紅後綠，598 項全 Vue 通過；safe diagnostic controller 先紅後綠，151 項聚焦後端／隔離 DB 回歸全過，schema 已清除；桌面／手機失敗效能 Chrome 2 項通過，原階段選單 2 項通過。Chrome 初次因測試誤用關閉按鈕名稱超時，改為既有「關閉效能資訊」後通過，無產品關閉缺陷。後端 sandbox testhost socket 超時，改 elevated 本機 vstest 後正常；不改測試逾時或產品限制。新增 Omni 分句 32 項回歸全部通過，涵蓋四 profile×ABCD、單句與原文位置、缺／重複／未知欄位、保存最小輸入容量邊界。獨立 review 發現 Normalize／Parse 驗證錯誤遺失效能，三項先紅後綠補齊；修復後多呼叫指標不重計數，review 覆核無剩餘問題。最終全套一般後端 516 通過、135 DB opt-in 略過、0失敗；與前述151相關套件有重疊，不相加。
+
+正常 VS/MSBuild 含 Vite 完成，核對原唯一7173 PID33892專案路徑後停止，原bin hidden重啟 PID24612；login200、實際 JS 路徑／SHA256 相同，四 profile 檔案與source一致，只有Omni fixedSlots=true、原輸出8192保持，其他三者false/4096，stderr空。無Migration／歷史改寫／真實課程代存、未commit/push。重啟清除Raw暫存，持久歷史保持。同步三份.ai、chat／Ollama規格及會議交付更正。
+
+## 2026-12-02 分類說明四欄清單
+
+依使用者附圖「make this four columns」，將 CaseClassificationRules 的四階段 section 包入 grid，清單模式加寬至 1440px，依容器寬度呈現四／二／一欄；單項表單保持原尺寸。只改前端結構與 CSS，同步交接、規格及交付補記。
+
+3 項既有分類元件、2 項桌面／手機 Chrome 流程及 Vite build 通過；另以合成長分類名稱檢查 1440／1100px 四欄、900px 兩欄、390px 單欄，確認無橫向溢出、編輯／返回焦點正常且無寫入請求。桌面與手機深色截圖已視檢，獨立 review 無問題；7173 login／JS 200，實際 bundle 路徑與 SHA256 等於新成品。既有 bundle 大小提示保留；未新增產品測試、重啟服務、變更 DB／模型、commit／push。
+
+## 2026-12-02 階段選單文字調整
+
+依使用者要求將選單「階段提示詞」更名為「修改階段說明」，同步既有 Vue／Chrome 預期文字及交接、規格、交付補記；先切階段再編輯的行為不變。25 項 Vue、2 項 Chrome 桌面／手機流程與 Vite build 通過；沿用既有 bundle 大小提示。更新 7173 靜態成品，未重啟服務或 commit/push。
+
+## 2026-12-02 階段提示詞先切換至對應作答（現行）
+
+依使用者後續要求，從 D（或其他 ABCD 階段）下拉選單點「階段提示詞」，先切至該階段作答區，完成階段載入後再開啟該階段學生提示詞／階段說明編輯視窗；關閉後留在所選階段，原說明齒輪也開目前階段。本節取代同日前筆「guide 不切換作答階段」的現行效力。模型提示詞／教學規則入口維持原設定行為。
+
+沿用一般階段切換的未送作答處理：教師有草稿時先確認，取消保持原階段及文字、不載入目標／規則或開視窗；確認後依既有規則清除離開的教師草稿。學生原有跨階段草稿保存政策不變。guide 等待 chooseMode 的完成結果，並重驗 generation、帳號／課程、權限及目標；階段讀取失敗或過期不開 editor，原錯誤提示保持。同階段在已刪除回饋時，先退出 trash、重新載入正常階段，再開作答與提示詞。
+
+148 項相關 Vue、10 項 Chrome 桌面／手機流程及 Vite build 通過，含 ABCD 選取、D 背景與 D 視窗一致、取消切換、延遲／失敗載入、同階段 trash 與既有齒輪保存回歸。獨立 review 提出的兩個載入完成邊界已先紅後綠修正並覆核無剩餘問題；截圖已視檢，diff check 通過。7173 login200、實際 JS 路徑／SHA256 對應新成品；不重啟、不另開環境、無 DB／API／模型變更或真實資料寫入，未 commit/push。同步三份 .ai、交付補記及導覽計畫，既有 bundle 大小提示保留。
+
+## 2026-12-02 階段下拉選單加入階段提示詞（現行）
+
+依使用者附圖要求，A／B／C／D 下拉選單在「模型提示詞／教學規則」後新增「階段提示詞」，開啟既有階段說明編輯視窗。以所點選的 settingsStage 作編輯目標，保持目前作答階段及未送草稿；原教師階段說明齒輪保留，並明確以目前作答階段開啟，避免先編 D 後從 A 齒輪誤開 D。沿用教師維護權限、忙碌停用、未保存處理、右上角 ×、焦點返回與既有儲存 API，沒有模型提示內容或後端變更。
+
+擴充既有整合測試先確認缺少第三項時失敗，完成後 144 項相關 Vue、10 項 Chrome 桌面／手機測試全過；涵蓋 ABCD 正確目標、A 草稿與選取保留、原齒輪儲存／重載及學生唯讀。Vite build、diff check 與獨立 review 通過，既有 bundle 大小提示保持，桌面／手機選單截圖已視檢。7173 login200、實際 JS 路徑／SHA256 與最新成品一致；不重啟、不另開環境，未寫入真實課程資料、呼叫模型或 commit/push。保留先前密碼維護及 dialog 關閉調整；同步三份 .ai、交付補記及本次計畫。
+
 ## 2026-12-02 設定視窗統一右上角關閉（現行）
 
 依使用者最新指示，分類說明、模型提示詞、教學規則與階段說明四種 dialog 的關閉按鈕統一移至標題列右上角，以 Lucide × 圖示呈現；底部不再有關閉按鈕，保留儲存、還原／重新載入及分類編輯返回清單。關閉控制項具「關閉」可存取名稱及 44px 點擊區；手機標題可換行，× 不換列或縮小。這節取代 12/01「關閉移至 footer」的現行安排，舊紀錄保留。

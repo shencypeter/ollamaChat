@@ -109,7 +109,7 @@ defineExpose({open:openEditor})
 <template>
  <div v-if="authorized" class="rules-entry" :class="{'headless-entry':headless}" data-case-rules-editor>
   <button v-if="!headless" ref="opener" type="button" class="button primary" data-action="edit-rules" aria-haspopup="dialog" :aria-expanded="opened" @click="openEditor">編輯分類說明</button>
-  <dialog ref="dialog" class="case-rules-editor" :aria-labelledby="titleId" aria-modal="true" @cancel.prevent="closeEditor" @close="()=>!dialog?.open&&closeEditor()" @keydown="keepFocus">
+  <dialog ref="dialog" class="case-rules-editor" :class="{'rules-list-view':!editingCode&&!adding}" :aria-labelledby="titleId" aria-modal="true" @cancel.prevent="closeEditor" @close="()=>!dialog?.open&&closeEditor()" @keydown="keepFocus">
   <header class="rules-header"><h2 :id="titleId">編輯分類說明</h2><button ref="closeButton" type="button" class="button secondary dialog-close" data-action="cancel-rules" aria-label="關閉" title="關閉" :disabled="saving" @click="closeEditor"><X :size="20" aria-hidden="true" /></button></header>
   <div class="rules-body">
   <p class="field-hint">修改分類名稱、說明、關鍵詞與啟用狀態，儲存為新版本並用於後續 AI 分析。歷史分析與正式繳交保留原規則。關鍵詞每行一個。既有分類可停用；停用父分類時，子分類也暫停使用，但保留各自設定。</p>
@@ -119,9 +119,11 @@ defineExpose({open:openEditor})
    <fieldset :disabled="saving||loading">
     <div v-if="!editingCode&&!adding" class="rules-list">
      <button type="button" class="button primary" data-action="new-rule" @click="newItem">新增分類</button>
+     <div class="rules-phases">
      <section v-for="phase in phases" :key="phase.key" class="rules-phase"><h3>{{phase.key}} {{phase.label}}（{{definitions.filter(item=>item.phase===phase.key).length}}）</h3>
       <div v-for="item in definitions.filter(item=>item.phase===phase.key)" :key="item.code" class="rule-summary"><strong>{{item.code}}</strong><span class="rule-title">{{item.label}}<small v-if="!item.enabled" class="muted"> · 已停用</small></span><button type="button" class="button secondary" :data-edit-rule="item.code" :aria-label="`編輯 ${item.code} ${item.label}`" @click="editItem(item.code)">編輯</button></div>
      </section>
+     </div>
     </div>
      <div v-if="currentItem" class="rule-definition" :data-rule-code="currentItem.code">
       <template v-for="item in [currentItem]" :key="item.code">
@@ -149,4 +151,12 @@ defineExpose({open:openEditor})
 .rules-header{flex-wrap:nowrap;align-items:flex-start}
 .rules-header h2{min-width:0;overflow-wrap:anywhere}
 .dialog-close{flex:none;width:44px;min-height:44px;padding:8px}
+.case-rules-editor.rules-list-view{width:min(1440px,calc(100% - 32px))}
+.rules-body{container:classification-rules / inline-size}
+.rules-phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;align-items:start}
+.rules-phase{min-width:0}
+.rule-summary{gap:8px}
+.rule-summary>strong{flex-shrink:0;white-space:nowrap}
+@container classification-rules (max-width:1000px){.rules-phases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container classification-rules (max-width:600px){.rules-phases{grid-template-columns:minmax(0,1fr)}}
 </style>

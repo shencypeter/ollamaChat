@@ -85,7 +85,7 @@ onMounted(load)
   <details v-if="editable&&units.length" class="add-resource" :open="creatorOnly"><summary>新增教材</summary><form @submit.prevent="upload">
    <label>教材來源<select aria-label="教材來源" v-model="sourceKind" :disabled="busy"><option value="file">上傳檔案</option><option value="youtube">YouTube 課程回放</option></select></label>
    <label v-if="!lockedUnitId">所屬單元<select aria-label="新增教材所屬單元" v-model="uploadUnit" required><option disabled value="">請選擇單元</option><option v-for="unit in units" :key="unit.id" :value="unit.id">{{unit.name}}</option></select></label>
-   <label>{{sourceKind==='youtube'?'回放名稱':'文件名稱（選填）'}}<input :aria-label="sourceKind==='youtube'?'回放名稱':'上傳文件名稱'" v-model="uploadTitle" :required="sourceKind==='youtube'" maxlength="200" placeholder="例如：案例分析講義" /></label>
+   <label>{{sourceKind==='youtube'?'回放名稱':'文件名稱（選填）'}}<input :aria-label="sourceKind==='youtube'?'回放名稱':'上傳文件名稱'" v-model="uploadTitle" :required="sourceKind==='youtube'" maxlength="200" placeholder="例如：個案分析講義" /></label>
    <label v-if="sourceKind==='file'">上傳檔案（最多 20 MB）<input type="file" required @change="file=$event.target.files[0]" /></label>
    <label v-else>YouTube 網址<input aria-label="YouTube 網址" type="url" v-model="youtubeUrl" required maxlength="2000" placeholder="https://www.youtube.com/watch?v=…" /></label>
    <label v-if="sourceKind==='youtube'">逐字稿（選填）<textarea aria-label="新增回放逐字稿" v-model="uploadTranscript" rows="6" maxlength="100000" /></label>

@@ -20,10 +20,10 @@ internal sealed class CaseAnnotationSlots
             cursor=start+clauses[i].Length;slots.Add($"s{i:D3}",new(clauses[i],start,cursor));
         }
     }
-    public static CaseAnnotationSlots? For(string source,bool compact)
+    public static CaseAnnotationSlots? For(string source,bool compact,bool force=false)
     {
         var clauses=CaseClauseEvidence.Clauses(source,compact?160:16000);
-        return clauses.Count>=32?new(source,clauses):null;
+        return clauses.Count>0&&(force||clauses.Count>=32)?new(source,clauses):null;
     }
     public JsonElement Schema(bool compact,bool annotationsFirst,IReadOnlyList<CaseClassificationRuleDefinition>? definitions)
     {

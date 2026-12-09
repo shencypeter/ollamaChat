@@ -19,7 +19,7 @@ public sealed class CaseConversationPayloadTests
     {
         var cfg=new ConfigurationBuilder().AddJsonFile(Path.Combine(AppContext.BaseDirectory,"Configuration","Ollama",profile+".json")).Build();
         var settings=cfg.GetSection("Ollama").Get<OllamaOptions>()!;var limits=cfg.GetSection("CaseChat").Get<CaseChatOptions>()??new();
-        var capture=new Capture{Response=JsonSerializer.Serialize(new{message=new{content="Synthetic reply"},done_reason="stop"})};var logger=new CaptureLogger();
+        var capture=new Capture{RespondToSlots=true,Response=JsonSerializer.Serialize(new{message=new{content="Synthetic reply"},done_reason="stop"})};var logger=new CaptureLogger();
         var client=new OllamaClient(new HttpClient(capture){BaseAddress=new Uri("http://model.test/")},Microsoft.Extensions.Options.Options.Create(settings),logger);
         using var sessions=new RawChatSessions(TimeProvider.System,Microsoft.Extensions.Options.Options.Create(limits),Microsoft.Extensions.Options.Options.Create(settings));
         var course=Guid.NewGuid();var actor=Guid.NewGuid();var id=sessions.Create(course,actor);
@@ -43,7 +43,7 @@ public sealed class CaseConversationPayloadTests
     {
         foreach(var profile in new[]{"qwen","llama3","breeze","qwen25-omni"}){
             var settings=new ConfigurationBuilder().AddJsonFile(Path.Combine(AppContext.BaseDirectory,"Configuration","Ollama",profile+".json")).Build().GetSection("Ollama").Get<OllamaOptions>()!;
-            var capture=new Capture();var client=new OllamaClient(new HttpClient(capture){BaseAddress=new Uri("http://model.test/")},Microsoft.Extensions.Options.Options.Create(settings),new CaptureLogger());
+            var capture=new Capture{RespondToSlots=true};var client=new OllamaClient(new HttpClient(capture){BaseAddress=new Uri("http://model.test/")},Microsoft.Extensions.Options.Options.Create(settings),new CaptureLogger());
             await client.ConversationAsync([new("user","合成第一輪"),new("assistant","合成回覆"),new("user","合成第二輪")],default);
             using var raw=JsonDocument.Parse(capture.Body!);
             if(profile=="qwen"){Assert.True(raw.RootElement.TryGetProperty("think",out var think));Assert.False(think.GetBoolean());Assert.Equal(600,settings.TimeoutSeconds);Assert.True(settings.CompactCaseFeedback);}
@@ -170,12 +170,19 @@ public sealed class CaseConversationPayloadTests
     }
     [Theory][InlineData(true)][InlineData(false)] public async Task TruncatedFormalReplyHasAnExplicitSafeErrorWhileRawKeepsItsExistingBehavior(bool suppliesTokens)
     {
-        var response=new Dictionary<string,object>{{"message",new{role="assistant",content="synthetic partial reply"}},{"done_reason","length"}};if(suppliesTokens)response["eval_count"]=8192;
+        var response=new Dictionary<string,object>{{"message",new{role="assistant",content="synthetic partial reply",thinking="private reasoning"}},{"done_reason","length"},{"prompt_eval_count",3949},{"eval_duration",65000000000L}};if(suppliesTokens)response["eval_count"]=8192;
         var capture=new Capture{Response=JsonSerializer.Serialize(response)};
         var client=new OllamaClient(new HttpClient(capture){BaseAddress=new Uri("http://localhost:11434/")},Microsoft.Extensions.Options.Options.Create(new OllamaOptions{CaseFeedbackMaxTokens=8192}),new CaptureLogger());
         var failure=await Assert.ThrowsAsync<CaseChatException>(()=>client.CaseFeedbackAsync([new("system","synthetic system"),new("user","synthetic answer")],AnalysisStage.IllnessCourse,default));
         Assert.Equal(502,failure.StatusCode);Assert.Contains("輸出上限",failure.Message);Assert.DoesNotContain("partial reply",failure.Message);
         Assert.Contains("輸出上限 8192 tokens",failure.Diagnostic!.Reason);Assert.Contains(suppliesTokens?"實際生成 8192 tokens":"模型未提供實際生成量",failure.Diagnostic.Reason);
+        var safe=JsonSerializer.SerializeToElement(failure.Diagnostic,new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        Assert.Equal("qwen3:8b",safe.GetProperty("modelName").GetString());
+        var metrics=safe.GetProperty("performanceMetrics");Assert.Equal("length",metrics.GetProperty("doneReason").GetString());
+        Assert.Equal(3949,metrics.GetProperty("promptTokens").GetInt32());
+        Assert.Equal(suppliesTokens,metrics.GetProperty("availableFields").EnumerateArray().Any(field=>field.GetString()=="responseTokens"));
+        if(suppliesTokens)Assert.Equal(8192,metrics.GetProperty("responseTokens").GetInt32());
+        Assert.DoesNotContain("partial reply",safe.GetRawText());Assert.DoesNotContain("private reasoning",safe.GetRawText());
         Assert.Equal("synthetic partial reply",(await client.ConversationAsync([new("user","synthetic raw")],default)).Content);
     }
     [Theory][InlineData("breeze")][InlineData("llama3")][InlineData("qwen")][InlineData("qwen25-omni")]
@@ -183,7 +190,7 @@ public sealed class CaseConversationPayloadTests
     {
         using var file=JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory,"Configuration","Ollama",profile+".json")));
         var settings=file.RootElement.GetProperty("Ollama").Deserialize<OllamaOptions>(new JsonSerializerOptions{PropertyNameCaseInsensitive=true})!;
-        var transport=new Capture();var client=new OllamaClient(new HttpClient(transport){BaseAddress=new Uri("http://localhost:11434/")},Microsoft.Extensions.Options.Options.Create(settings),new CaptureLogger());
+        var transport=new Capture{RespondToSlots=true};var client=new OllamaClient(new HttpClient(transport){BaseAddress=new Uri("http://localhost:11434/")},Microsoft.Extensions.Options.Options.Create(settings),new CaptureLogger());
         var prompt=CaseChatPrompts.Get(AnalysisStage.IllnessCourse);
         await client.CaseFeedbackAsync([new("system",prompt),new("user","prior draft must stay in DB"),new("assistant","prior feedback must stay in DB"),new("user","current answer")],AnalysisStage.IllnessCourse,default);
         using var payload=JsonDocument.Parse(transport.Body!);var messages=WireMessages(payload.RootElement);
@@ -211,7 +218,7 @@ public sealed class CaseConversationPayloadTests
     {
         using var file=JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory,"Configuration","Ollama",profile+".json")));
         var settings=file.RootElement.GetProperty("Ollama").Deserialize<OllamaOptions>(new JsonSerializerOptions{PropertyNameCaseInsensitive=true})!;
-        var transport=new Capture();var client=new OllamaClient(new HttpClient(transport){BaseAddress=new Uri("http://model.test/")},Microsoft.Extensions.Options.Options.Create(settings),new CaptureLogger());
+        var transport=new Capture{RespondToSlots=true};var client=new OllamaClient(new HttpClient(transport){BaseAddress=new Uri("http://model.test/")},Microsoft.Extensions.Options.Options.Create(settings),new CaptureLogger());
         const string original="He was 15, had surgery; ADL: needs help. 藥量2.5mg，日期2026/1/3、縮寫（ADL, IADL）保持原文。😀";
         foreach(var stage in new[]{AnalysisStage.Premorbid,AnalysisStage.IllnessCourse,AnalysisStage.FunctionalAssessment,AnalysisStage.Psychosocial}){
             await client.CaseFeedbackAsync([new("system",CaseChatPrompts.Get(stage)),new("user",original)],stage,default);
@@ -219,8 +226,16 @@ public sealed class CaseConversationPayloadTests
             Assert.Contains("最小完整語意片段",messages[0].Content);Assert.Contains("同一句內不同事實分開annotations",messages[0].Content);
             Assert.Contains("，,、；;：:。.!?！？",messages[0].Content);Assert.Contains("小數、日期、縮寫、括號內容勿機械拆開",messages[0].Content);
             using var user=JsonDocument.Parse(messages[1].Content);Assert.Equal(original,user.RootElement.GetProperty("answerText").GetString());
-            var textSchema=payload.RootElement.GetProperty("format").GetProperty("properties").GetProperty("annotations").GetProperty("items").GetProperty("properties").GetProperty("text");
-            Assert.True(textSchema.TryGetProperty("enum",out var choices));var excerpts=choices.EnumerateArray().Select(c=>c.GetString()).ToArray();Assert.Contains("He was 15",excerpts);Assert.Contains("had surgery",excerpts);Assert.Contains("藥量2.5mg",excerpts);Assert.Contains("縮寫（ADL, IADL）保持原文",excerpts);Assert.DoesNotContain(original,excerpts);
+            var annotationsSchema=payload.RootElement.GetProperty("format").GetProperty("properties").GetProperty("annotations");
+            string?[] excerpts;
+            if(profile=="qwen25-omni"){
+                Assert.Equal("object",annotationsSchema.GetProperty("type").GetString());
+                excerpts=user.RootElement.GetProperty("annotationSlots").EnumerateObject().Select(slot=>slot.Value.GetProperty("text").GetString()).ToArray();
+            }else{
+                var textSchema=annotationsSchema.GetProperty("items").GetProperty("properties").GetProperty("text");
+                Assert.True(textSchema.TryGetProperty("enum",out var choices));excerpts=choices.EnumerateArray().Select(c=>c.GetString()).ToArray();
+            }
+            Assert.Contains("He was 15",excerpts);Assert.Contains("had surgery",excerpts);Assert.Contains("藥量2.5mg",excerpts);Assert.Contains("縮寫（ADL, IADL）保持原文",excerpts);Assert.DoesNotContain(original,excerpts);
             Assert.Contains("20261120",CaseChatPrompts.VersionFor(stage));
         }
         await client.ConversationAsync([new("user",original)],default);using var raw=JsonDocument.Parse(transport.Body!);Assert.Single(WireMessages(raw.RootElement));Assert.Equal(original,WireMessages(raw.RootElement)[0].Content);
@@ -231,7 +246,7 @@ public sealed class CaseConversationPayloadTests
     {
         using var file=JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory,"Configuration","Ollama",profile+".json")));
         var settings=file.RootElement.GetProperty("Ollama").Deserialize<OllamaOptions>(new JsonSerializerOptions{PropertyNameCaseInsensitive=true})!;
-        var transport=new Capture();var logger=new CaptureLogger();
+        var transport=new Capture{RespondToSlots=true};var logger=new CaptureLogger();
         var client=new OllamaClient(new HttpClient(transport){BaseAddress=new Uri("http://localhost:11434/")},Microsoft.Extensions.Options.Options.Create(settings),logger);
         const string original=" 😀55歲\nADL  ";
         await client.CaseFeedbackAsync([new("system",CaseChatPrompts.Get(AnalysisStage.Premorbid)),new("user",original)],default);
@@ -240,7 +255,7 @@ public sealed class CaseConversationPayloadTests
         Assert.Equal(original,answerPayload.RootElement.GetProperty("answerText").GetString());
         Assert.Equal(2,WireMessages(root).Count);
         Assert.Contains("annotations",root.GetProperty("format").GetRawText());
-        Assert.Equal("array",root.GetProperty("format").GetProperty("properties").GetProperty("annotations").GetProperty("type").GetString());
+        Assert.Equal(profile=="qwen25-omni"?"object":"array",root.GetProperty("format").GetProperty("properties").GetProperty("annotations").GetProperty("type").GetString());
         Assert.Empty(logger.Messages);
         await client.ConversationAsync([new("user",original)],default);
         using var raw=JsonDocument.Parse(transport.Body!);Assert.False(raw.RootElement.TryGetProperty("format",out _));Assert.Single(WireMessages(raw.RootElement));

@@ -11,6 +11,7 @@ public sealed class OllamaOptions
     public bool RepeatAssessmentRequirements { get; set; } = true;
     [Range(1, 16384)] public int? CaseFeedbackMaxTokens { get; set; }
     public bool CompactCaseFeedback { get; set; }
+    public bool UseFixedCaseAnnotationSlots { get; set; }
     // Omit unless a profile explicitly chooses the provider's thinking mode.
     public bool? Think { get; set; }
     [Range(1,3)] public int CjkContextTokensPerCharacter { get; set; } = 3;

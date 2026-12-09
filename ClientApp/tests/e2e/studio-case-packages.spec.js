@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test'
 import {readFileSync} from 'node:fs'
 import {resolve,basename} from 'node:path'
 import {randomUUID} from 'node:crypto'
+const portal=process.env.CASE_UI_ASSET_ROOT||resolve('../wwwroot/portal')
 const courseId='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',student='11111111-1111-1111-1111-111111111111',teacher='33333333-3333-3333-3333-333333333333'
 const stages=[{key:'premorbid',label:'A 病前功能'},{key:'illnessCourse',label:'B 疾病病程'},{key:'functionalAssessment',label:'C 功能評估結果'},{key:'psychosocial',label:'D 心理社會條件'}]
 async function fixture(page){
@@ -17,10 +18,11 @@ async function fixture(page){
  const events=()=>state.packages.flatMap(p=>[{id:'package-submission:'+p.id,eventType:p.version===1?'submitted':'resubmitted',status:'submitted',occurredAt:p.submittedAt,p},...p.reviews.filter(r=>r.action!=='comment').map(r=>({id:'package-review:'+r.id,eventType:r.action,status:r.action,occurredAt:r.createdAt,returnReason:r.action==='returned'?r.comment:null,reviewerName:'合成老師',p}))]).sort((a,b)=>b.occurredAt.localeCompare(a.occurredAt)).map(({p,...e})=>({...e,submissionId:p.id,packageId:p.id,isPackage:true,readOnly:false,courseId,courseTitle:course().title,studentId:student,studentName:'合成學生',studentNumber:'TEST01',stage:'all',version:p.version,url:url(p)}))
  await page.route('**/*',async route=>{
   const req=route.request(),u=new URL(req.url()),path=u.pathname,method=req.method(),body=req.postDataJSON()
-  if(path.startsWith('/portal/assets/'))return route.fulfill({body:readFileSync(resolve('../wwwroot/portal/assets',basename(path))),contentType:path.endsWith('.js')?'text/javascript':'text/css'})
-  if(!path.startsWith('/api/'))return route.fulfill({body:readFileSync('../wwwroot/portal/index.html'),contentType:'text/html'})
+  if(path.startsWith('/portal/assets/'))return route.fulfill({body:readFileSync(resolve(portal,'assets',basename(path))),contentType:path.endsWith('.js')?'text/javascript':'text/css'})
+  if(!path.startsWith('/api/'))return route.fulfill({body:readFileSync(resolve(portal,'index.html')),contentType:'text/html'})
   const p=path.slice(4);state.requests.push({p,method,body});let data
-  if(p==='/auth/session')data={user:{id:state.teacher?teacher:student,displayName:state.teacher?'合成老師':'合成學生',role:'Member',canTeach:state.teacher,canCreateCourses:state.teacher,hasStudentCourses:!state.teacher}}
+  if(p.endsWith('/case-analysis/assignments'))data={assignments:[]}
+  else if(p==='/auth/session')data={user:{id:state.teacher?teacher:student,displayName:state.teacher?'合成老師':'合成學生',role:'Member',canTeach:state.teacher,canCreateCourses:state.teacher,hasStudentCourses:!state.teacher}}
   else if(p==='/auth/csrf')data={token:'synthetic'}
   else if(p==='/notifications')data={total:0,courses:[]}
   else if(p==='/academic-calendar')data={currentTerm:'115-1',terms:['115-1']}

@@ -40,7 +40,7 @@ onBeforeUnmount(()=>{mounted=false;stop();media?.removeEventListener?.('change',
 
 <template>
  <div class="reply-loading" :class="{'reply-completed':completed&&!failed,'reply-failed':failed}" :data-reply-loading="!completed&&!failed?'':undefined" :data-reply-completed="completed&&!failed?'':undefined" :data-reply-failed="failed?'':undefined" :role="failed?'alert':'status'" :aria-live="failed?'assertive':'polite'" :aria-describedby="completed||failed?undefined:disclosureId">
-  <div class="loading-author"><TutorAvatar/><strong>{{formal?'AI 助教回饋':'AI 助教'}}</strong></div>
+  <div class="loading-author"><TutorAvatar/><strong>{{formal?'AI 回饋':'AI 助教'}}</strong></div>
   <div class="reply-loading-content">
    <div class="waiting-status"><AlertTriangle v-if="failed" class="reply-failure-icon" :size="22" aria-hidden="true"/><CheckCircle2 v-else-if="completed" class="reply-complete-icon" :size="22" aria-hidden="true"/><LoaderCircle v-else class="reply-spinner" :size="22" aria-hidden="true"/><strong>{{failed?'AI 回覆未完成，作答已保留。':completed?'AI 助教已回覆。':formal?'AI 助教處理中…':'AI 助教正在回覆…'}}</strong></div>
    <div v-if="failed" class="reply-failure-content"><slot name="failure"/></div>

@@ -1,0 +1,9 @@
+# Optional overlay for a school-managed PostgreSQL endpoint.
+# Compose v2.24.4+; configure portal_connection before use.
+services:
+  db:
+    profiles: ["local-db"]
+  web:
+    depends_on: !reset {}
+  migrate:
+    depends_on: !reset {}

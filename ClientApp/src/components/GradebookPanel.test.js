@@ -1,15 +1,18 @@
 import {flushPromises,mount} from '@vue/test-utils'
-import {beforeEach,expect,it,vi} from 'vitest'
+import {afterEach,beforeEach,expect,it,vi} from 'vitest'
 import GradebookPanel from './GradebookPanel.vue'
 import {api} from '../api'
 import {experience} from '../composables/experience'
+import {auth} from '../composables/auth'
 vi.mock('../api',()=>({api:vi.fn()}))
 vi.mock('vue-router',()=>({onBeforeRouteLeave:vi.fn(),onBeforeRouteUpdate:vi.fn()}))
 const items=[{id:'a',title:'檔案作業',category:'assignment',sourceReportId:'r',maxScore:50,weight:1},{id:'q',title:'觀念測驗',category:'quiz',sourceAssignmentId:'q1',maxScore:100,weight:3}]
 const curriculum={units:[{id:'u1',name:'基礎單元'},{id:'u2',name:'進階單元'}],activities:[{id:'r',kind:'report',unitId:'u1'},{id:'q1',kind:'quiz',unitId:'u2'}]}
 function data(staff=true){return {staff,items,students:[{id:'s',displayName:'同學甲',studentNumber:'001'}],scores:[{studentId:'s',itemId:'a',score:0,publishedScore:0}],averages:[{studentId:'s',average:0}],itemAverages:[],classAverage:0,gradedStudentCount:1,finals:[],classAdjustment:0,canPublishFinal:staff}}
 function render(staff=true,course={}){api.mockImplementation(async path=>path.endsWith('/curriculum')?curriculum:data(staff));return mount(GradebookPanel,{props:{course:{id:'c',status:'active',...course}},global:{stubs:{RouterLink:{props:['to'],template:'<a :href="to"><slot /></a>'}}}})}
-beforeEach(()=>{api.mockReset();experience.student=false})
+beforeEach(()=>{api.mockReset();experience.student=false;auth.user={id:'teacher'}})
+const exportViews=[]
+afterEach(()=>{exportViews.splice(0).forEach(view=>view.unmount());vi.restoreAllMocks()})
 it('routes paper exam publication to the whole-class workspace while preserving single-student draft saves',async()=>{
  const payload={...data(),items:[{id:'mid',title:'期中筆試',category:'midterm',maxScore:100,version:1}],scores:[]}
  api.mockImplementation(async path=>path.endsWith('/curriculum')?curriculum:payload)
@@ -109,6 +112,7 @@ it('shows students one grade table with actual units, zero and unreleased status
  expect(table.text()).not.toContain('未繳交')
  expect(table.findAll('tbody tr')[0].text()).toContain('0')
  expect(view.find('details.grade-management').exists()).toBe(false)
+ expect(view.find('[data-grade-export]').exists()).toBe(false)
  expect(view.findAll('button').some(button=>button.text()==='公布課程總成績')).toBe(false)
  await view.get('select[aria-label="成績類型"]').setValue('quiz')
  expect(view.findAll('tbody tr')).toHaveLength(1)
@@ -119,7 +123,7 @@ it('hides writes for restricted TAs and archived courses, and avoids all grade A
  for(const course of [{taRestrictions:['grading']},{status:'archived'}]){const view=render(true,course);await flushPromises();expect(view.text()).not.toContain('新增評分項目');expect(view.find('input[type="number"]').exists()).toBe(false);view.unmount()}
  api.mockClear();experience.student=true
  const view=render(false,{canPractice:true});await flushPromises()
- expect(api).not.toHaveBeenCalled();expect(view.text()).toContain('沒有個人成績');view.unmount()
+ expect(api).not.toHaveBeenCalled();expect(view.text()).toContain('沒有個人成績');expect(view.find('[data-grade-export]').exists()).toBe(false);view.unmount()
 })
 it('keeps grade viewing available if curriculum fails without inventing a unit',async()=>{
  api.mockImplementation(async path=>{if(path.endsWith('/curriculum'))throw new Error('offline');return data(false)})
@@ -142,4 +146,63 @@ it('preserves versioned zero scoring, other unsaved drafts and full-course final
  expect(view.get('input[aria-label="同學乙 得分"]').element.value).toBe('50')
  expect(view.get('button[data-view="overview"]').attributes('aria-pressed')).toBe('true')
  view.unmount()
+})
+
+const excelMime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+const excelResult=()=>({blob:new Blob(['synthetic-xlsx'],{type:excelMime}),fileName:'合成課程成績.xlsx'})
+function exportView(download=async()=>excelResult(),payload=data(),course={}){
+ URL.createObjectURL=vi.fn(()=> 'blob:grade-export');URL.revokeObjectURL=vi.fn()
+ const click=vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(()=>{})
+ api.mockImplementation((path,options)=>path.endsWith('/export')?download(options):Promise.resolve(path.endsWith('/curriculum')?curriculum:payload))
+ const view=mount(GradebookPanel,{props:{course:{id:'c',status:'active',...course}},global:{stubs:{RouterLink:true}}});exportViews.push(view)
+ return {view,click}
+}
+const exportCalls=()=>api.mock.calls.filter(([path])=>path.endsWith('/export'))
+it('exports ordered filtered IDs from all detail pages without saving score drafts and uses the server filename',async()=>{
+ const payload={...data(),items:[{id:'manual',title:'線下觀察',category:'offline_assignment',maxScore:100},...items],students:Array.from({length:30},(_,i)=>({id:`s${i}`,studentNumber:`00${i}`,displayName:`同學 ${i}`}))}
+ let resolve;const {view,click}=exportView(()=>new Promise(done=>resolve=done),payload);await flushPromises()
+ await view.get('input[aria-label="同學 0 得分"]').setValue('33')
+ await view.get('button[data-view="details"]').trigger('click');await view.get('button[aria-label="下一頁成績"]').trigger('click')
+ const button=view.get('[data-grade-export]');expect(button.text()).toBe('匯出篩選成績 Excel')
+ await button.trigger('click');await button.trigger('click')
+ expect(exportCalls()).toHaveLength(1);expect(button.element.disabled).toBe(true);expect(view.get('[data-grade-export-status]').text()).toContain('正在產生')
+ expect(exportCalls()[0]).toEqual(['/courses/c/gradebook/export',{method:'POST',body:{itemIds:['manual','a','q']},download:true,downloadMetadata:true,signal:expect.any(AbortSignal)}])
+ resolve(excelResult());await flushPromises();expect(click).toHaveBeenCalledTimes(1);expect(click.mock.instances[0].download).toBe('合成課程成績.xlsx');expect(button.element.disabled).toBe(false)
+ expect(view.get('input[aria-label="同學 0 得分"]').element.value).toBe('33');expect(api.mock.calls.some(([,options])=>options?.method==='PUT')).toBe(false)
+ await view.get('select[aria-label="成績單元"]').setValue('u1');await button.trigger('click');expect(exportCalls().at(-1)[1].body).toEqual({itemIds:['a']})
+ view.unmount();exportViews.splice(exportViews.indexOf(view),1);expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:grade-export')
+})
+it('sends an explicit empty selection and retains read-only TA/archive export access',async()=>{
+ const {view,click}=exportView(async()=>({...excelResult(),fileName:null}),data(),{status:'archived',taRestrictions:['grading']});await flushPromises()
+ await view.get('select[aria-label="成績類型"]').setValue('other');await view.get('[data-grade-export]').trigger('click');await flushPromises()
+ expect(exportCalls()[0][1].body).toEqual({itemIds:[]});expect(click.mock.instances[0].download).toBe('course-grades.xlsx')
+ expect(view.find('input[type="number"]').exists()).toBe(false)
+})
+it('reports failed or non-XLSX downloads and permits a valid retry',async()=>{
+ let calls=0;const {view,click}=exportView(async()=>{calls++;if(calls===1)throw new Error('超過匯出上限');return calls===2?{blob:new Blob(['{}'],{type:'application/json'}),fileName:'bad.xlsx'}:excelResult()});await flushPromises()
+ const button=view.get('[data-grade-export]');await button.trigger('click');await flushPromises();expect(view.get('[data-grade-export-error]').text()).toContain('上限');expect(button.element.disabled).toBe(false)
+ await button.trigger('click');await flushPromises();expect(view.get('[data-grade-export-error]').text()).toContain('有效的 Excel');expect(click).not.toHaveBeenCalled()
+ await button.trigger('click');await flushPromises();expect(click).toHaveBeenCalledTimes(1);expect(view.find('[data-grade-export-error]').exists()).toBe(false)
+})
+it.each(['filter','course','account','practice','unmount','pagehide'])('discards a pending grade workbook after %s changes',async change=>{
+ let resolve;const {view,click}=exportView(()=>new Promise(done=>resolve=done),data(),{canPractice:true});await flushPromises()
+ await view.get('[data-grade-export]').trigger('click');const signal=exportCalls()[0][1].signal
+ if(change==='filter')await view.get('select[aria-label="成績活動"]').setValue('q')
+ if(change==='course')await view.setProps({course:{id:'other',status:'active',canPractice:true}})
+ if(change==='account')auth.user={id:'another-teacher'}
+ if(change==='practice')experience.student=true
+ if(change==='unmount'){view.unmount();exportViews.splice(exportViews.indexOf(view),1)}
+ if(change==='pagehide')window.dispatchEvent(new Event('pagehide'))
+ await flushPromises();expect(signal.aborted).toBe(true);resolve(excelResult());await flushPromises();expect(click).not.toHaveBeenCalled();expect(URL.createObjectURL).not.toHaveBeenCalled()
+ if(change==='course'){await view.get('[data-grade-export]').trigger('click');expect(exportCalls().at(-1)[0]).toBe('/courses/other/gradebook/export')}
+})
+it.each([401,403,404])('clears loaded grades when export authorization fails with %i',async status=>{
+ const {view,click}=exportView(async()=>{throw Object.assign(new Error('無法讀取課程成績'),{status})});await flushPromises()
+ await view.get('[data-grade-export]').trigger('click');await flushPromises();expect(view.find('[data-testid="grade-overview"]').exists()).toBe(false);expect(view.text()).not.toContain('同學甲');expect(view.text()).toContain('無法讀取課程成績');expect(click).not.toHaveBeenCalled()
+})
+it('ignores an old course load after changing course while the first load is pending',async()=>{
+ let resolve;api.mockImplementation(path=>path==='/courses/c/gradebook'?new Promise(done=>resolve=done):Promise.resolve(path.endsWith('/curriculum')?curriculum:{...data(),students:[{id:'new',displayName:'新課程學生',studentNumber:'009'}]}))
+ const view=mount(GradebookPanel,{props:{course:{id:'c',status:'active'}},global:{stubs:{RouterLink:true}}});exportViews.push(view)
+ await view.setProps({course:{id:'other',status:'active'}});await flushPromises();expect(view.text()).toContain('新課程學生')
+ resolve(data());await flushPromises();expect(view.text()).not.toContain('同學甲');expect(view.text()).toContain('新課程學生')
 })

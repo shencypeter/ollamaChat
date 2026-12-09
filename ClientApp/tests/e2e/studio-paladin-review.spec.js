@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url'
 
 // Uses the repository Playwright config, including its Windows Chrome security flags.
 // Every API and asset request is intercepted; no model or persisted data is used.
-const portal=fileURLToPath(new URL('../../../wwwroot/portal/',import.meta.url))
+const portal=process.env.CASE_UI_ASSET_ROOT||fileURLToPath(new URL('../../../wwwroot/portal/',import.meta.url))
 const stages=[{key:'premorbid',label:'A 病前功能'},{key:'illnessCourse',label:'B 疾病病程'},{key:'functionalAssessment',label:'C 功能評估結果'},{key:'psychosocial',label:'D 心理社會條件'}]
 const studentOne='11111111-1111-4111-8111-111111111111',studentTwo='22222222-2222-4222-8222-222222222222'
 const oldPackage='33333333-3333-4333-8333-333333333333',latestPackage='44444444-4444-4444-8444-444444444444',legacySubmission='55555555-5555-4555-8555-555555555555'
@@ -59,7 +59,8 @@ async function fixture(page,{administrator=false,student=false,ownStaffCourse=tr
   const p=path.slice(4),engineering=url.searchParams.get('engineering')==='true',body=req.postDataJSON()
   requests.push({path:p,method,engineering,body})
   let result
-  if(p==='/auth/session')result={user}
+  if(p.endsWith('/case-analysis/assignments'))result={assignments:[]}
+  else if(p==='/auth/session')result={user}
   else if(p==='/auth/csrf')result={token:'synthetic-csrf'}
   else if(p==='/notifications')result={total:0,courses:[]}
   else if(p==='/academic-calendar')result={currentTerm:'115-1',terms:['115-1']}
@@ -133,6 +134,19 @@ async function fixture(page,{administrator=false,student=false,ownStaffCourse=tr
  return {requests,unexpected,courseRules}
 }
 
+for(const width of [1440,390])test(`Ordinary teacher keeps failed Omni performance at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:1050});await fixture(page)
+ await page.route('**/case-analysis/stages/psychosocial/messages*',async route=>route.fulfill({status:502,json:{error:'模型回覆達到輸出上限而未完成，原作答已保留，請重試回覆。',diagnostic:{code:'output_limit',reason:'Ollama 回報 done_reason=length；本次輸出上限 8192 tokens；實際生成 8192 tokens。',modelName:'synthetic-qwen25-omni',performanceMetrics:{roundTripMilliseconds:67000,promptTokens:3949,responseTokens:8192,tokensPerSecond:125,doneReason:'length',availableFields:['roundTripMilliseconds','promptTokens','responseTokens','tokensPerSecond']}}}}))
+ await page.goto('/courses/paladin-own?section=case-analysis');await page.locator('[data-teacher-workspace="practice"]').click();await phaseButton(page,'psychosocial').click()
+ await page.locator('#case-chat-draft').fill('合成 D 階段效能檢查。');await page.locator('.chat-composer button[type="submit"]').click()
+ const failed=page.locator('[data-reply-failed]');await expect(failed).toContainText('output_limit')
+ const performance=failed.locator('[data-action="performance"]');await performance.focus();await expect(page.getByRole('tooltip')).toContainText('synthetic-qwen25-omni');await performance.click()
+ const dialog=page.getByRole('dialog',{name:'未完成回覆效能',exact:true});await expect(dialog).toContainText('67.00 秒');await expect(dialog).toContainText('8192');await expect(dialog).toContainText('3949');await expect(dialog.locator('[data-tab="request"]')).toHaveCount(0)
+ await expect(page.locator('[data-action="failed-request"],[data-action="request-inspection"]')).toHaveCount(0)
+ expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true)
+ await dialog.screenshot({path:`test-results/teacher-omni-failure-performance-${width}.png`});await dialog.getByRole('button',{name:'關閉效能資訊',exact:true}).click();await expect(page.locator('#case-chat-draft')).toHaveValue('合成 D 階段效能檢查。')
+})
+
 for(const student of [false,true])test(`Paladin engineering route rejects ordinary ${student?'student':'teacher'}`,async({page})=>{
  const state=await fixture(page,{student})
  await page.goto('/admin/ai-testing')
@@ -150,7 +164,7 @@ for(const actor of ['teacher','student','administrator'])test(`Paladin normal co
  if(!student){await expect(page.locator('[data-teacher-workspace="practice"]')).toHaveText('AI 助教設定');await expect(page.locator('[data-settings-icon]')).toHaveCount(1);await expect(page.locator('[data-teacher-workspace="practice"]')).toBeEnabled();await page.locator('[data-teacher-workspace="practice"]').click()}
  await expect(page.locator('#case-chat-draft')).toBeVisible()
  await expect(page.locator('.reply-diagnostics,[data-action="failed-request"]')).toHaveCount(0)
- if(student)await expect(page.locator('[data-mode="raw"]')).toHaveCount(0);else{const raw=page.locator('[data-workspace-navigation] [data-mode="raw"]');const nav=page.locator('[data-workspace-navigation]');const rawBox=await raw.boundingBox(),navBox=await nav.boundingBox();expect(Math.abs(rawBox.x+rawBox.width-navBox.x-navBox.width)).toBeLessThan(3);await raw.click();await expect(page.locator('[data-raw-purpose]')).toContainText('不套用各階段教學提示詞與分類規則');await expect(page.locator('[data-raw-purpose]')).toContainText('教學分析逾時');await page.locator('#case-chat-draft').fill('合成教師模型驗證');await page.getByRole('button',{name:'傳送',exact:true}).click();await expect(page.getByRole('log')).toContainText('合成模型回覆');await expect(page.locator('.reply-diagnostics')).toHaveCount(0)}
+ if(student)await expect(page.locator('[data-mode="raw"]')).toHaveCount(0);else{const raw=page.locator('[data-workspace-navigation] [data-mode="raw"]');const nav=page.locator('[data-workspace-navigation]');const rawBox=await raw.boundingBox(),navBox=await nav.boundingBox();expect(Math.abs(rawBox.x+rawBox.width-navBox.x-navBox.width)).toBeLessThan(3);await raw.click();await expect(page.locator('[data-raw-purpose]')).toHaveCount(0);await expect(page.locator('#case-chat-draft')).toHaveAttribute('placeholder','模型測試用對話，不套用各階段教學提示詞與分類規則。教學分析逾時時，可在此切換模型、簡短提問，確認模型是否能正常回應。');await page.locator('#case-chat-draft').fill('合成教師模型驗證');await page.getByRole('button',{name:'傳送',exact:true}).click();await expect(page.getByRole('log')).toContainText('合成模型回覆');await expect(page.locator('.reply-diagnostics')).toHaveCount(1);await expect(page.locator('[data-action="request-inspection"]')).toHaveCount(0)}
  expect(state.requests.some(request=>request.engineering)).toBe(false)
  expect(state.requests.some(request=>request.path.includes('/raw/'))).toBe(!student)
  expect(state.unexpected).toEqual([])
@@ -330,7 +344,7 @@ for(const width of [1440,390])test(`Teacher edits full phase prompts independent
 for(const role of ['student','teacher'])for(const width of [1440,390])test(`Compose guide order and all-phase definitions for ${role} at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:1050});if(width===390)await page.addInitScript(()=>localStorage.setItem('portal-theme','dark'));const state=await fixture(page,{student:role==='student',composeGuideData:true})
  await page.goto('/courses/paladin-own?section=case-analysis');if(role==='teacher')await page.locator('[data-teacher-workspace="practice"]').click();await page.locator('[data-workspace-tab="write"]').click()
- await expect(page.locator('#case-chat-draft')).toHaveAttribute('placeholder','請輸入本階段的個案內容');await expect(page.locator('form button[type="submit"]')).toHaveText(role==='teacher'?'驗證調整後的 AI 回饋內容':'取得 AI 助教回饋')
+ await expect(page.locator('#case-chat-draft')).toHaveAttribute('placeholder','請輸入本階段的個案內容');await expect(page.locator('form button[type="submit"]')).toHaveText(role==='teacher'?'驗證調整後的 AI 回饋內容':'取得 AI 回饋')
  await expect(page.locator('[data-phase-overview]')).toHaveCount(0);await expect(page.locator('[data-phase-navigation] [role=tab][aria-selected=true] [data-phase-question]')).toHaveCount(1);await expect(page.locator('[data-phase-question]')).toHaveText('個案生病以前是什麼樣子？');await expect(page.locator('[data-stage-guidance] [data-guide-phase]')).toHaveCount(1);await expect(page.locator('[data-compose-classifications] [data-writing-category-reference]')).toHaveCount(4)
  expect(await page.evaluate(()=>{const selectors=['[data-phase-navigation]','[data-phase-question]','[data-stage-guidance]','[data-compose-classifications]','#case-chat-draft'];return selectors.slice(0,-1).every((selector,i)=>Boolean(document.querySelector(selector).compareDocumentPosition(document.querySelector(selectors[i+1]))&Node.DOCUMENT_POSITION_FOLLOWING))})).toBe(true)
  await phaseButton(page,'illnessCourse').click();await expect(page.locator('[data-phase-question]')).toHaveText('個案經歷了什麼？');await page.locator('[data-stage-guidance] > summary').click();await expect(page.locator('[data-stage-guidance] [data-guide-phase]')).toHaveAttribute('data-guide-phase','B');await page.locator('#case-chat-draft').fill('合成未送作答，切換查看仍保留。')
@@ -349,7 +363,7 @@ for(const width of [1440,390])test(`Professor edits configured terminology and r
  expect(state.courseRules.get('paladin-own').definitions.find(rule=>rule.code==='A1f').description).toBe(wording);expect(state.courseRules.get('paladin-ta').version).toBe(4);expect(state.requests.filter(request=>request.method==='PUT')).toHaveLength(1);expect(state.unexpected).toEqual([])
 })
 
-for(const width of [1440,390])test(`AI settings menus keep inactive phase edits separate from the answer at ${width}px`,async({page})=>{
+for(const width of [1440,390])test(`AI settings menus navigate to stage guides while keeping model edits separate at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:1050});const state=await fixture(page,{modelPromptData:true})
  await page.goto('/courses/paladin-own?section=case-analysis');await page.locator('[data-teacher-workspace="practice"]').click()
  const definitions=page.locator('[data-compose-classifications]'),gear=page.locator('[data-definition-settings] [data-settings-menu-trigger]')
@@ -359,25 +373,29 @@ for(const width of [1440,390])test(`AI settings menus keep inactive phase edits 
  const draft=page.locator('#case-chat-draft');await draft.fill('合成A作答：設定其他階段不應切換或送出。')
  const phase=page.locator('[data-phase-settings="illnessCourse"] [data-settings-menu-trigger]');await phase.focus();await phase.press('ArrowDown')
  const popup=page.getByRole('menu');await expect(popup).toBeVisible();expect(await popup.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})).toBe(true)
- await expect(popup.getByRole('menuitem')).toHaveText(['模型提示詞','教學規則','階段提示詞'])
+ await expect(popup.getByRole('menuitem')).toHaveText(['模型提示詞','教學規則','修改階段說明'])
  await page.screenshot({path:`test-results/stage-writing-guide-menu-${width}.png`,fullPage:true})
  await popup.press('Escape');await expect(phase).toBeFocused();await expect(popup).toHaveCount(0)
  await openPhaseEditor(page,'illnessCourse','edit-teaching-rules');await expect(page.getByRole('dialog')).toHaveAccessibleName('B 疾病病程 教學規則');await page.locator('[data-action="close-teaching-rules"]').click();await expect(phase).toBeFocused()
+ page.once('dialog',dialog=>dialog.dismiss());await openPhaseEditor(page,'psychosocial','edit-writing-guide')
+ await expect(page.getByRole('dialog')).toHaveCount(0);await expect(phaseButton(page,'premorbid')).toHaveAttribute('aria-selected','true');await expect(draft).toHaveValue('合成A作答：設定其他階段不應切換或送出。')
+ page.once('dialog',dialog=>dialog.accept())
  for(const stage of stages){
   const trigger=page.locator(`[data-phase-settings="${stage.key}"] [data-settings-menu-trigger]`)
   await openPhaseEditor(page,stage.key,'edit-writing-guide')
   const guide=page.getByRole('dialog',{name:stage.label+' 階段說明',exact:true});await expect(guide).toBeVisible();await expect(guide.locator('[data-guide-core-question]')).not.toHaveValue('')
-  await expect(phaseButton(page,'premorbid')).toHaveAttribute('aria-selected','true');await expect(draft).toHaveValue('合成A作答：設定其他階段不應切換或送出。')
+  await expect(phaseButton(page,stage.key)).toHaveAttribute('aria-selected','true');await expect(draft).toHaveValue(stage.key==='premorbid'?'合成A作答：設定其他階段不應切換或送出。':'')
+  if(stage.key==='psychosocial')await page.screenshot({path:`test-results/stage-d-writing-guide-navigation-${width}.png`,fullPage:true})
   await guide.getByRole('button',{name:'關閉',exact:true}).click();await expect(trigger).toBeFocused()
  }
  const guideGear=page.locator('[data-guidance-settings] [data-settings-menu-trigger]')
  await guideGear.click();await page.locator('[role="menu"] [data-action="edit-writing-guide"]').click()
- const activeGuide=page.getByRole('dialog',{name:'A 病前功能 階段說明',exact:true});await expect(activeGuide).toBeVisible();await expect(activeGuide.locator('[data-guide-core-question]')).toHaveValue('個案生病以前是什麼樣子？')
+ const activeGuide=page.getByRole('dialog',{name:'D 心理社會條件 階段說明',exact:true});await expect(activeGuide).toBeVisible();await expect(activeGuide.locator('[data-guide-core-question]')).toHaveValue(await page.locator('[data-phase-question]').textContent())
  await activeGuide.getByRole('button',{name:'關閉',exact:true}).click();await expect(guideGear).toBeFocused()
- await expect(phaseButton(page,'premorbid')).toHaveAttribute('aria-selected','true');await expect(draft).toHaveValue('合成A作答：設定其他階段不應切換或送出。')
+ await expect(phaseButton(page,'psychosocial')).toHaveAttribute('aria-selected','true');await expect(draft).toHaveValue('')
  await expect(page.locator('[data-stage-settings-tools]')).toHaveCount(0);await expect(page.locator('[data-action="edit-rules"],[data-action="edit-teaching-rules"],[data-action="edit-model-prompts"]')).toHaveCount(0)
  expect(state.requests.filter(request=>request.method!=='GET')).toEqual([]);expect(state.unexpected).toEqual([])
- await phaseButton(page,'premorbid').scrollIntoViewIfNeeded();await page.screenshot({path:`test-results/ai-settings-menus-${width}.png`,fullPage:true})
+ await phaseButton(page,'psychosocial').scrollIntoViewIfNeeded();await page.screenshot({path:`test-results/ai-settings-menus-${width}.png`,fullPage:true})
 })
 
 for(const width of [1440,390])test(`Teacher edits visible stage guide without losing draft and reloads saved wording at ${width}px`,async({page})=>{
@@ -400,7 +418,7 @@ for(const width of [1440,390])test(`Student reads course-specific writing guide 
 for(const role of ['teacher','student'])for(const width of [1440,390])test(`Course entry defaults to AI tutor and explicit contents remain available for ${role} at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:1050});const state=await fixture(page,{student:role==='student'})
  await page.goto('/courses/paladin-own');await expect(page.getByRole('region',{name:'個案分析 AI 助教',exact:true})).toBeVisible();await expect(page.locator('#workspace-navigation a[href="/courses/paladin-own?section=case-analysis"]')).toHaveAttribute('aria-current','page');await expect(page.locator('.course-units')).toHaveCount(0)
- if(role==='teacher')await expect(page.getByRole('tab',{name:'學生作答歷程',exact:true})).toHaveAttribute('aria-selected','true')
+ if(role==='teacher')await expect(page.getByRole('tab',{name:'學習歷程',exact:true})).toHaveAttribute('aria-selected','true')
  else await expect(page.locator('[data-workspace-tab="write"]')).toHaveAttribute('aria-selected','true')
  await page.goto('/courses/paladin-own?section=home');await expect(page.locator('.course-units')).toBeVisible();await expect(page.getByRole('region',{name:'個案分析 AI 助教',exact:true})).toHaveCount(0);await expect(page.locator('#workspace-navigation a[href="/courses/paladin-own?section=home"]')).toHaveAttribute('aria-current','page')
  if(role==='teacher'){await page.goto('/courses/paladin-disabled');await expect(page.locator('.course-units')).toBeVisible();await expect(page.getByRole('region',{name:'個案分析 AI 助教',exact:true})).toHaveCount(0)}

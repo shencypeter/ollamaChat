@@ -21,9 +21,9 @@ public sealed partial class CaseAnalysisChat
         if(turn is not null)await CompleteTurn(turn,ct);
         return await History(course,actor,stage,ct,page?.Paged==true?new(){Paged=true,Target=message}:page);
     }
-    private static async Task Lock(NpgsqlConnection conn,Guid course,Guid actor,string stage,bool practice,CancellationToken ct)
+    private async Task Lock(NpgsqlConnection conn,Guid course,Guid actor,string stage,bool practice,CancellationToken ct)
     {
-        await using var cmd=new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended($1,741026037))",conn);Add(cmd,$"{course}:{actor}:{stage}:{practice}");await cmd.ExecuteNonQueryAsync(ct);
+        await using var cmd=new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended($1,741026037))",conn);Add(cmd,ScopeLock($"{course}:{actor}:{stage}:{practice}"));await cmd.ExecuteNonQueryAsync(ct);
     }
     private async Task<Turn?> BeginTurn(Guid course,Guid actor,string stage,Guid requestId,string? content,bool retry,CancellationToken ct,Guid? revisesMessageId=null,string? modelProfile=null)
     {
@@ -36,18 +36,18 @@ public sealed partial class CaseAnalysisChat
         if(content is not null&&content.Length>runtime.Choice.Limits.MaxMessageCharacters)throw new CaseChatException(400,"作答超過所選模型設定的單則字數上限。");
         await Lock(conn,course,actor,stage,access.Practice,ct);
         Guid? active=null;
-        await using(var cmd=new NpgsqlCommand("SELECT id FROM case_analysis_sessions WHERE course_id=$1 AND student_id=$2 AND stage=$3 AND is_practice=$4 AND status='active' FOR UPDATE",conn)){Add(cmd,course,actor,stage,access.Practice);active=await cmd.ExecuteScalarAsync(ct) as Guid?;}
+        await using(var cmd=new NpgsqlCommand("SELECT id FROM case_analysis_sessions WHERE course_id=$1 AND student_id=$2 AND stage=$3 AND is_practice=$4 AND status='active' AND assignment_id IS NOT DISTINCT FROM @caseAssignment FOR UPDATE",conn)){Scoped(cmd,course,actor,stage,access.Practice);active=await cmd.ExecuteScalarAsync(ct) as Guid?;}
         if(active.HasValue)
         {
             await using var expire=new NpgsqlCommand("UPDATE case_analysis_messages SET response_status='failed',failure_code='expired',lease_until=NULL WHERE session_id=$1 AND response_status='pending' AND lease_until<=$2",conn);Add(expire,active.Value,clock.GetUtcNow());await expire.ExecuteNonQueryAsync(ct);
         }
         Guid? foundSession=null;string? foundStatus=null,foundModel=null,foundVersion=null,foundPrompt=null,savedProfile=null;int? ruleVersion=null;IReadOnlyList<CaseClassificationRuleDefinition>? ruleSnapshot=null;
-        await using(var cmd=new NpgsqlCommand("SELECT m.session_id,m.role,m.content,m.response_status,s.course_id,s.student_id,s.stage,s.is_practice,m.model_name,m.prompt_version,m.revises_message_id,m.trashed_at,m.rule_version,m.rule_snapshot,m.prompt_snapshot,m.model_profile FROM case_analysis_messages m JOIN case_analysis_sessions s ON s.id=m.session_id WHERE m.id=$1",conn))
+        await using(var cmd=new NpgsqlCommand("SELECT m.session_id,m.role,m.content,m.response_status,s.course_id,s.student_id,s.stage,s.is_practice,m.model_name,m.prompt_version,m.revises_message_id,m.trashed_at,m.rule_version,m.rule_snapshot,m.prompt_snapshot,m.model_profile,s.assignment_id FROM case_analysis_messages m JOIN case_analysis_sessions s ON s.id=m.session_id WHERE m.id=$1",conn))
         {
             Add(cmd,requestId);await using var r=await cmd.ExecuteReaderAsync(ct);
             if(await r.ReadAsync(ct))
             {
-                if(r.GetString(1)!="user"||r.GetGuid(4)!=course||r.GetGuid(5)!=actor||r.GetString(6)!=stage||r.GetBoolean(7)!=access.Practice)throw new CaseChatException(retry?404:409,"無法使用此訊息識別碼。");
+                if(r.GetString(1)!="user"||r.GetGuid(4)!=course||r.GetGuid(5)!=actor||r.GetString(6)!=stage||r.GetBoolean(7)!=access.Practice||(r.IsDBNull(16)?(Guid?)null:r.GetGuid(16))!=assignmentId)throw new CaseChatException(retry?404:409,"無法使用此訊息識別碼。");
                 if(!r.IsDBNull(11))throw new CaseChatException(409,"這次作答已刪除，請先還原，或使用新的回合。");
                 if(!retry&&(r.GetString(2)!=content||(r.IsDBNull(10)?(Guid?)null:r.GetGuid(10))!=revisesMessageId))throw new CaseChatException(409,"相同訊息識別碼不可更改內容或修改來源，請重新送出。");
                 foundSession=r.GetGuid(0);content=r.GetString(2);foundStatus=r.GetString(3);foundModel=r.GetString(8);foundVersion=r.GetString(9);
@@ -77,14 +77,14 @@ public sealed partial class CaseAnalysisChat
         if(retry&&(foundModel!=runtimeModel.Model||foundVersion!=CaseChatPrompts.VersionFor(Stage(stage))))throw new CaseChatException(409,"模型或提示版本已變更；重試請選原模型，或以新回合比較。");
         if(!retry&&revisesMessageId.HasValue)
         {
-            await using var parent=new NpgsqlCommand("SELECT m.response_status FROM case_analysis_messages m JOIN case_analysis_sessions s ON s.id=m.session_id WHERE m.id=$1 AND m.role='user' AND s.course_id=$2 AND s.student_id=$3 AND s.stage=$4 AND s.is_practice=$5 AND m.trashed_at IS NULL",conn);
-            Add(parent,revisesMessageId.Value,course,actor,stage,access.Practice);
+            await using var parent=new NpgsqlCommand("SELECT m.response_status FROM case_analysis_messages m JOIN case_analysis_sessions s ON s.id=m.session_id WHERE m.id=$1 AND m.role='user' AND s.course_id=$2 AND s.student_id=$3 AND s.stage=$4 AND s.is_practice=$5 AND m.trashed_at IS NULL AND s.assignment_id IS NOT DISTINCT FROM @caseAssignment",conn);
+            Scoped(parent,revisesMessageId.Value,course,actor,stage,access.Practice);
             if(await parent.ExecuteScalarAsync(ct) is not string status)throw new CaseChatException(404,"找不到可修改的本人同階段作答。");
             else if(status!="completed")throw new CaseChatException(409,"請先完成原作答的回饋，失敗回覆可使用重試。");
         }
         if(!active.HasValue)
         {
-            active=Guid.NewGuid();await using var create=new NpgsqlCommand("INSERT INTO case_analysis_sessions(id,course_id,student_id,stage,is_practice,started_at,last_activity_at) VALUES($1,$2,$3,$4,$5,$6,$6)",conn);Add(create,active.Value,course,actor,stage,access.Practice,clock.GetUtcNow());await create.ExecuteNonQueryAsync(ct);
+            active=Guid.NewGuid();await using var create=new NpgsqlCommand("INSERT INTO case_analysis_sessions(id,course_id,student_id,stage,is_practice,started_at,last_activity_at,assignment_id) VALUES($1,$2,$3,$4,$5,$6,$6,@caseAssignment)",conn);Scoped(create,active.Value,course,actor,stage,access.Practice,clock.GetUtcNow());await create.ExecuteNonQueryAsync(ct);
         }
         await using(var pending=new NpgsqlCommand("SELECT EXISTS(SELECT 1 FROM case_analysis_messages WHERE session_id=$1 AND response_status='pending')",conn)){Add(pending,active.Value);if(await pending.ExecuteScalarAsync(ct) is true)throw new CaseChatException(409,"本階段仍有訊息等待回覆，請勿同時送出。");}
         // Cover classification, its one bounded retry, and optional B feedback repair.
@@ -131,7 +131,7 @@ public sealed partial class CaseAnalysisChat
             await using var conn=await source.OpenConnectionAsync(ct);await using var tx=await conn.BeginTransactionAsync(ct);
             var completionAccess=await Access(conn,turn.Course,turn.Actor,true,true,ct);
             if(completionAccess.Practice!=turn.Practice)throw new CaseChatException(403,"課程角色已變更，未保存本次回覆；請重新載入對話。");
-            await using(var session=new NpgsqlCommand("SELECT status FROM case_analysis_sessions WHERE id=$1 FOR UPDATE",conn)){Add(session,turn.Session);if(await session.ExecuteScalarAsync(ct) is not "active")throw new CaseChatException(409,"對話已結束，未保存逾時回覆。");}
+            await using(var session=new NpgsqlCommand("SELECT status FROM case_analysis_sessions WHERE id=$1 AND assignment_id IS NOT DISTINCT FROM @caseAssignment FOR UPDATE",conn)){Scoped(session,turn.Session);if(await session.ExecuteScalarAsync(ct) is not "active")throw new CaseChatException(409,"對話已結束，未保存逾時回覆。");}
             await using(var guard=new NpgsqlCommand("UPDATE case_analysis_messages SET response_status='completed',lease_until=NULL WHERE id=$1 AND response_status='pending' AND attempt_token=$2 AND lease_until>$3",conn)){Add(guard,turn.Message,turn.Attempt,clock.GetUtcNow());if(await guard.ExecuteNonQueryAsync(ct)!=1)throw new CaseChatException(409,"這次回覆已失效，請重新載入紀錄。");}
             var sequence=await NextSequence(conn,turn.Session,ct);
             await using(var insert=new NpgsqlCommand("INSERT INTO case_analysis_messages(id,session_id,role,content,sequence_number,response_status,in_reply_to,model_name,prompt_version,created_at,performance_metrics,annotations,rule_version,rule_snapshot,prompt_snapshot,model_profile) VALUES($1,$2,'assistant',$3,$4,'completed',$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb,$13,$14)",conn))
@@ -163,9 +163,9 @@ public sealed partial class CaseAnalysisChat
         await using(var conn=await source.OpenConnectionAsync(ct))
         {
             await using var tx=await conn.BeginTransactionAsync(ct);var access=await Access(conn,course,actor,true,true,ct);await Lock(conn,course,actor,stage,access.Practice,ct);
-            await using(var pending=new NpgsqlCommand("SELECT EXISTS(SELECT 1 FROM case_analysis_sessions s JOIN case_analysis_messages m ON m.session_id=s.id WHERE s.course_id=$1 AND s.student_id=$2 AND s.stage=$3 AND s.is_practice=$4 AND s.status='active' AND m.response_status='pending' AND m.lease_until>$5)",conn)){Add(pending,course,actor,stage,access.Practice,clock.GetUtcNow());if(await pending.ExecuteScalarAsync(ct) is true)throw new CaseChatException(409,"請等候目前回覆完成後再重新開始。");}
-            await using(var expire=new NpgsqlCommand("UPDATE case_analysis_messages m SET response_status='failed',failure_code='expired',lease_until=NULL FROM case_analysis_sessions s WHERE m.session_id=s.id AND s.course_id=$1 AND s.student_id=$2 AND s.stage=$3 AND s.is_practice=$4 AND s.status='active' AND m.response_status='pending' AND m.lease_until<=$5",conn)){Add(expire,course,actor,stage,access.Practice,clock.GetUtcNow());await expire.ExecuteNonQueryAsync(ct);}
-            await using(var close=new NpgsqlCommand("UPDATE case_analysis_sessions SET status='closed',completed_at=$5 WHERE course_id=$1 AND student_id=$2 AND stage=$3 AND is_practice=$4 AND status='active'",conn)){Add(close,course,actor,stage,access.Practice,clock.GetUtcNow());await close.ExecuteNonQueryAsync(ct);}
+            await using(var pending=new NpgsqlCommand("SELECT EXISTS(SELECT 1 FROM case_analysis_sessions s JOIN case_analysis_messages m ON m.session_id=s.id WHERE s.course_id=$1 AND s.student_id=$2 AND s.stage=$3 AND s.is_practice=$4 AND s.status='active' AND m.response_status='pending' AND m.lease_until>$5 AND s.assignment_id IS NOT DISTINCT FROM @caseAssignment)",conn)){Scoped(pending,course,actor,stage,access.Practice,clock.GetUtcNow());if(await pending.ExecuteScalarAsync(ct) is true)throw new CaseChatException(409,"請等候目前回覆完成後再重新開始。");}
+            await using(var expire=new NpgsqlCommand("UPDATE case_analysis_messages m SET response_status='failed',failure_code='expired',lease_until=NULL FROM case_analysis_sessions s WHERE m.session_id=s.id AND s.course_id=$1 AND s.student_id=$2 AND s.stage=$3 AND s.is_practice=$4 AND s.status='active' AND m.response_status='pending' AND m.lease_until<=$5 AND s.assignment_id IS NOT DISTINCT FROM @caseAssignment",conn)){Scoped(expire,course,actor,stage,access.Practice,clock.GetUtcNow());await expire.ExecuteNonQueryAsync(ct);}
+            await using(var close=new NpgsqlCommand("UPDATE case_analysis_sessions SET status='closed',completed_at=$5 WHERE course_id=$1 AND student_id=$2 AND stage=$3 AND is_practice=$4 AND status='active' AND assignment_id IS NOT DISTINCT FROM @caseAssignment",conn)){Scoped(close,course,actor,stage,access.Practice,clock.GetUtcNow());await close.ExecuteNonQueryAsync(ct);}
             await tx.CommitAsync(ct);
         }
         return await History(course,actor,stage,ct);

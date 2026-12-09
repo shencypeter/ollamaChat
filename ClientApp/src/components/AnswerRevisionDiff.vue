@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { X, GitCompareArrows } from '@lucide/vue'
 import { diffAnswers } from '../utils/answerDiff'
 
-const props = defineProps({ revisions: { type: Array, default: () => [] } })
+const props = defineProps({ revisions: { type: Array, default: () => [] },hideTrigger:Boolean })
 const dialog = ref(null), closeButton = ref(null), opened = ref(false), leftId = ref(''), rightId = ref('')
 const titleId = useId()
 let previousFocus = null
@@ -20,10 +20,10 @@ function ensureSelection() {
   if (!find(rightId.value)) rightId.value = String(props.revisions.at(-1)?.id ?? '')
 }
 watch(() => props.revisions, () => { ensureSelection(); if (props.revisions.length < 2) dismiss() })
-async function show() {
+async function show(trigger) {
   if (props.revisions.length < 2) return
   ensureSelection()
-  previousFocus = document.activeElement
+  previousFocus = trigger?.focus ? trigger : document.activeElement
   opened.value = true
   await nextTick()
   if (!opened.value || !dialog.value) return
@@ -51,10 +51,11 @@ function keyboard(event) {
   else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
 }
 onBeforeUnmount(dismiss)
+defineExpose({show,dismiss})
 </script>
 
 <template>
-  <button class="button secondary answer-diff-trigger" type="button" :disabled="revisions.length < 2" @click="show"><GitCompareArrows :size="17" aria-hidden="true" /> 比較作答版本</button>
+  <button v-if="!hideTrigger" class="button secondary answer-diff-trigger" type="button" :disabled="revisions.length < 2" @click="show"><GitCompareArrows :size="17" aria-hidden="true" /> 比較作答版本</button>
   <dialog ref="dialog" class="answer-diff-dialog" :aria-labelledby="titleId" aria-modal="true" @cancel.prevent="dismiss" @close="dismiss" @keydown="keyboard" @click="event => event.target === dialog && dismiss()">
     <section class="answer-diff-panel">
       <header><h2 :id="titleId">比較作答版本</h2><button ref="closeButton" type="button" class="button secondary" aria-label="關閉作答版本比較" @click="dismiss"><X :size="20" aria-hidden="true" /></button></header>

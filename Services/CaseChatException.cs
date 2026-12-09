@@ -2,6 +2,8 @@ namespace AiTeachingAssistant.Services;
 
 public sealed record CaseChatFailure(string Code,string Reason,int? UpstreamStatus=null)
 {
+    public string? ModelName { get; init; }
+    public AiTeachingAssistant.Models.RequestMetrics? PerformanceMetrics { get; init; }
     public static CaseChatFailure FromHttp(int status,string body)
     {
         // Classify known upstream failures; never return its arbitrary error text,

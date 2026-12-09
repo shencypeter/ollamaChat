@@ -7,6 +7,7 @@ public sealed partial class CaseAnalysisChat
 {
     public async Task<CaseFormalEnvelope> ReviewFormal(Guid course,Guid actor,Guid id,CaseFormalReviewInput input,bool accept,CancellationToken ct)
     {
+        RequireLegacyScope();
         var comment=input.Comment?.Trim()??"";var action=accept?"accepted":"comment";
         if(input.RequestId==Guid.Empty||input.Comment?.Length>2000||!accept&&comment.Length==0)throw new CaseChatException(400,"請提供有效的審閱識別碼；評語最多 2,000 字，儲存評語時不可空白。");
         await using(var conn=await source.OpenConnectionAsync(ct))await using(var tx=await conn.BeginTransactionAsync(ct))

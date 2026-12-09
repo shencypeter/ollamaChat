@@ -1,3 +1,15 @@
+## 2026-12-02 Docker 端點與機密注入（現行）
+
+部署準備新增 runtime secret files→環境變數覆寫，Program 與四 profile 的 CaseChatModels 使用一致優先序。Compose 以 OLLAMA_BASE_URL 對應 Ollama__BaseUrl，支援 Linux host-gateway 或遠端 Ollama-compatible 端點；四個 profile 原有 Model、transport、token、sampling、固定分句及 B 修復設定保持，不使用全域 Ollama__Model。混合多主機須依 [Docker 部署手冊](../docker-deployment.md) 掛載對應 profile 並移除全域端點覆寫。
+
+本輪四 profile 的 HTTP mock 回歸通過，未呼叫真實 LLM；health readiness 不測模型。現有 client 沒有任意雲端 API Key 整合，秘密不可放 URL／image／Git。實際 Linux 容器及校方 LLM 可達性仍待確認；本次不部署、不修改本機模型端點或既有模型相容設定。
+
+## 2026-12-02 Omni 短作答輸出循環修正（現行）
+
+Omni D 短作答已重現相同證據重複 80 次並耗盡 8192 token，屬輸出循環。僅 qwen25-omni.json 新增 UseFixedCaseAnnotationSlots=true，讓 ABCD 短作答也沿用既有固定分句欄位；單句可用、無法安全分句仍 fallback，不更動其他三 profile、Raw、8192 輸出／32768 context／48KB／180 秒設定。固定欄位可留空 codes，完整性與原文引用驗證保持；保存完整提示的最小預檢同步此傳輸形狀。
+
+實測 ABC 合成內容及使用者指定 D 原作答，四階段均 stop 且通過完整性；耗時 A 15.58、B 7.89、C 19.93、D 11.74 秒，輸出分別 1661／898／2402／1384 tokens。這是本次輸入的技術驗證，非臨床效度或所有作答不會超限的保證。一般課內教師／助教恢復安全效能與錯誤診斷，截斷回覆的實際數據也可查看；完整封包仍工程模式，原文不落地。
+
 ## 2026-12-01 可編輯課內階段撰寫指引
 
 教師可保存本課各階段核心問題、說明、面向及重點，沿現有規則版本 teaching_guidance 的可選 writingGuide 傳入 system 補充資料。新輪／B 修復使用該輪 prompt snapshot；舊重試不重組，Raw 不加入。無設定時保持原提示字串，四 profile、容量、sampling、transport 與 schema 不變。教學參考不能新增分類碼、覆寫安全／格式或當作個案事實。具體限制及 API 見[個案分析規格](../case-analysis-chat.md)。四 profile 真實傳輸形狀以 HTTP mock 驗證，沒有實際模型臨床效果驗證。

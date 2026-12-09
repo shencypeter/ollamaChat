@@ -24,3 +24,16 @@ public sealed record GradeStudent(Guid Id,string DisplayName,string? StudentNumb
 public sealed record StudentAverage(Guid StudentId,decimal? Average,int RecordedCount);
 public sealed record ItemAverage(Guid ItemId,decimal? Average,int RecordedCount);
 public sealed record GradebookSummary(IReadOnlyList<StudentAverage> Students,IReadOnlyList<ItemAverage> Items,decimal? ClassAverage,int GradedStudentCount);
+public sealed record GradeFinal(Guid StudentId,decimal Adjustment,decimal? PublishedTotal);
+public sealed record GradebookSnapshot(IReadOnlyList<GradeItem> Items,IReadOnlyList<GradeStudent> Students,IReadOnlyList<GradeScore> Scores,
+    IReadOnlyList<StudentAverage> Averages,IReadOnlyList<ItemAverage> ItemAverages,decimal? ClassAverage,int GradedStudentCount,
+    bool Staff,bool IsPractice,IReadOnlyList<GradeFinal> Finals,decimal ClassAdjustment,bool CanPublishFinal);
+public sealed class GradebookExportRequest
+{
+    [Required] public Guid[]? ItemIds {get;set;}
+}
+public static class GradebookExportLimits
+{
+    public const int Students=1000,Items=500,Cells=250000;
+}
+public sealed record GradebookExportReport(Guid CourseId,string CourseTitle,DateTimeOffset GeneratedAt,GradebookSnapshot Snapshot,IReadOnlyList<Guid> ItemIds);

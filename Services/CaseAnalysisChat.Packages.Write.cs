@@ -18,10 +18,10 @@ public sealed partial class CaseAnalysisChat
             await using(var gate=new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended($1,741027045))",conn)){Add(gate,"case-package-request:"+input.RequestId);await gate.ExecuteNonQueryAsync(ct);}
             await LockPackage(conn,course,actor,ct);
             var replay=false;
-            await using(var cmd=new NpgsqlCommand("SELECT course_id,student_id,previous_id FROM case_formal_packages WHERE id=$1",conn)){
+            await using(var cmd=new NpgsqlCommand("SELECT course_id,student_id,previous_id,assignment_id FROM case_formal_packages WHERE id=$1",conn)){
                 Add(cmd,input.RequestId);await using var row=await cmd.ExecuteReaderAsync(ct);
                 if(await row.ReadAsync(ct)){
-                    if(row.GetGuid(0)!=course||row.GetGuid(1)!=actor||(row.IsDBNull(2)?null:(Guid?)row.GetGuid(2))!=input.ExpectedPreviousId)throw new CaseChatException(409,"此繳交識別碼已用於其他作業。");replay=true;
+                    if(row.GetGuid(0)!=course||row.GetGuid(1)!=actor||(row.IsDBNull(2)?null:(Guid?)row.GetGuid(2))!=input.ExpectedPreviousId||(row.IsDBNull(3)?(Guid?)null:row.GetGuid(3))!=assignmentId)throw new CaseChatException(409,"此繳交識別碼已用於其他作業。");replay=true;
                 }
             }
             if(replay){
@@ -30,8 +30,8 @@ public sealed partial class CaseAnalysisChat
                 if(count!=4)throw new CaseChatException(409,"此作業資料不完整，請重新載入。");
             }else{
                 Guid? previous=null;var version=1;string? status=null;
-                await using(var cmd=new NpgsqlCommand("SELECT id,version,status FROM case_formal_packages WHERE course_id=$1 AND student_id=$2 ORDER BY version DESC LIMIT 1 FOR UPDATE",conn)){
-                    Add(cmd,course,actor);await using var row=await cmd.ExecuteReaderAsync(ct);if(await row.ReadAsync(ct)){previous=row.GetGuid(0);version=row.GetInt32(1)+1;status=row.GetString(2);}
+                await using(var cmd=new NpgsqlCommand("SELECT id,version,status FROM case_formal_packages WHERE course_id=$1 AND student_id=$2 AND assignment_id IS NOT DISTINCT FROM @caseAssignment ORDER BY version DESC LIMIT 1 FOR UPDATE",conn)){
+                    Scoped(cmd,course,actor);await using var row=await cmd.ExecuteReaderAsync(ct);if(await row.ReadAsync(ct)){previous=row.GetGuid(0);version=row.GetInt32(1)+1;status=row.GetString(2);}
                 }
                 if(previous!=input.ExpectedPreviousId)throw new CaseChatException(409,"繳交版本已變更，請重新載入後確認。");
                 if(status is "submitted" or "accepted")throw new CaseChatException(409,"已有正式版本；教師退回後才能重新繳交。");
@@ -41,13 +41,13 @@ public sealed partial class CaseAnalysisChat
                 if(latest.Count!=4||latest.Any(s=>!s.IsEligible))throw new CaseChatException(409,"四階段最新作答皆須完成 AI 分析且未刪除，請返回對應階段完成後再繳交。");
                 var sources=latest.ToDictionary(s=>s.Stage,s=>s.MessageId);
                 if(input.ExpectedLatest is {} shown&&PackageStages.Any(s=>shown[s]!=sources[s]))throw new CaseChatException(409,"最新作答已變更，請重新載入繳交預覽並確認內容。");
-                await using(var save=new NpgsqlCommand("INSERT INTO case_formal_packages(id,course_id,student_id,version,previous_id,submitted_at) VALUES($1,$2,$3,$4,$5,$6)",conn)){
-                    Add(save,input.RequestId,course,actor,version);save.Parameters.Add(new NpgsqlParameter{NpgsqlDbType=NpgsqlDbType.Uuid,Value=(object?)previous??DBNull.Value});Add(save,clock.GetUtcNow());await save.ExecuteNonQueryAsync(ct);
+                await using(var save=new NpgsqlCommand("INSERT INTO case_formal_packages(id,course_id,student_id,version,previous_id,submitted_at,assignment_id) VALUES($1,$2,$3,$4,$5,$6,@caseAssignment)",conn)){
+                    Add(save,input.RequestId,course,actor,version);save.Parameters.Add(new NpgsqlParameter{NpgsqlDbType=NpgsqlDbType.Uuid,Value=(object?)previous??DBNull.Value});Scoped(save,clock.GetUtcNow());await save.ExecuteNonQueryAsync(ct);
                 }
                 foreach(var stage in PackageStages){
                     Guid session;
-                    await using(var find=new NpgsqlCommand("SELECT s.id FROM case_analysis_messages m JOIN case_analysis_sessions s ON s.id=m.session_id WHERE m.id=$1 AND m.role='user' AND s.course_id=$2 AND s.student_id=$3 AND s.stage=$4 AND NOT s.is_practice",conn)){
-                        Add(find,sources[stage],course,actor,stage);if(await find.ExecuteScalarAsync(ct) is not Guid found)throw new CaseChatException(404,"找不到同課、本人最新階段作答。");session=found;
+                    await using(var find=new NpgsqlCommand("SELECT s.id FROM case_analysis_messages m JOIN case_analysis_sessions s ON s.id=m.session_id WHERE m.id=$1 AND m.role='user' AND s.course_id=$2 AND s.student_id=$3 AND s.stage=$4 AND NOT s.is_practice AND s.assignment_id IS NOT DISTINCT FROM @caseAssignment",conn)){
+                        Scoped(find,sources[stage],course,actor,stage);if(await find.ExecuteScalarAsync(ct) is not Guid found)throw new CaseChatException(404,"找不到同課、本人最新階段作答。");session=found;
                     }
                     await using(var gate=new NpgsqlCommand("SELECT id FROM case_analysis_sessions WHERE id=$1 FOR UPDATE",conn)){Add(gate,session);await gate.ExecuteScalarAsync(ct);}
                     await using var save=new NpgsqlCommand("""
@@ -79,7 +79,7 @@ public sealed partial class CaseAnalysisChat
         await using(var conn=await source.OpenConnectionAsync(ct))await using(var tx=await conn.BeginTransactionAsync(ct)){
             if(!CanReadFormal(await Access(conn,course,actor,true,true,ct)))throw new CaseChatException(403,"你沒有本課作業的審閱權限。");
             Guid student;
-            await using(var cmd=new NpgsqlCommand("SELECT student_id FROM case_formal_packages WHERE id=$1 AND course_id=$2",conn)){Add(cmd,id,course);if(await cmd.ExecuteScalarAsync(ct) is not Guid found)throw new CaseChatException(404,"找不到本課繳交。");student=found;}
+            await using(var cmd=new NpgsqlCommand("SELECT student_id FROM case_formal_packages WHERE id=$1 AND course_id=$2 AND assignment_id IS NOT DISTINCT FROM @caseAssignment",conn)){Scoped(cmd,id,course);if(await cmd.ExecuteScalarAsync(ct) is not Guid found)throw new CaseChatException(404,"找不到本課繳交。");student=found;}
             if(request.HasValue){await using var gate=new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended($1,741027045))",conn);Add(gate,"case-package-review:"+request);await gate.ExecuteNonQueryAsync(ct);}
             await LockPackage(conn,course,student,ct);var replay=false;
             if(request.HasValue){
@@ -88,8 +88,8 @@ public sealed partial class CaseAnalysisChat
             }
             if(!replay){
                 int version;string status;string? reason;
-                await using(var cmd=new NpgsqlCommand("SELECT id,version,status,return_reason FROM case_formal_packages WHERE course_id=$1 AND student_id=$2 ORDER BY version DESC LIMIT 1 FOR UPDATE",conn)){
-                    Add(cmd,course,student);await using var row=await cmd.ExecuteReaderAsync(ct);await row.ReadAsync(ct);if(row.GetGuid(0)!=id)throw new CaseChatException(409,"只能審閱最新繳交版本。");version=row.GetInt32(1);status=row.GetString(2);reason=row.IsDBNull(3)?null:row.GetString(3);
+                await using(var cmd=new NpgsqlCommand("SELECT id,version,status,return_reason FROM case_formal_packages WHERE course_id=$1 AND student_id=$2 AND assignment_id IS NOT DISTINCT FROM @caseAssignment ORDER BY version DESC LIMIT 1 FOR UPDATE",conn)){
+                    Scoped(cmd,course,student);await using var row=await cmd.ExecuteReaderAsync(ct);await row.ReadAsync(ct);if(row.GetGuid(0)!=id)throw new CaseChatException(409,"只能審閱最新繳交版本。");version=row.GetInt32(1);status=row.GetString(2);reason=row.IsDBNull(3)?null:row.GetString(3);
                 }
                 if(action=="returned"&&status=="returned"){
                     if(reason!=comment)throw new CaseChatException(409,"此版本已退回，既有退回原因不可覆寫。");

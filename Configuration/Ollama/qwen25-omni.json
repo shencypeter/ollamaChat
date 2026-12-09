@@ -8,6 +8,7 @@
     "RepeatAssessmentRequirements": false,
     "CaseFeedbackMaxTokens": 8192,
     "CompactCaseFeedback": true,
+    "UseFixedCaseAnnotationSlots": true,
     "CjkContextTokensPerCharacter": 2,
     "ContextTokenOverhead": 512,
     "ConversationTransport": "qwen-chatml-generate",

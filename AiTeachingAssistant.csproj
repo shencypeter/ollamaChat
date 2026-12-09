@@ -19,6 +19,7 @@
     <EmbeddedResource Include="Configuration\CaseAnalysis\system-prompts.json" />
     <Content Update="Configuration\Ollama\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <PackageReference Include="HtmlSanitizer" Version="9.2.1039" />
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="LangChain.Core" Version="0.17.0" />
     <PackageReference Include="Markdig" Version="1.4.0" />
     <PackageReference Include="Npgsql" Version="8.0.8" />

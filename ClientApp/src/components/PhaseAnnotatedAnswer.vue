@@ -2,7 +2,8 @@
 import {computed,nextTick,onMounted,onBeforeUnmount,ref,useId,watch} from 'vue'
 import {annotationSegments,annotationBadgeRuns,classificationCatalog,phaseForStage,phaseNames} from '../utils/caseAnnotations'
 import {categoryDefinition} from '../utils/categoryDefinitions'
-const props=defineProps({content:{type:String,required:true},stage:String,annotations:{type:Array,default:()=>[]},classifications:{type:Array,default:()=>[]},legendTarget:{type:[String,Object],default:null}})
+import CaseClassificationCoverageBadge from './CaseClassificationCoverageBadge.vue'
+const props=defineProps({content:{type:String,required:true},stage:String,hasFeedback:Boolean,annotations:{type:Array,default:()=>[]},classifications:{type:Array,default:()=>[]},legendTarget:{type:[String,Object],default:null}})
 const displayMode=defineModel('displayMode',{type:String,default:'underline'})
 const displayModes=[{key:'underline',label:'原文'},{key:'badges',label:'分類標籤'}]
 const activeMode=computed(()=>displayModes.some(mode=>mode.key===displayMode.value)?displayMode.value:'underline')
@@ -123,9 +124,7 @@ function emphasize(code){
  selectedCodes.value=next;dismiss()
  if(next.size)displayMode.value='badges'
 }
-function selectAll(){selectedCodes.value=new Set(actualCodes.value);dismiss();if(selectedCodes.value.size)displayMode.value='badges'}
 function clearSelection(){selectedCodes.value=new Set();dismiss()}
-function hideAnnotations(){clearSelection();displayMode.value='underline';root.value?.querySelector('[data-annotation-mode="underline"]')?.focus({preventScroll:true})}
 function navigateDisplayModes(event){
  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return
  const tabs=[...event.currentTarget.querySelectorAll('[role="tab"]')],index=tabs.indexOf(event.target.closest('[role="tab"]'));if(index<0)return
@@ -155,6 +154,10 @@ onBeforeUnmount(()=>{cancelClose();document.removeEventListener('pointerdown',ou
 
 <template>
  <div ref="root" class="phase-annotated-answer">
+  <template v-if="currentPhase">
+   <h4 class="answer-stage-heading" data-answer-stage-heading>{{currentPhase}} {{phaseNames[currentPhase]}} <CaseClassificationCoverageBadge :content="content" :annotations="annotations" :classifications="classifications" :stage="stage" :has-feedback="hasFeedback"/></h4>
+   <p class="field-hint" data-coverage-explanation>AI 分類辨識涵蓋率，不代表正確率或作業成績。</p>
+  </template>
   <div v-if="hasAnnotations||$slots.actions" class="annotation-display" role="group" aria-label="作答標註與操作">
    <nav v-if="hasAnnotations" class="annotation-tabs" role="tablist" aria-label="標註呈現方式" @keydown="navigateDisplayModes"><button v-for="mode in displayModes" :key="mode.key" type="button" role="tab" class="annotation-tab" :id="`${tooltipId}-${mode.key}`" :aria-controls="`${tooltipId}-panel`" :data-annotation-mode="mode.key" :aria-selected="mode.key===activeMode" :tabindex="mode.key===activeMode?0:-1" @click="displayMode=mode.key">{{mode.label}}<span v-if="mode.key==='badges'" class="annotation-tab-example annotation-reference-code" data-annotation-example aria-hidden="true" title="分類徽章範例" :style="{'--reference-color':`var(--category-${currentPhase||'A'})`}">{{currentPhase||'A'}}</span></button></nav>
    <div v-if="$slots.actions" class="annotation-actions"><slot name="actions"/></div>
@@ -172,7 +175,6 @@ onBeforeUnmount(()=>{cancelClose();document.removeEventListener('pointerdown',ou
    <Teleport :to="legendTarget" :disabled="!legendTarget"><div v-show="badgeMode" class="phase-category-explorer" :class="{'legend-in-rail':legendTarget}">
    <section class="annotation-legend" aria-label="分類說明">
     <p class="legend-hint">點選下方分類，為相符原文加上底線；可複選，再次點選可取消。外框表示已辨識，填色與 ✓ 表示已選取，虛線表示部分選取。滑入或聚焦分類可看定義。文中徽章滑入時暫時顯示片段底線，點選開啟說明。</p>
-    <div class="annotation-filter-actions"><button type="button" data-annotation-filter="show-all" @click="selectAll">全部加上底線</button><button type="button" data-annotation-filter="hide-all" @click="hideAnnotations">清除底線</button></div>
     <nav class="phase-category-tabs" role="tablist" aria-label="分類階段" @keydown="navigateCategories"><button v-for="group in groups" :key="group.phase" :id="categoryTabId(group.phase)" type="button" role="tab" class="phase-category-tab" :data-category-tab="group.phase" :aria-label="`${group.phase} — ${group.label}${currentPhase===group.phase?'，目前作答階段':''}`" :aria-selected="activeCategoryPhase===group.phase" :aria-controls="`${categoryTabId(group.phase)}-panel`" :tabindex="activeCategoryPhase===group.phase?0:-1" @click="chooseCategoryPhase(group.phase)"><span class="category-phase-badge" :data-category-phase-badge="group.phase" :data-current-stage-badge="currentPhase===group.phase?group.phase:undefined" :style="{'--phase-badge-color':`var(--category-${group.phase})`,'--phase-badge-outline':`var(--phase-${group.phase})`}" aria-hidden="true" :title="currentPhase===group.phase?'目前作答階段':undefined">{{group.phase}}</span>{{' — '+group.label}}</button></nav>
     <section v-for="group in groups" v-show="activeCategoryPhase===group.phase" :key="group.phase" :id="`${categoryTabId(group.phase)}-panel`" class="phase-group" role="tabpanel" :aria-labelledby="categoryTabId(group.phase)">
      <div class="legend-codes" :style="{'--category-color':`var(--category-${group.phase})`,'--category-outline-color':`var(--phase-${group.phase})`}"><button type="button" :data-legend-phase="group.phase" class="category-mentioned" :aria-pressed="selectionState(group.phase)" @click="emphasize(group.phase)">{{group.phase}} 全部分類</button><button v-for="code in group.codes" :key="code.code" type="button" class="category-mentioned" :data-legend-code="code.code" data-mentioned="true" :aria-label="`${code.code} — ${code.label}，作答已辨識此分類`" :aria-describedby="definitionCode===code.code?definitionId:undefined" :aria-pressed="selectionState(code.code)" @mouseenter="showDefinition(code.code,$event)" @mouseleave="leaveDefinition" @focus="showDefinition(code.code,$event)" @blur="blurDefinition" @click="emphasize(code.code)">{{code.code}} — {{code.label}}</button></div>
@@ -198,6 +200,7 @@ onBeforeUnmount(()=>{cancelClose();document.removeEventListener('pointerdown',ou
 </template>
 
 <style scoped>
+.answer-stage-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 6px;font-size:1rem;line-height:1.6}
 .category-phase-badge{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:24px;height:24px;padding:2px 5px;border-radius:5px;background:var(--phase-badge-color);color:#fff;font-size:.8rem;font-weight:700;line-height:1}.category-phase-badge[data-current-stage-badge]{outline:1px solid var(--phase-badge-outline);outline-offset:2px}
 .annotation-actions{display:flex;justify-content:flex-end;min-width:0;margin-inline-start:auto}
 .category-sidebar{min-width:0;margin-top:18px}.category-sidebar>h3{font-size:1rem;margin:0 0 10px}.category-empty{font-size:.85rem;line-height:1.7;margin:12px 0 0}
@@ -208,14 +211,14 @@ onBeforeUnmount(()=>{cancelClose();document.removeEventListener('pointerdown',ou
 .annotation-segment{cursor:pointer;background-color:transparent;background-size:100% 2px;background-repeat:no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:2px}
 .annotation-segment:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .category-definition-tip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.annotation-filter-actions{display:flex;flex-wrap:wrap;gap:6px}.legend-codes button[aria-pressed=mixed]{border-style:dashed;border-width:2px}
+.legend-codes button[aria-pressed=mixed]{border-style:dashed;border-width:2px}
 .annotation-caveat,.legend-hint,.selected-classification{font-size:.8rem;line-height:1.65;margin:12px 0 8px;color:var(--muted)}
 .annotation-legend{border-top:1px solid var(--line);padding-top:10px;font-size:.8rem}
-.phase-group{margin:8px 0}.legend-codes{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;padding:8px 0}.legend-codes button,.selected-classification button,.annotation-filter-actions button{background:var(--surface);color:inherit;border:1px solid var(--line);border-radius:6px;padding:8px 10px;cursor:pointer;min-height:44px;font:inherit;text-align:left}.legend-codes button{flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}.legend-codes button:focus-visible,.annotation-filter-actions button:focus-visible,.selected-classification button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.phase-group{margin:8px 0}.legend-codes{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;padding:8px 0}.legend-codes button,.selected-classification button{background:var(--surface);color:inherit;border:1px solid var(--line);border-radius:6px;padding:8px 10px;cursor:pointer;min-height:44px;font:inherit;text-align:left}.legend-codes button{flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}.legend-codes button:focus-visible,.selected-classification button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .annotation-tooltip{position:fixed;z-index:2000;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px #0003;padding:14px;box-sizing:border-box;overflow:auto;overflow-wrap:anywhere;font-size:.85rem;line-height:1.65;white-space:normal}.tooltip-code{display:block}.tooltip-alignment{display:block;font-size:.8rem;font-weight:400}.tag-legend-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}.tag-legend-header button{width:36px;min-height:36px;background:var(--surface);border:1px solid var(--line);border-radius:6px;color:var(--text);font-size:1.25rem;cursor:pointer}.tag-legend-header button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.legend-entry-stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:12px;align-items:start}.tooltip-annotation{min-width:0;border:1px solid var(--line);border-radius:7px;padding:12px}.tooltip-annotation blockquote{margin:10px 0;padding:7px 10px;border-left:3px solid var(--accent);white-space:pre-wrap;color:var(--muted)}.annotation-tooltip p{margin:8px 0 0}.recognition-status{font-size:.8rem;font-weight:600}
-.annotation-filter-actions button,.selected-classification button,.annotation-display :deep(.button.secondary){background:var(--action);border-color:var(--action);color:#fff;font-weight:600}
+.selected-classification button,.annotation-display :deep(.button.secondary){background:var(--action);border-color:var(--action);color:#fff;font-weight:600}
 .legend-codes button.category-mentioned{position:relative;padding-right:32px;background:transparent;border-color:var(--category-outline-color);color:var(--category-outline-color);font-weight:600}
-.annotation-filter-actions button:hover,.selected-classification button:hover,.annotation-display :deep(.button.secondary:hover){background:var(--action-hover);border-color:var(--action-hover);color:#fff}
+.selected-classification button:hover,.annotation-display :deep(.button.secondary:hover){background:var(--action-hover);border-color:var(--action-hover);color:#fff}
 .legend-codes button.category-mentioned[aria-pressed=true]{background:var(--category-color);border-color:var(--category-color);color:#fff}
 .legend-codes button.category-mentioned[aria-pressed=true]::after{content:'✓';position:absolute;right:10px;top:50%;transform:translateY(-50%);font-weight:700}
 .legend-codes button.category-mentioned[aria-pressed=mixed]{border-color:var(--category-outline-color)}

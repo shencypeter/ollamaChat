@@ -13,6 +13,8 @@ public sealed partial class CaseAnalysisChat
         await using var conn=await source.OpenConnectionAsync(ct);await using var tx=await conn.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead,ct);
         var access=await Access(conn,course,actor,false,true,ct);
         if(access.Practice&&!CanReadFormal(access))throw new CaseChatException(403,"你沒有本課正式作業的審閱權限。");
+        // Historical optional assignment labels never defined the AI session scope.
+        if(assignmentId.HasValue){await tx.CommitAsync(ct);return new([],[],[]);}
         var result=new List<CaseFormalSubmission>();
         await using(var cmd=new NpgsqlCommand("""
             SELECT f.id,f.student_id,u.display_name,f.stage,f.version,f.status,f.submitted_at,f.returned_at,f.return_reason,
@@ -53,13 +55,14 @@ public sealed partial class CaseAnalysisChat
 
     public async Task<CaseFormalEnvelope> SubmitFormal(Guid course,Guid actor,CaseFormalSubmissionInput input,CancellationToken ct)
     {
+        RequireLegacyScope();
         if(input.RequestId==Guid.Empty||input.MessageId==Guid.Empty||input.AssignmentId==Guid.Empty||input.ExpectedPreviousId==Guid.Empty)throw new CaseChatException(400,"無法辨識本次繳交，請重新整理後再試。");
         await using(var conn=await source.OpenConnectionAsync(ct))await using(var tx=await conn.BeginTransactionAsync(ct))
         {
             var access=await Access(conn,course,actor,true,true,ct);
             if(access.Role!="student")throw new CaseChatException(403,"教師教學練習不屬於學生正式作業。");
             string stage;Guid session;
-            await using(var find=new NpgsqlCommand("SELECT s.stage,s.id FROM case_analysis_messages m JOIN case_analysis_sessions s ON s.id=m.session_id WHERE m.id=$1 AND m.role='user' AND s.course_id=$2 AND s.student_id=$3 AND NOT s.is_practice",conn))
+            await using(var find=new NpgsqlCommand("SELECT s.stage,s.id FROM case_analysis_messages m JOIN case_analysis_sessions s ON s.id=m.session_id WHERE m.id=$1 AND m.role='user' AND s.course_id=$2 AND s.student_id=$3 AND NOT s.is_practice AND s.assignment_id IS NULL",conn))
             {Add(find,input.MessageId,course,actor);await using var row=await find.ExecuteReaderAsync(ct);if(!await row.ReadAsync(ct))throw new CaseChatException(404,"找不到可正式繳交的本人作答。");stage=row.GetString(0);session=row.GetGuid(1);}
             await using(var requestLock=new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended($1,741026041))",conn)){Add(requestLock,"case-formal:"+input.RequestId);await requestLock.ExecuteNonQueryAsync(ct);}
             await Lock(conn,course,actor,stage,false,ct);
@@ -104,6 +107,7 @@ public sealed partial class CaseAnalysisChat
 
     public async Task<CaseFormalEnvelope> ReturnFormal(Guid course,Guid actor,Guid id,string reason,CancellationToken ct)
     {
+        RequireLegacyScope();
         if(string.IsNullOrWhiteSpace(reason)||reason.Length>2000)throw new CaseChatException(400,"請填寫 1 至 2,000 字元的退回意見。");
         await using(var conn=await source.OpenConnectionAsync(ct))await using(var tx=await conn.BeginTransactionAsync(ct))
         {

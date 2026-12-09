@@ -88,7 +88,7 @@ public partial class CaseAnalysisChatTests
     [FormativeDatabaseFact] public async Task EngineeringCaptureRequiresAdministratorExplicitModeAndActualCourseStaff()
     {
         await using var f=await Fixture.Create();
-        foreach(var (actor,role,admin,engineering,allowed) in new[]{(f.Teacher,"teacher",false,true,false),(f.Teacher,"teacher",true,false,false),(f.Teacher,"teacher",true,true,true),(f.Ta,"ta",true,true,true),(f.Ta,"ta",false,false,false),(f.Student,"student",true,true,false),(f.Student,"student",false,false,false)})
+        foreach(var (actor,role,admin,engineering,allowed) in new[]{(f.Teacher,"teacher",false,false,false),(f.Teacher,"teacher",false,true,false),(f.Teacher,"teacher",true,false,false),(f.Teacher,"teacher",true,true,true),(f.Ta,"ta",true,true,true),(f.Ta,"ta",false,false,false),(f.Student,"student",true,true,false),(f.Student,"student",false,false,false)})
         {
             using var h=new TeachingEngineeringHarness(f,actor,role,admin,engineering);
             var config=CaseJson(await h.Controller.Configuration(f.Course,default));Assert.Equal(allowed,config.GetProperty("canInspectRequests").GetBoolean());
@@ -98,12 +98,17 @@ public partial class CaseAnalysisChatTests
             var created=Assert.IsAssignableFrom<ObjectResult>(await h.Controller.CreateRaw(f.Course,default));Assert.Equal(role!="student"?200:403,created.StatusCode);
             h.Transport.Status=503;
             var failed=CaseJson(await h.Controller.Send(f.Course,"psychosocial",new(){RequestId=Guid.NewGuid(),Content="合成工程失敗作答"},default));
-            Assert.Equal(allowed,failed.TryGetProperty("diagnostic",out _));Assert.Equal(allowed,failed.TryGetProperty("requestInspection",out _));
+            Assert.Equal(role!="student",failed.TryGetProperty("diagnostic",out var diagnostic));Assert.Equal(allowed,failed.TryGetProperty("requestInspection",out _));
+            if(role!="student"){Assert.Equal("provider_http",diagnostic.GetProperty("code").GetString());Assert.Equal(503,diagnostic.GetProperty("upstreamStatus").GetInt32());}
+            Assert.DoesNotContain("SENSITIVE",failed.ToString());Assert.Equal(allowed,h.Inspection.Current is not null);
             // A request scope is not shared with later requests in production.
         }
-        using var outsider=new TeachingEngineeringHarness(f,f.Teacher,"teacher",true,true);
-        Assert.Equal(404,Assert.IsAssignableFrom<ObjectResult>(await outsider.Controller.CreateRaw(f.Other,default)).StatusCode);
-        Assert.Null(outsider.Inspection.Current);
+        foreach(var engineering in new[]{false,true}){
+            using var outsider=new TeachingEngineeringHarness(f,f.Teacher,"teacher",engineering,engineering);
+            Assert.Equal(404,Assert.IsAssignableFrom<ObjectResult>(await outsider.Controller.CreateRaw(f.Other,default)).StatusCode);
+            var failed=CaseJson(await outsider.Controller.Send(f.Other,"premorbid",new(){RequestId=Guid.NewGuid(),Content="合成跨課失敗診斷"},default));
+            Assert.False(failed.TryGetProperty("diagnostic",out _));Assert.False(failed.TryGetProperty("requestInspection",out _));Assert.Null(outsider.Inspection.Current);
+        }
     }
     private sealed class TeachingEngineeringHarness:IDisposable
     {

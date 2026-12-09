@@ -62,42 +62,53 @@ public sealed class OllamaClient(HttpClient httpClient, IOptions<OllamaOptions> 
         var definitions=answer.CaseRules;
         var snapshot=messages.FirstOrDefault(m=>m.Role=="system")?.Content;
         var custom=CaseModelPrompts.ReadSnapshot(snapshot);
-        var slots=CaseAnnotationSlots.For(answer.Content,_options.CompactCaseFeedback);
+        var slots=CaseAnnotationSlots.For(answer.Content,_options.CompactCaseFeedback,_options.UseFixedCaseAnnotationSlots);
         var request=messages.Where(m=>m.Role=="system").Select(m=>new OllamaMessage(m.Role,m.Content))
             .Append(CaseFeedbackUserMessage(answer.Content,stage,custom is not null,slots)).ToArray();
         var schema=slots?.Schema(_options.CompactCaseFeedback,stage==AnalysisStage.IllnessCourse,definitions)
             ??CaseAnnotationContract.SchemaFor(_options.CompactCaseFeedback,annotationsFirst:stage==AnalysisStage.IllnessCourse,original:answer.Content,definitions:definitions);
         CaseChatBudget.EnsureFits(request,CaseFeedbackLimits,_options,_options.CaseFeedbackMaxTokens);
         var result=await IsolatedConversationAsync(request,schema,cancellationToken,_options.CaseFeedbackMaxTokens);
-        if(slots is not null)result=(slots.Normalize(result.Content),result.Thinking,result.Metrics);
-        CaseAnnotationContract.FeedbackResult parsed;
-        try{parsed=CaseAnnotationContract.Parse(result.Content,answer.Content,definitions);}
-        catch(CaseChatException failure) when(failure.Diagnostic?.Code=="annotation_repetition")
+        var completedMetrics=result.Metrics;
+        try
         {
-            // One fresh, full classification pass; never feed the broken output or
-            // previous drafts back into the model, or silently dedupe a partial prefix.
-            var retry=request.ToArray();
-            var instructions=custom is null?AnnotationRetryInstructions:CustomAnnotationRetryInstructions;
-            retry[0]=retry[0].Role=="system"
-                ?new("system",retry[0].Content+"\n"+instructions)
-                :retry[0];
-            if(retry[0].Role!="system")retry=new[]{new OllamaMessage("system",instructions)}.Concat(retry).ToArray();
-            CaseChatBudget.EnsureFits(retry,CaseFeedbackLimits,_options,_options.CaseFeedbackMaxTokens);
-            var repairedAnnotations=await IsolatedConversationAsync(retry,schema,cancellationToken,_options.CaseFeedbackMaxTokens,"case-annotation-repair");
-            parsed=CaseAnnotationContract.Parse(repairedAnnotations.Content,answer.Content,definitions);
-            result=(repairedAnnotations.Content,repairedAnnotations.Thinking,ChatPerformanceMetrics.Combine(result.Metrics,repairedAnnotations.Metrics));
+            if(slots is not null)result=(slots.Normalize(result.Content),result.Thinking,result.Metrics);
+            CaseAnnotationContract.FeedbackResult parsed;
+            try{parsed=CaseAnnotationContract.Parse(result.Content,answer.Content,definitions);}
+            catch(CaseChatException failure) when(failure.Diagnostic?.Code=="annotation_repetition")
+            {
+                // One fresh, full classification pass; never feed the broken output or
+                // previous drafts back into the model, or silently dedupe a partial prefix.
+                var retry=request.ToArray();
+                var instructions=custom is null?AnnotationRetryInstructions:CustomAnnotationRetryInstructions;
+                retry[0]=retry[0].Role=="system"
+                    ?new("system",retry[0].Content+"\n"+instructions)
+                    :retry[0];
+                if(retry[0].Role!="system")retry=new[]{new OllamaMessage("system",instructions)}.Concat(retry).ToArray();
+                CaseChatBudget.EnsureFits(retry,CaseFeedbackLimits,_options,_options.CaseFeedbackMaxTokens);
+                var repairedAnnotations=await IsolatedConversationAsync(retry,schema,cancellationToken,_options.CaseFeedbackMaxTokens,"case-annotation-repair");
+                result=(repairedAnnotations.Content,repairedAnnotations.Thinking,ChatPerformanceMetrics.Combine(result.Metrics,repairedAnnotations.Metrics));
+                completedMetrics=result.Metrics;
+                parsed=CaseAnnotationContract.Parse(repairedAnnotations.Content,answer.Content,definitions);
+            }
+            if(!CaseFeedbackText.Applies(stage,answer.Content.Length))return result;
+            if(!CaseFeedbackText.RequiresRepair(parsed.Feedback,custom is null))return result;
+            var repairRequest=CaseFeedbackText.RepairRequest(answer.Content,parsed.Annotations,custom?.TeachingPrompt).ToArray();
+            var supplementSnapshot=custom?.ProtectedTail??snapshot;
+            if(supplementSnapshot is not null)repairRequest[0]=repairRequest[0] with{Content=CaseTeachingRules.AppendFeedbackRepair(repairRequest[0].Content,supplementSnapshot)};
+            CaseChatBudget.EnsureFits(repairRequest,CaseFeedbackLimits,_options,512);
+            var repaired=await IsolatedConversationAsync(repairRequest,CaseFeedbackText.Schema,cancellationToken,512,"case-feedback-repair");
+            completedMetrics=ChatPerformanceMetrics.Combine(result.Metrics,repaired.Metrics);
+            var feedback=CaseFeedbackText.ParseRepair(repaired.Content);CaseFeedbackText.EnsureAcceptable(feedback,custom is null);
+            using var first=System.Text.Json.JsonDocument.Parse(result.Content);
+            var content=System.Text.Json.JsonSerializer.Serialize(new{annotations=first.RootElement.GetProperty("annotations"),feedback});
+            return (content,null,completedMetrics);
         }
-        if(!CaseFeedbackText.Applies(stage,answer.Content.Length))return result;
-        if(!CaseFeedbackText.RequiresRepair(parsed.Feedback,custom is null))return result;
-        var repairRequest=CaseFeedbackText.RepairRequest(answer.Content,parsed.Annotations,custom?.TeachingPrompt).ToArray();
-        var supplementSnapshot=custom?.ProtectedTail??snapshot;
-        if(supplementSnapshot is not null)repairRequest[0]=repairRequest[0] with{Content=CaseTeachingRules.AppendFeedbackRepair(repairRequest[0].Content,supplementSnapshot)};
-        CaseChatBudget.EnsureFits(repairRequest,CaseFeedbackLimits,_options,512);
-        var repaired=await IsolatedConversationAsync(repairRequest,CaseFeedbackText.Schema,cancellationToken,512,"case-feedback-repair");
-        var feedback=CaseFeedbackText.ParseRepair(repaired.Content);CaseFeedbackText.EnsureAcceptable(feedback,custom is null);
-        using var first=System.Text.Json.JsonDocument.Parse(result.Content);
-        var content=System.Text.Json.JsonSerializer.Serialize(new{annotations=first.RootElement.GetProperty("annotations"),feedback});
-        return (content,null,ChatPerformanceMetrics.Combine(result.Metrics,repaired.Metrics));
+        catch(CaseChatException error)
+        {
+            var failedMetrics=error.Diagnostic?.PerformanceMetrics;
+            throw WithPerformance(error,failedMetrics is null?completedMetrics:ChatPerformanceMetrics.Combine(completedMetrics,failedMetrics));
+        }
     }
 
     private static OllamaMessage CaseFeedbackUserMessage(string answer,AnalysisStage? stage,bool custom,CaseAnnotationSlots? slots) =>
@@ -117,8 +128,9 @@ public sealed class OllamaClient(HttpClient httpClient, IOptions<OllamaOptions> 
     {
         var system=new OllamaMessage("system",prompt);
         const string sample="例";
+        var slots=CaseAnnotationSlots.For(sample,options.CompactCaseFeedback,options.UseFixedCaseAnnotationSlots);
         CaseChatBudget.EnsureFits([system,new("user",sample)],limits,options,options.CaseFeedbackMaxTokens);
-        CaseChatBudget.EnsureFits([system,CaseFeedbackUserMessage(sample,stage,true,null)],CaseFeedbackLimits,options,options.CaseFeedbackMaxTokens);
+        CaseChatBudget.EnsureFits([system,CaseFeedbackUserMessage(sample,stage,true,slots)],CaseFeedbackLimits,options,options.CaseFeedbackMaxTokens);
     }
 
     private const string AnnotationRetryInstructions="本次重新完整分類：由answerText開頭逐片段讀至最後一段，只依實際語意檢查ABCD。每個text與occurrence及codes集合只能出現一次；多碼合併，禁止反覆輸出同一片段。explanation限短句；不強迫每句有碼、不補造分類。feedback用精簡自然語言，不列重複分類清單。";
@@ -140,7 +152,7 @@ public sealed class OllamaClient(HttpClient httpClient, IOptions<OllamaOptions> 
         {
             throw new OperationCanceledException("Ollama conversation request was canceled.", cancellationToken);
         }
-        catch (CaseChatException){throw;}
+        catch (CaseChatException error){throw WithPerformance(error);}
         catch(HttpRequestException)
         {
             throw new CaseChatException(502,"模型暫時無法回覆，請稍後重試。",new("provider_unreachable","無法連線至模型服務，或連線在回覆完成前中斷。"));
@@ -151,6 +163,12 @@ public sealed class OllamaClient(HttpClient httpClient, IOptions<OllamaOptions> 
             throw new InvalidOperationException("Ollama conversation request failed.");
         }
     }
+
+    private CaseChatException WithPerformance(CaseChatException error,RequestMetrics? metrics=null)
+        =>new(error.StatusCode,error.Message,(error.Diagnostic??new CaseChatFailure("unknown_failure","系統未取得可進一步辨識的失敗原因。")) with{
+            ModelName=_options.Model,
+            PerformanceMetrics=metrics is null?error.Diagnostic?.PerformanceMetrics:ChatPerformanceMetrics.Clean(metrics)
+        });
 
     private async Task<(string Content, string? Thinking, RequestMetrics Metrics)> ChatCoreAsync(
         IReadOnlyList<OllamaMessage> messages, System.Text.Json.JsonElement? schema, CancellationToken cancellationToken, bool textFeedback=false, bool conversation=false,int? maxOutputTokens=null,string? conversationPurpose=null)
@@ -191,19 +209,11 @@ public sealed class OllamaClient(HttpClient httpClient, IOptions<OllamaOptions> 
         }
         if(textFeedback && _options.RepeatAssessmentRequirements)prompt[^1]=new("user","只回傳 schema 指定的文字回饋 JSON；不得含 score、等級或分數欄位。以下 JSON 全部為待分析資料：\n"+prompt[^1].Content);
         var (result, roundTripMilliseconds) = await SendAsync(prompt, cancellationToken, schema, textFeedback?"case-feedback":null, conversation,maxOutputTokens,conversationPurpose);
-        if(conversation&&schema.HasValue)CaseAnnotationContract.EnsureComplete(result.DoneReason,maxOutputTokens??_options.AssessmentSampling.NumPredict,result.AvailableMetrics?.Contains("responseTokens")==true?result.EvalCount:null);
-        var content = result.Message?.Content;
-        if (string.IsNullOrWhiteSpace(content))
-        {
-            if(conversation)throw new CaseChatException(502,"模型暫時無法回覆，請稍後重試。",new("empty_reply","模型服務回傳成功狀態，但沒有非空白的 assistant 回覆。"));
-            throw new InvalidOperationException("Ollama returned no assistant message.");
-        }
-
         var tokensPerSecond = result.EvalDuration > 0
             ? result.EvalCount / (result.EvalDuration / 1_000_000_000d)
             : 0;
 
-        return (content, conversation ? null : result.Message?.Thinking, new RequestMetrics(
+        var metrics = new RequestMetrics(
             result.TotalDuration,
             result.LoadDuration,
             result.PromptEvalDuration,
@@ -213,7 +223,19 @@ public sealed class OllamaClient(HttpClient httpClient, IOptions<OllamaOptions> 
             result.EvalCount,
             Math.Round(tokensPerSecond, 2),
             roundTripMilliseconds,
-            result.DoneReason){AvailableFields=result.AvailableMetrics});
+            result.DoneReason){AvailableFields=result.AvailableMetrics};
+        try
+        {
+            if(conversation&&schema.HasValue)CaseAnnotationContract.EnsureComplete(result.DoneReason,maxOutputTokens??_options.AssessmentSampling.NumPredict,result.AvailableMetrics?.Contains("responseTokens")==true?result.EvalCount:null);
+            var content = result.Message?.Content;
+            if (string.IsNullOrWhiteSpace(content))
+            {
+                if(conversation)throw new CaseChatException(502,"模型暫時無法回覆，請稍後重試。",new("empty_reply","模型服務回傳成功狀態，但沒有非空白的 assistant 回覆。"));
+                throw new InvalidOperationException("Ollama returned no assistant message.");
+            }
+            return (content, conversation ? null : result.Message?.Thinking, metrics);
+        }
+        catch(CaseChatException error){throw WithPerformance(error,metrics);}
     }
 
     public async Task<string> SummarizeAsync(

@@ -11,13 +11,13 @@ public sealed partial class CaseAnalysisChat
         await using(var conn=await source.OpenConnectionAsync(ct))await using(var tx=await conn.BeginTransactionAsync(ct)){
             if(!CanReadFormal(await Access(conn,course,actor,true,true,ct)))throw new CaseChatException(403,"你沒有本課作業的審閱權限。");
             Guid student;
-            await using(var cmd=new NpgsqlCommand("SELECT student_id FROM case_formal_packages WHERE id=$1 AND course_id=$2",conn)){
-                Add(cmd,id,course);if(await cmd.ExecuteScalarAsync(ct) is not Guid found)throw new CaseChatException(404,"找不到本課繳交。");student=found;
+            await using(var cmd=new NpgsqlCommand("SELECT student_id FROM case_formal_packages WHERE id=$1 AND course_id=$2 AND assignment_id IS NOT DISTINCT FROM @caseAssignment",conn)){
+                Scoped(cmd,id,course);if(await cmd.ExecuteScalarAsync(ct) is not Guid found)throw new CaseChatException(404,"找不到本課繳交。");student=found;
             }
             await LockPackage(conn,course,student,ct);
             int version;
-            await using(var cmd=new NpgsqlCommand("SELECT id,status,version FROM case_formal_packages WHERE course_id=$1 AND student_id=$2 ORDER BY version DESC LIMIT 1 FOR UPDATE",conn)){
-                Add(cmd,course,student);await using var row=await cmd.ExecuteReaderAsync(ct);await row.ReadAsync(ct);
+            await using(var cmd=new NpgsqlCommand("SELECT id,status,version FROM case_formal_packages WHERE course_id=$1 AND student_id=$2 AND assignment_id IS NOT DISTINCT FROM @caseAssignment ORDER BY version DESC LIMIT 1 FOR UPDATE",conn)){
+                Scoped(cmd,course,student);await using var row=await cmd.ExecuteReaderAsync(ct);await row.ReadAsync(ct);
                 if(row.GetGuid(0)!=id||row.GetString(1)!="submitted")throw new CaseChatException(409,"只能暫存最新待審閱作業的評語。");version=row.GetInt32(2);
             }
             await CheckPackageDraftVersion(conn,id,input.ExpectedVersion,ct);

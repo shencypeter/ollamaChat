@@ -68,7 +68,7 @@ public static class AssessmentResultParser
             string Findings(string label, IReadOnlyList<AssessmentFinding> findings) => $"### {label}\n\n" +
                 (findings.Count == 0 ? "無\n" : string.Join("\n", findings.Select(f => $"- {Literal(f.Claim)}｜依據：{Literal(f.Evidence)}｜{Literal(f.Explanation)}"))) + "\n";
             return $"## {(e.Version == "before" ? "修改前" : e.Version == "after" ? "修改後" : "本次作答")}\n\n" +
-                (e.CaseEvidenceAvailable ? "依本次案例資料評閱。\n\n" : "未提供原始案例，事實與完整性未核實；分數為暫定。\n\n") +
+                (e.CaseEvidenceAvailable ? "依本次個案資料評閱。\n\n" : "未提供原始個案，事實與完整性未核實；分數為暫定。\n\n") +
                 Findings("有據支持", e.SupportedClaims) + Findings("部分支持", e.PartiallySupportedClaims) +
                 Findings("缺乏支持或矛盾", e.UnsupportedClaims) + Findings("未核實的事實轉述", e.UnverifiedClaims) +
                 Findings("重要遺漏", e.ImportantOmissions) + $"### 臨床推理品質\n\n{Literal(e.ReasoningQuality)}\n\n### 評分理由\n\n{Literal(e.Justification)}\n";

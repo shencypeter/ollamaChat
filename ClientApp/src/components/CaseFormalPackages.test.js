@@ -12,6 +12,29 @@ let wrappers=[]
 function view(extra={}){const v=mount(CaseFormalPackages,{props:{course:{id:'c',courseRole:'student'},config:{canChat:true,canSubmitFormal:true},...extra}});wrappers.push(v);return v}
 beforeEach(()=>{auth.user=null;experience.student=false;vi.spyOn(window,'confirm').mockReturnValue(true);api.mockReset().mockImplementation(async path=>path.includes('/choices/')?{answer:'合成選版作答',feedback:'合成選版回饋',annotations:[]}:{packages:[],students:[],latest:choices})})
 afterEach(()=>{wrappers.forEach(v=>v.unmount());wrappers=[];vi.restoreAllMocks()})
+
+it.each(['teacher','student'])('shows identical saved classification coverage in every package phase and version for %s',async role=>{
+ const source='合成原文'
+ const stages=keys.map((stage,index)=>{
+  const phase='ABCD'[index],ruleSnapshot=[`${phase}1`,`${phase}1a`,`${phase}1b`].map(code=>({code,phase,label:code,enabled:true}))
+  const codes=index===0?['A1a','A1b']:index===1?[]:[`${phase}1a`]
+  return {stage,answer:source,feedback:'合成回饋',ruleSnapshot,annotations:codes.length?[{annotationId:phase,start:0,end:source.length,text:source,codes,status:'unverified'},{annotationId:phase+'-repeat',start:0,end:source.length,text:source,codes:[codes[0]],status:'unverified'}]:[]}
+ })
+ const previous=record({stages}),latest=record({id:'p2',version:2,stages:stages.map(item=>({...item,annotations:[],ruleSnapshot:item.ruleSnapshot.slice(0,2)}))})
+ api.mockResolvedValueOnce({packages:[previous,latest],students:[{id:'student',displayName:'合成學生'}],latest:[]})
+ const v=view({course:{id:'c',courseRole:role},review:role==='teacher',studentId:'student',initialPackageId:'p1',config:{canChat:true,canReviewFormal:true,classifications:[{code:'A9',phase:'A',label:'不應取代快照',enabled:true}]}});await flushPromises()
+ for(const [index,stage] of keys.entries()){
+  const phase='ABCD'[index],badge=v.get(`[data-package-phase-tab="${stage}"] [data-classification-coverage="${phase}"]`)
+  expect(badge.attributes('data-analysis-state')).toBe('analyzed');expect(badge.text()).toBe(`${index===0?2:index===1?0:1}/3`)
+ }
+ const heading=()=>v.get('[data-package-stage="premorbid"] [data-answer-stage-heading] [data-classification-coverage="A"]')
+ expect(heading().text()).toBe('2/3');expect(heading().isVisible()).toBe(true)
+ await v.get('[data-package-stage="premorbid"] [data-annotation-mode="badges"]').trigger('click');expect(heading().isVisible()).toBe(true);expect(heading().text()).toBe('2/3')
+ await v.get('[data-package-version]').setValue('p2')
+ for(const [index,stage] of keys.entries())expect(v.get(`[data-package-phase-tab="${stage}"] [data-classification-coverage="${'ABCD'[index]}"]`).text()).toBe('0/2')
+ expect(heading().attributes('data-analysis-state')).toBe('analyzed');expect(heading().text()).toBe('0/2')
+ expect(api).toHaveBeenCalledTimes(1);expect(api.mock.calls.every(([,options])=>!options?.method||options.method==='GET')).toBe(true)
+})
 it('switches official phase snapshots without multiplying whole-package review actions or losing the comment',async()=>{
  api.mockResolvedValueOnce({packages:[record()],students:[{id:'student',displayName:'合成學生'}],choices:[]});const v=view({review:true,course:{id:'c',courseRole:'teacher'},config:{canReviewFormal:true,canChat:true}});await flushPromises();expect(v.emitted('select-student')?.at(-1)).toEqual(['student']);await v.get('textarea').setValue('整份評語保留');await v.get('[data-package-phase-tab="illnessCourse"]').trigger('click');expect(v.get('[data-package-stage="illnessCourse"]').isVisible()).toBe(true);expect(v.get('[data-package-stage="premorbid"]').isVisible()).toBe(false);expect(v.get('textarea').element.value).toBe('整份評語保留');expect(v.findAll('[data-action="accept-package"]')).toHaveLength(1)
 })

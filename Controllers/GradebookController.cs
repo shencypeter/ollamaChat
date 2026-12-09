@@ -10,9 +10,9 @@ namespace AiTeachingAssistant.Controllers;
 public sealed partial class GradebookController(NpgsqlDataSource source,LearnerExperience experience):ControllerBase
 {
     private Guid Actor=>Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-    private async Task<string> Access(NpgsqlConnection conn,Guid course,bool write,CancellationToken ct)
+    private async Task<string> Access(NpgsqlConnection conn,Guid course,bool write,CancellationToken ct,bool lockRead=false)
     {
-        await using var cmd=new NpgsqlCommand("SELECT m.course_role,c.status,m.ta_restrictions FROM course_members m JOIN courses c ON c.id=m.course_id WHERE m.course_id=$1 AND m.user_id=$2 AND m.status='active'"+(write?" FOR UPDATE OF c":""),conn);
+        await using var cmd=new NpgsqlCommand("SELECT m.course_role,c.status,m.ta_restrictions FROM course_members m JOIN courses c ON c.id=m.course_id WHERE m.course_id=$1 AND m.user_id=$2 AND m.status='active'"+(write?" FOR UPDATE OF c":lockRead?" FOR SHARE OF c,m":""),conn);
         cmd.Parameters.AddWithValue(course);cmd.Parameters.AddWithValue(Actor);await using var r=await cmd.ExecuteReaderAsync(ct);
         if(!await r.ReadAsync(ct))throw new AssignmentWorkflowException(403,"你不是本課程有效成員。");
         var role=experience.IsPractice?"student":r.GetString(0);
@@ -25,6 +25,17 @@ public sealed partial class GradebookController(NpgsqlDataSource source,LearnerE
     public Task<IActionResult> Read(Guid course,CancellationToken ct)=>Run(async()=>{
         await using var conn=await source.OpenConnectionAsync(ct);
         await using var tx=await conn.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead,ct);
+        var snapshot=await ReadSnapshot(conn,course,ct);
+        await tx.CommitAsync(ct);
+        // Preserve the established JSON shape, including the anonymous final-score
+        // entries, while sharing the authoritative read model with Excel export.
+        return Ok(new{items=snapshot.Items,students=snapshot.Students,scores=snapshot.Scores,averages=snapshot.Averages,itemAverages=snapshot.ItemAverages,
+            classAverage=snapshot.ClassAverage,gradedStudentCount=snapshot.GradedStudentCount,staff=snapshot.Staff,isPractice=snapshot.IsPractice,
+            finals=snapshot.Finals.Select(value=>new{studentId=value.StudentId,adjustment=value.Adjustment,publishedTotal=value.PublishedTotal}),
+            classAdjustment=snapshot.ClassAdjustment,canPublishFinal=snapshot.CanPublishFinal});
+    });
+    private async Task<GradebookSnapshot> ReadSnapshot(NpgsqlConnection conn,Guid course,CancellationToken ct)
+    {
         var staff=AssignmentPolicy.IsStaff(await Access(conn,course,false,ct));
         var items=new List<GradeItem>();var students=new List<GradeStudent>();var scores=new List<GradeScore>();
         await using(var cmd=new NpgsqlCommand("SELECT id,title,category,max_score,1::numeric AS weight,version,source_assignment_id,source_report_id,scheduled_at FROM course_grade_items i WHERE course_id=$1 AND ($2 OR (NOT EXISTS(SELECT 1 FROM assignments a WHERE a.id=i.source_assignment_id AND a.status='draft') AND NOT EXISTS(SELECT 1 FROM report_assignments a WHERE a.id=i.source_report_id AND (a.status='draft' OR a.submission_mode='group' AND NOT EXISTS(SELECT 1 FROM report_group_audience WHERE report_id=a.id AND student_id=$3))))) ORDER BY created_at,id",conn)){
@@ -40,18 +51,16 @@ public sealed partial class GradebookController(NpgsqlDataSource source,LearnerE
         var visibleStudents=staff?students:students.Where(x=>x.Id==Actor).ToList();
         var visibleScores=staff?scores:scores.Where(x=>x.StudentId==Actor).ToList();
         var visibleAverages=staff?summary.Students:summary.Students.Where(x=>x.StudentId==Actor).ToArray();
-        var finals=new List<object>();
+        var finals=new List<GradeFinal>();
         await using(var cmd=new NpgsqlCommand("SELECT student_id,adjustment,published_total FROM course_final_grades WHERE course_id=$1 AND ($2 OR student_id=$3)",conn)){
             cmd.Parameters.AddWithValue(course);cmd.Parameters.AddWithValue(staff);cmd.Parameters.AddWithValue(Actor);
-            await using var r=await cmd.ExecuteReaderAsync(ct);while(await r.ReadAsync(ct))finals.Add(new{studentId=r.GetGuid(0),adjustment=staff?r.GetDecimal(1):0,publishedTotal=r.IsDBNull(2)?(decimal?)null:r.GetDecimal(2)});
+            await using var r=await cmd.ExecuteReaderAsync(ct);while(await r.ReadAsync(ct))finals.Add(new(r.GetGuid(0),staff?r.GetDecimal(1):0,r.IsDBNull(2)?(decimal?)null:r.GetDecimal(2)));
         }
         await using var courseInfo=new NpgsqlCommand("SELECT grade_adjustment FROM courses WHERE id=$1",conn);
         courseInfo.Parameters.AddWithValue(course);var classAdjustment=staff?(decimal)(await courseInfo.ExecuteScalarAsync(ct))!:0;
         var canPublishFinal=staff&&await Access(conn,course,false,ct)=="teacher";
-        await tx.CommitAsync(ct);
-        return Ok(new{items,students=visibleStudents,scores=visibleScores,averages=staff?visibleAverages:[],itemAverages=staff?summary.Items:[],classAverage=staff?summary.ClassAverage:null,gradedStudentCount=staff?summary.GradedStudentCount:0,staff,isPractice=experience.IsPractice,finals,classAdjustment,canPublishFinal});
-
-    });
+        return new(items,visibleStudents,visibleScores,staff?visibleAverages:[],staff?summary.Items:[],staff?summary.ClassAverage:null,staff?summary.GradedStudentCount:0,staff,experience.IsPractice,finals,classAdjustment,canPublishFinal);
+    }
     [AiTeachingAssistant.Services.CourseCapability("grading")]
     [HttpPost("items"),HttpPut("items/{id:guid}")]
     public Task<IActionResult> SaveItem(Guid course,GradeItemInput input,CancellationToken ct,Guid? id=null)=>Run(async()=>{

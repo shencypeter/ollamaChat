@@ -16,6 +16,18 @@ it('makes legacy single-stage snapshots explicitly read only without any phase w
 function view(extra={}){const v=mount(CaseFormalSubmissions,{props:{course:{id:'c',courseRole:'student'},config:{canChat:true,canSubmitFormal:true},stage:'premorbid',selectedRound:{id:'u1',status:'completed',content:'合成答案'},...extra}});wrappers.push(v);return v}
 beforeEach(()=>{experience.student=false;auth.user=null;vi.spyOn(window,'confirm').mockReturnValue(true);api.mockReset().mockResolvedValue({submissions:[],assignments:[]})})
 afterEach(()=>{wrappers.forEach(v=>v.unmount());wrappers=[];vi.restoreAllMocks()})
+
+it.each(['teacher','student'])('keeps legacy formal classification coverage on the selected immutable version for %s',async role=>{
+ const source='合成原文',rules=['A1','A1a','A1b'].map(code=>({code,phase:'A',label:code,enabled:true}))
+ const previous=snapshot({answer:source,ruleSnapshot:rules,annotations:[{annotationId:'saved',start:0,end:source.length,text:source,codes:['A1a'],status:'unverified'}]})
+ const latest=snapshot({id:'f2',version:2,answer:source,ruleSnapshot:rules.slice(0,2),annotations:[]})
+ api.mockResolvedValueOnce({submissions:[previous,latest],students:[{id:'student',displayName:'合成學生'}],assignments:[]})
+ const v=view({course:{id:'c',courseRole:role},review:role==='teacher',readOnly:true,historyOnly:true,studentId:'student',initialSubmissionId:'f1',config:{canChat:true,canReviewFormal:true,classifications:[{code:'A9',phase:'A',label:'目前分類',enabled:true}]}});await flushPromises()
+ const badge=()=>v.get('[data-submission] [data-answer-stage-heading] [data-classification-coverage="A"]')
+ expect(badge().attributes('data-analysis-state')).toBe('analyzed');expect(badge().text()).toBe('1/3')
+ await v.get('.formal-version-select select').setValue('f2');expect(badge().attributes('data-analysis-state')).toBe('analyzed');expect(badge().text()).toBe('0/2')
+ expect(api).toHaveBeenCalledTimes(1);expect(api.mock.calls.every(([,options])=>!options?.method||options.method==='GET')).toBe(true)
+})
 it.each(['teacher','ta'])('hides student submission reminders in personal teaching practice (%s)',async role=>{
  const v=view({course:{id:'c',courseRole:role},config:{canChat:true,isPractice:true}});await flushPromises();expect(v.find('.formal-submissions').exists()).toBe(false);expect(v.text()).not.toMatch(/尚.*正式繳交|正式繳交與版本/);expect(api).not.toHaveBeenCalled()
 })

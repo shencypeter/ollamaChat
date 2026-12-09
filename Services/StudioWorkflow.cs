@@ -20,7 +20,7 @@ public sealed class StudioWorkflow(NpgsqlDataSource source,LearnerExperience exp
     }
     public async Task<StudioCase> LoadCase(NpgsqlConnection conn,Guid caseId,Guid actor,bool admin,bool references,CancellationToken ct,Guid? versionId=null)
     {
-        await using(var access=new NpgsqlCommand("SELECT course_id FROM studio_cases WHERE id=$1",conn)){Add(access,caseId);if(await access.ExecuteScalarAsync(ct) is not Guid course)Fail(404,"找不到可讀取的案例。");else await Access(conn,course,actor,admin,ct);}
+        await using(var access=new NpgsqlCommand("SELECT course_id FROM studio_cases WHERE id=$1",conn)){Add(access,caseId);if(await access.ExecuteScalarAsync(ct) is not Guid course)Fail(404,"找不到可讀取的個案。");else await Access(conn,course,actor,admin,ct);}
         await using var cmd=new NpgsqlCommand("""
             SELECT c.id,c.course_id,k.title,v.id,v.version_no,v.title,v.material,v.prompts::text,v.reference_points::text,
               COALESCE(c.active_version_id=v.id,false),c.draft_version_id
@@ -30,7 +30,7 @@ public sealed class StudioWorkflow(NpgsqlDataSource source,LearnerExperience exp
             """,conn);Add(cmd,caseId);cmd.Parameters.Add(new(){NpgsqlDbType=NpgsqlDbType.Uuid,Value=(object?)versionId??DBNull.Value});Add(cmd,admin);
         StudioCase result;
         await using(var r=await cmd.ExecuteReaderAsync(ct)){
-            if(!await r.ReadAsync(ct))throw new AssignmentWorkflowException(404,"找不到可讀取的案例。");
+            if(!await r.ReadAsync(ct))throw new AssignmentWorkflowException(404,"找不到可讀取的個案。");
             result=new(r.GetGuid(0),r.GetGuid(1),r.GetString(2),r.GetGuid(3),r.GetInt32(4),r.GetString(5),r.GetString(6),JsonSerializer.Deserialize<Dictionary<string,string>>(r.GetString(7),Json)!,references?JsonSerializer.Deserialize<Dictionary<string,string>>(r.GetString(8),Json):null,r.GetBoolean(9),admin&&!r.IsDBNull(10)?r.GetGuid(10):null);
         }
         await Access(conn,result.CourseId,actor,admin,ct);return result;
@@ -78,7 +78,7 @@ public sealed class StudioWorkflow(NpgsqlDataSource source,LearnerExperience exp
     public async Task<StudioAttempt> Own(Guid caseId,Guid actor,CancellationToken ct)
     {
         await using var conn=await source.OpenConnectionAsync(ct);await using var tx=await conn.BeginTransactionAsync(ct);
-        var c=await LoadCase(conn,caseId,actor,false,false,ct);if(await Access(conn,c.CourseId,actor,false,ct)!="student")Fail(403,"請從學生體驗或學生本人帳號進入案例作答。");
+        var c=await LoadCase(conn,caseId,actor,false,false,ct);if(await Access(conn,c.CourseId,actor,false,ct)!="student")Fail(403,"請從學生體驗或學生本人帳號進入個案作答。");
         if(!experience.IsPractice){await using var profile=new NpgsqlCommand("SELECT EXISTS(SELECT 1 FROM studio_profiles p JOIN app_users u ON u.id=p.user_id WHERE p.user_id=$1 AND length(trim(u.display_name))>0 AND length(trim(u.student_number))>0)",conn);Add(profile,actor);if(await profile.ExecuteScalarAsync(ct) is not true)Fail(428,"請先完成基本資料。");}
         if(!experience.IsPractice){
             Guid? ongoing=null;await using(var existing=new NpgsqlCommand("SELECT a.id FROM studio_attempts a JOIN studio_case_versions v ON v.id=a.case_version_id WHERE v.case_id=$1 AND a.student_id=$2 AND NOT a.is_practice AND a.submitted_at IS NULL ORDER BY v.version_no DESC LIMIT 1 FOR UPDATE OF a",conn)){Add(existing,caseId);Add(existing,actor);if(await existing.ExecuteScalarAsync(ct) is Guid found)ongoing=found;}
@@ -98,7 +98,7 @@ public sealed class StudioWorkflow(NpgsqlDataSource source,LearnerExperience exp
         if(practice!=experience.IsPractice)Fail(403,"作答模式不符。");
         var c=await LoadCase(conn,caseId,actor,false,true,ct,version);if(await Access(conn,c.CourseId,actor,false,ct)!="student")Fail(403,"僅學生本人可修改。");
         await using(var course=new NpgsqlCommand("SELECT status FROM courses WHERE id=$1 FOR SHARE",conn)){Add(course,c.CourseId);if(await course.ExecuteScalarAsync(ct) as string=="archived")Fail(409,"封存課程不能繼續作答。");}
-        var attempt=await ReadAttempt(conn,id,ct);if(attempt.SubmittedAt!=null)Fail(409,"已提交的案例作答不可改寫。");return(c,attempt);
+        var attempt=await ReadAttempt(conn,id,ct);if(attempt.SubmittedAt!=null)Fail(409,"已提交的個案作答不可改寫。");return(c,attempt);
     }
     public async Task<StudioAttempt> Save(Guid id,Guid actor,StudioSaveInput input,CancellationToken ct)
     {

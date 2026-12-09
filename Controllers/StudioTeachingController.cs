@@ -77,7 +77,7 @@ public sealed class StudioTeachingController(NpgsqlDataSource source,StudioWorkf
     [HttpPost("courses/{course:guid}/export")]
     public Task<IActionResult> Export(Guid course,CancellationToken ct)=>Run(async()=>{
         await using var conn=await source.OpenConnectionAsync(ct);await using var tx=await conn.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead,ct);var records=await Records(conn,course,null,ct);
-        var csv=new StringBuilder("學號,姓名,案例,案例版本,階段,提交時間,正式作答,AI文字回饋\r\n");
+        var csv=new StringBuilder("學號,姓名,個案,個案版本,階段,提交時間,正式作答,AI 回饋\r\n");
         foreach(var record in records)foreach(var a in record.Attempt.Answers){var f=record.Attempt.Feedback.FirstOrDefault(x=>x.AnswerVersionId==a.Id && x.Status=="completed");csv.AppendLine(string.Join(",",new[]{record.Number,record.Name,record.Case.Title,record.Case.VersionNo.ToString(),a.Stage,record.Attempt.SubmittedAt?.ToString("O"),a.Text,f?.Content==null?"":System.Text.Json.JsonSerializer.Serialize(f.Content,StudioFeedbackContract.Json)}.Select(CsvCell)));}
         await tx.CommitAsync(ct);await StudioWorkflow.Audit(conn,Actor,course,"studio.export.downloaded",ct);return File(Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv.ToString())).ToArray(),"text/csv; charset=utf-8","case-learning.csv");
     });

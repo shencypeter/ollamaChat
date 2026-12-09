@@ -1,3 +1,127 @@
+## 2026-12-03 Excel 併入測驗與一般作業（現行）
+
+既有全班／個別學習歷程 Excel 擴為七表，新增同課程、同批匯出學生的「測驗紀錄」「一般作業紀錄」。一般評量範圍不受個案 assignmentId 限制，但名單沿原查詢；原五表統計、入口與 API 保持。線上正式快照逐版，PDF／獨立考試用可證實的目前紀錄，保存與公布分數分欄；不匯出全文或檔案。完整欄位、歷史限制及驗證見 [Excel 匯出文件](case-learning-excel-export.md)。
+
+## 2026-12-03 歷史與繳交分類數純文字（現行）
+
+CaseClassificationCoverageBadge 保留既有名稱與 span，外觀改為純紅字、透明背景、無內距／邊框／圓角，深色模式改用較亮紅字，尚未分析為中性文字。PhaseAnnotatedAnswer 階段標題與 CaseFormalPackages 正式階段頁籤共用此呈現，教師與學生一致。數量、零值／未分析區別、分類快照、百分比提示及非成績說明不改；不新增 API 或模型呼叫。本節取代這些位置先前的紅底白字樣式。
+
+## 2026-12-03 時間軸中性色與純紅字（現行）
+
+時間軸以局部樣式變數統一為中性色：階段標籤、標記框線、繳交／退回／完成圖示、圖例、選取背景與詳情連結均不使用階段或事件色。僅已分析的 AI 分類辨識數使用紅字；數字容器透明、無內距或圓角，不呈現 Badge，增減箭頭維持中性色，未知 — 顯示灰色。明暗主題皆適用。
+
+保留每份 Bot、44×36 標記、同日日期欄、列內上下留白與完整選取／捲動行為；分類數、前版增減規則及 API 不變。此項覆蓋下方既有時間軸色彩描述，不影響時間軸外的共用分類 Badge。
+
+## 2026-12-03 時間軸分類辨識數與箭頭（現行，外觀以上方最新修正為準）
+
+每個AI作答標記保留Bot與階段框，增加紅底白字的辨識數及↑／↓／→，例如6↑、4↓、4→。此數字為既有distinct有效分類數，不是成績；箭頭只比較同階段前一保存版本的數量，不代表學習進步／退步，也不把不同快照或模型視為等價評量。
+
+比較鍵為同scope的stage＋canonical number n−1；第一版或兩版任一沒有完成且有效的coverage時無箭頭，不跳過等待／失敗版。完成0保留0，未知—，完整狀態與比較說明在title／aria／選取詳情。原已刪除版本仍保存於時間軸，詳情明示。沒有新增模型資訊介面、百分比曲線或任何LLM請求。
+
+既有learning-history回應的Timeline加optional Attempts：messageId、stage、number、createdAt、status、trashedAt、coverage。LearningTimeline單批沿LearningHistoryRanks及ReadLearningCoverage計算全ABCD，不依目前分頁；與版本清單共用觀測時點及repeatable-read。前端用messageId保留選取，同時刻版本獨立；metadata缺漏／無效時回到原時間軸，不能以timestamp猜分數。原100桶／階段、最多400桶及AttemptTimes保留，日期欄與正式事件、固定大小及上下留白不改。
+
+## 2026-12-03 學習歷程 Excel 匯出（現行）
+
+教師全班統計與個別歷程新增「匯出 Excel」，共用 `GET /api/courses/{course}/case-analysis/learning-export`。全班依最後成功查詢的搜尋／狀態／繳交分組匯出所有分頁；個別以 studentId 匯出完整 ABCD。assignmentId 沿原精確範圍，NULL 不表示全部作業。
+
+沿共用 Statistics／History reader、版本排序、分類驗證及 formal package mapping，以 repeatable-read 取得一致快照。五張工作表包含總覽、分類涵蓋、逐版歷程、正式繳交／審閱及欄位說明。未知分類數留白、完成零辨識為0，缺快照明示系統預設分類。僅metadata，不輸出作答、AI回饋或教師評語全文、不新增LLM或Migration。
+
+後端驗證本課教師／作業／學生，生成後重新驗權並寫 counts-only `case_learning.exported` audit；學生、助教及學生視角不可用。前端避免重複，取消過期下載，匯出失權時清除既有資料。1,000學生／20,000版本／20,000事件超限明確拒絕，不截斷。日期固定Asia/Taipei原生Excel值，文字防公式注入。完整[欄位、來源、權限與驗證](case-learning-excel-export.md)；Linux容器實跑尚待具備環境後驗收。
+
+## 2026-12-03 時間軸反白與日期對齊（現行）
+
+後續追加：非空timeline-chart上方另留12px未反白區，使A列整列下移；內部行高與日期欄保持，無A–D的formal-only不增加此空間。
+
+CaseLearningTimeline的A–D列上下各12px留白，正常plot縮為54px以容納36px圖示、4px間距與14px日期，階段及右側總數欄沿列伸展。整組在78px列中垂直置中，不再上0／下24px；一般日期文字置中於同日圖示群。正式事件列、舊彙總range高度與超寬日期sticky可見性保持，無資料或查詢改動。
+
+## 2026-12-03 分類涵蓋率外觀與歷史頁籤（現行）
+
+CaseClassificationCoverageBadge已分析狀態使用紅底白字（#dc2626／#fff），title及aria-label增加目前既有identified／total的百分比，最多一位小數。零分母不換算，顯示百分比不適用；未分析維持中性色及原文字。沿span避免在正式階段按鈕內新增巢狀互動元素，計數、分類有效性、快照、師生權限與API均不改。涵蓋率說明仍指出不代表正確率或作業成績。
+
+CaseAnalysisChat工作頁籤「回饋」改「歷史」，nav aria-label改「作答與歷史」，學生導引同步；既有view key、識別名稱與AI回饋內容不變。
+
+## 2026-12-03 舊單階段繳交入口退役（現行）
+
+全班統計與個別歷程已移除「舊版正式繳交」按鈕、舊入口導引及legacy事件綁定；正式次數仍只計ABCD整份繳交。舊單階段寫入原已停用，此次不更改API／DB或資料。歷史動態的review／formal與舊write書籤沿原授權唯讀開啟，不失去歷史可讀性。「舊版／未指定作業」的NULL範圍與其中ABCD資料保持；入口退役不等於刪除該範圍。本節取代下方舊版繳交入口的設計。
+
+## 2026-12-03 日期欄與逐份作答（現行）
+
+時間軸依本地日期共用欄位，A–D 每份保存作答各有一個 Bot 與階段色外框；正式紀錄同日並排、按時間依序，各自可選取與連到原正式版本。左側文字改「繳交次數」，右側仍只計 submitted／resubmitted。重交紙飛機下標取實際 formalVersion，不計入審閱事件。
+
+日期欄預留足夠圖示寬度並調整相鄰日期間距，必要時把較早日期向左移；放寬嚴格線性比例而保留日期順序與跨列對齊。窄畫面僅一個共用橫捲區，標籤／總數固定；MM/DD 位於同日圖示下方，完整時間可在詳情查閱。ABCD 原地切換與模型 tooltip 保持。此節取代下方嚴格比例、碰撞時垂直分列及多份合框規則。
+
+既有 LearningHistory.timeline.buckets 每桶另帶 optional attemptTimes：由原 scoped query 的 array_agg(created_at ORDER BY created_at) 傳回真實時間並保留重複值。bucket 仍上限400，時間值大小為 O(作答數)，不再宣稱整個回應固定大小。前端使用實際時間建立獨立標記；不含完整明細的舊桶保持誠實彙總／起迄。沒有新查詢、Schema、Migration、LLM 或版本紀錄，教師授權與課程／作業／學生／practice 邊界不變。
+
+## 2026-12-03 事件回到共同比例時間軸（歷史，以上方最新要求為準）
+
+CaseLearningTimeline 正式事件依 timestamp 使用與 A–D 相同 domain／position／plot 寬度，維持逐筆且 key 為 event ID。以實際像素間距判斷碰撞並分至下方平行列，不位移 x、不合併；同時刻保留 API 順序。正式事件可獨立觀察 plot 寬度，只有事件而無作答時亦可正確排版。MM/DD、種類、紙飛機實際正式版次下標、詳情連結與右側正式繳交數保持。
+
+時間軸助教圖樣改為 Lucide Bot，原1／2／3以上呈現規則保持；不修改其他頁面的 TutorAvatar。本節取代先前等距、橫向捲動事件列，不改 API、資料庫或作業流程。
+
+## 2026-12-03 AI 助教圖示標記（現行）
+
+CaseLearningTimeline 的 A–D 作答標記沿用 TutorAvatar：count=1 一個圖示、count=2 兩個圖示，count>=3 一個圖示及數字；保留完整 accessible count、日期、詳情與右側總數。標記寬44px位於原52px間距與24px端點留白內。只改視覺，不改聚合、完成分析／版本定義、正式事件、API或資料庫。
+
+後續依使用者指示，正式事件列直接放在 A–D 下方、首末日期前，仍保持時間順序及逐筆橫列。submitted／resubmitted 共用紙飛機 Send，resubmitted 以既有 formalVersion>1 作為右下 subscript，不硬編版次、不改正式事件次數。圖例同步紙飛機₂；退回／完成保持原圖示。
+
+## 2026-12-03 正式事件取消合併（現行）
+
+正式事件改逐筆固定寬 block，依時間排序（同時刻保留 API 順序），每筆種類圖示／短標籤／MM/DD 與獨立選取。不再使用 cluster 或多筆事件圖例。正式事件列位於比例軸下方並標示依序，事件列內可橫捲；不將事件 block 的等距排列誤稱比例時間軸。A–D 聚合及日期／各列總數維持，正式繳交仍僅 submitted／resubmitted。
+
+選取 ID 在同值回應及 resize 保持，event-link slot 仍連向該筆正式版本；只有被選取事件的詳情出現。課程／作業／學生範圍、API 與權限不變。
+
+## 2026-12-03 時間軸日期與各列總數（現行）
+
+CaseLearningTimeline 每個標記下方顯示本地 MM/DD，同日單標籤、跨日群為兩行起迄；完整日期仍可查閱。各階段右欄總數取所有有效 buckets 的 count 合計，不受密集合併或階段分頁影響；事件右欄只加總 submitted／resubmitted 為正式繳交次數，審閱事件不算繳交。日期標籤、端點內距與右欄共用對齊及響應版面，不改 timeline／events API、資料庫或模型呼叫。
+
+## 2026-12-03 正式繳交事件整合時間軸（現行）
+
+個別學習歷程不再另列「正式繳交時間序列」，將既有 events 的 submitted／resubmitted／returned／accepted 以正式事件列加入 CaseLearningTimeline。種類有符號與文字圖例；相近事件合併後，選取可查看全部時間、版號、審閱者、評語。event-link slot 沿 CaseLearningHistory 既有 target 保留 course／assignment／student／package 的精確版本連結，無額外資料查詢或 LLM。
+
+顯示時間域為有效作答首末與正式事件日期的聯集，軸標活動開始／最後活動，擴展時保留作答首末說明；不把超出作答區間的評閱強行放到作答端點。僅正式事件也可呈現；空／同時刻不捏造差距。詳情有高度上限，密集群保留每筆且同時刻維持 API 順序；按穩定標記身分保存同值階段回應的選取，ABCD 捲動行為保持。後端 DTO／SQL／授權／正式次數定義均未改變。
+
+## 2026-12-03 個別學習歷程比例時間軸（現行）
+
+模型不再以長LLM／profile／prompt文字佔用清單，改共用LearningModelDetails資訊tooltip；hover／focus／tap可看既有metadata，Escape或離開可關閉，資料庫記錄不變。全班統計各階段版本旁同樣提供tooltip。
+
+LearningHistory回應新增timeline：firstAttemptAt、lastAttemptAt，以及buckets（stage、firstAttemptAt、lastAttemptAt、count）。單批僅讀本課／作業／學生非practice user-message的時間與stage，在原repeatable-read與教師授權前後檢查內彙總；完整範圍不受stage/page影響，最多100個共同時間區間／階段，空範圍null界線與空陣列。包含原版本數所涵蓋的等待／失敗／刪除紀錄，不重複算同一訊息重試。
+
+CaseLearningTimeline四列共用真實線性尺度；密集標記依可用寬度合併，保留筆數與實際起迄；點選／鍵盤操作顯示詳情。單點同時刻置中，空資料不捏造日期，活動時間不是成績。ABCD改本地selectedStage按鈕，不再讓URL stage重建父元件；保留摘要與圖，只局部清單載入，必要min-height防止短列表使viewport被壓回，不在非同步完成後強制捲動。跨scope／權限錯誤清除資料，快切忽略過期結果，深連結版本ID不帶到其他stage；原版本連結與Diff仍精確。
+
+## 2026-12-03 學習歷程按正式繳交分組（現行）
+
+全班統計新增「已繳交作業／尚未繳交作業」名單切換及全班人數，預設已交。以目前課程＋作業正式ABCD package次數判斷：至少一次含已退回均屬已交；只有草稿／AI分析或其他作業繳交仍屬本作業未交。NULL範圍保持原ABCD語意，舊單階段入口不變。
+
+沿原learning-statistics端點，status新增hasSubmission，在SQL分頁前篩submission_count>0；missing與其他狀態、原summary與資料結構保持。UI將原handed摘要改名「目前已繳交」（待審閱＋完成），說明與已交組的差異。組人數為全班，表格頁尾為搜尋／狀態後總數；切組reset頁碼及狀態，保留搜尋，scope或帳號改變重置分組。原教師權限、過期回應保護及個別學習歷程連結不變，不排名、不新增LLM／Migration。
+
+## 2026-12-02 同課多作業學習歷程（現行）
+
+使用者已確認同課需區分多份個案作業，並明確改採現有 Npgsql／SQL。沿用既有 individual assignments，049 為 case sessions/packages 增加可空 assignment_id 與同課複合 FK、範圍唯一性及來源／版本／審閱約束；不新增重複作業或歷程資料表。既有 NULL 記錄保留「舊版／未指定作業」，不自動指派；課內作業選單以既有作業管理建立的項目為來源。學生僅可在已發布且開放期限內作答；歷史可讀，教師仍可審閱截止作業。
+
+所有原有作答、讀取、重試、修改來源、刪除／還原、ABCD 繳交、審閱／評語暫存與 Dashboard 待辦，均以課程＋作業隔離。URL assignment、API assignmentId；省略明確表示舊 NULL 範圍，非法或外課 ID 不回退；課程級提示詞／分類設定仍共用。切換作業保留既有未送作答／未暫存評語確認。原 identifier／route 不更名，新增唯讀查詢端點。
+
+課內教師的「學習歷程」加入全班統計與個別學生歷程；助教與學生／學生視角不能讀取教師草稿統計。全班以現有 active student 課程成員統計；已繳交＝待審閱＋已完成，摘要有重疊且畫面明示。正式次數每份 ABCD package 計一次，退回僅計已發布 returned 事件；私人暫存評語、未送輸入與 AI 重試都不算正式繳交。NULL 範圍的舊單階段正式記錄與 ABCD 不混算，畫面說明並提供原「舊版正式繳交」入口。
+
+學生列提供姓名／學號、狀態、正式／退回次數、ABCD 與總版本數、完成分析與未正式繳交版本數、最近有效分類涵蓋率、最後更新及個別歷程連結。版本數包含等待、失敗及已刪除紀錄，同一訊息重試不增加版本；最近有效分析指最近完成且未刪除的版本，可能不是最新作答。最後更新彙整作答、正式事件及既有刪除／還原 audit；兩種整理 audit 使用同次應用程式時間，避免 DB 與主機時鐘差使還原後時間倒退，不改 session 閒置語意。
+
+個別歷程顯示初交→完成／退回→重交等正式事件，排除私人評語與舊 comment；ABCD 版本沿既有 canonical 建立順序與編號，保存模型／profile／規則與提示版本有紀錄才顯示。parent 及相同原文比對只描述內容修改或再次分析，不把換模型誤認為修改；缺少模型紀錄不猜測。版本原文／AI 回饋連結使用精確 UUID（包含已刪除），缺失不替換成最新；Diff 點選才讀同課／作業／學生／階段兩個版本，沿用原 Diff 元件。
+
+分類數沿原快照、原文位置與有效分類驗證計 distinct；動態分母不寫死，零結果與未完成分析分開，零分母百分比顯示不適用。無快照沿既有 API 初始分類 fallback，顯式空快照不回退。兩頁均明示涵蓋率僅供觀察，不代表正確率、成績或學習進步／退步，不排名、不重新呼叫 LLM。
+
+查詢以固定批次與分頁聚合；全班最多讀本頁每人四筆分析快照計數，不逐人／逐版本查詢。回應後再次核對教師權限；前端撤權／scope 變動／pagehide 清除資料，忽略晚到結果，BFcache 恢復重新授權。
+
+## 2026-12-02 版本分類辨識涵蓋率
+
+各版本階段標題及正式繳交 ABCD 頁籤使用共用 CaseClassificationCoverageBadge，顯示原文驗證後的 distinct 有效分類數／該版本階段有效分類總數。沿用 ruleSnapshot 及既有 config fallback，空快照不回退；有效分類與 CaseClassificationRules.Enabled 一致，排除停用／停用或缺少父碼的子碼及 A2c/B2c。不補計父分類、不依 UI 選取、不新增推論或 API。
+
+版本沒有完整同輪 assistant 時顯示「尚未分析」，完成且空結果為 0/N，零分母為 0/0。師生版本／歷史正式快照採相同元件，固定提示此數值是 AI 分類辨識涵蓋率，不代表正確率或作業成績。既有 StudioFeedback 僅在完成且 answerVersionId 相符的已保存版本顯示已分析數字。
+
+## 2026-12-02 教師安全效能與 Omni 固定分句（現行）
+
+一般課內教師／助教可在成功及失敗回覆查看效能／實際模型；失敗診斷新增可選 modelName、performanceMetrics，沿 RequestMetrics 的 AvailableFields 表達缺值。controller 在失敗後重新核對課內角色，學生、學生視角與撤權者不取得診斷；requestInspection 保持原工程授權。當次失敗數據不持久化、不回填歷史，未完成正式回覆仍不發布。
+
+Omni 的 UseFixedCaseAnnotationSlots 啟用短作答分句固定欄位，適用 ABCD；codes 可空、原文引用／位置及全欄驗證保持，無法安全分句沿原 fallback。其他模型與 Raw 不受影響，沒有 DB／Migration 或輸出額度變更。
+
 ## 2026-12-01 補正：決定前的舊評語也只供教師回填（現行）
 
 依使用者再次確認，接受／退回前的教師評語僅為可覆寫的暫存，不可出現在學生API或訊息歷史。唯讀盤點實際DB發現2筆submitted作業仍有舊機制的comment紀錄（只查數量，未輸出文字），因此補強舊資料讀取，而不只保護新私人草稿。

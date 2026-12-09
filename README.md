@@ -1,3 +1,9 @@
+> 2026-12-03 課程成績原「匯出篩選成績 CSV」改為直接下載真正 Excel，保留目前篩選欄位、全部學生及全課程總分，學號保留前導零。詳見[課程成績匯出](docs/gradebook.md)。
+
+> 2026-12-03 教師學習歷程 Excel 匯出：全班依已套用篩選匯出全部分頁，個別匯出完整 ABCD 保存版本；同一份檔案另含同課、同批學生的測驗與一般作業紀錄，共七張繁體中文工作表。沿現有保存紀錄，不含作答／AI 回饋全文。入口、欄位、權限、限制及驗證見[Excel 匯出說明](docs/case-learning-excel-export.md)。
+
+> 2026-12-02 Docker／Linux 部署準備：已補多階段Dockerfile、Compose、runtime secrets、健康檢查、跨平台Migration及備份還原說明。**未執行正式部署；本機沒有Docker，容器實跑尚待Linux驗收；.NET8升級為正式上線前事項。** 詳[部署與維運手冊](docs/docker-deployment.md)。
+
 > 2026-11-30 最新：教師可按課程、模型及ABCD階段編輯完整教學／分類提示詞，儲存直接生效。需047模型提示詞／原模型識別遷移（本機7173已套用），原歷史及模型profile保持。[操作及API規格](docs/case-analysis-chat.md)。
 
 > 2026-11-30 後續更正：教師AI試用保留ABCD／AI對話與選模；課內教學規則儲存後直接套用學生後續分析。Raw恢復本課教師／助教，詳細工程診斷仍限管理員工程模式；模型profile及歷史保持。詳[現行說明](docs/case-analysis-chat.md)。

@@ -2,13 +2,21 @@
 import {computed,onMounted,onBeforeUnmount,ref,watch} from 'vue'
 import {onBeforeRouteLeave,onBeforeRouteUpdate} from 'vue-router'
 import {api} from '../api'
+import {auth} from '../composables/auth'
 import {experience} from '../composables/experience'
 import {filterGradeItems,formatGrade as percent,gradeCategories as categories,gradeItems,gradeSummary,scoreStatus} from '../utils/gradebookView'
 const props=defineProps({course:Object})
 const practice=computed(()=>props.course.canPractice && experience.student)
-const base=`/courses/${props.course.id}/gradebook`
+const base=computed(()=>`/courses/${props.course.id}/gradebook`)
 const data=ref(null),curriculum=ref(null),unitError=ref(''),error=ref(''),notice=ref(''),busy=ref(false),selected=ref(''),drafts=ref({}),draftVersions=ref({}),form=ref(null)
 const view=ref('overview'),unitFilter=ref(''),typeFilter=ref(''),activityFilter=ref('')
+const exporting=ref(false),exportError=ref('')
+let scopeGeneration=0,loadGeneration=0,exportGeneration=0,loadController,exportController,destroyed=false
+const pendingUrls=new Map()
+function releaseDownload(url){const timer=pendingUrls.get(url);if(timer)clearTimeout(timer);pendingUrls.delete(url);URL.revokeObjectURL(url)}
+function cancelExport(){exportGeneration++;exportController?.abort();exporting.value=false;exportError.value='';for(const url of pendingUrls.keys())releaseDownload(url)}
+function cancelLoad(){loadGeneration++;loadController?.abort()}
+function clearLoaded(){data.value=null;curriculum.value=null;unitError.value='';selected.value='';drafts.value={};draftVersions.value={};form.value=null}
 const rows=computed(()=>gradeItems(data.value?.items||[],curriculum.value))
 const activityOptions=computed(()=>filterGradeItems(rows.value,{unit:unitFilter.value,type:typeFilter.value}))
 const filtered=computed(()=>filterGradeItems(activityOptions.value,{activity:activityFilter.value}))
@@ -31,39 +39,57 @@ function entry(studentId){return scoreFor(selected.value,studentId)}
 function value(studentId){return studentId in drafts.value?drafts.value[studentId]:entry(studentId)?.score??''}
 function editScore(studentId,text){const old=entry(studentId)?.score;const next=text===''?'':Number(text);if(next===(old??'')){delete drafts.value[studentId];delete draftVersions.value[studentId]}else{if(!(studentId in drafts.value))draftVersions.value[studentId]=entry(studentId)?.version??0;drafts.value[studentId]=next}}
 async function load(){
- const results=await Promise.allSettled([api(base),api(`/courses/${props.course.id}/curriculum`)])
- if(results[0].status==='rejected')throw results[0].reason
+ cancelExport();cancelLoad();const generation=loadGeneration
+ loadController=new AbortController();const options={signal:loadController.signal}
+ const results=await Promise.allSettled([api(base.value,options),api(`/courses/${props.course.id}/curriculum`,options)])
+ if(destroyed||generation!==loadGeneration)return
+ if(results[0].status==='rejected'){if([401,403,404].includes(results[0].reason?.status))clearLoaded();throw results[0].reason}
  data.value=results[0].value
  curriculum.value=results[1].status==='fulfilled'?results[1].value:null
  unitError.value=results[1].status==='rejected'?'單元資料載入失敗，仍可查看成績；請重新載入以使用完整單元篩選。':''
  if(!data.value.items.some(x=>x.id===selected.value))selected.value=data.value.items[0]?.id || ''
 }
-async function run(action){busy.value=true;error.value='';notice.value='';try{await action()}catch(e){error.value=e.message}finally{busy.value=false}}
+async function run(action){const generation=scopeGeneration;busy.value=true;error.value='';notice.value='';try{await action()}catch(e){if(!destroyed&&generation===scopeGeneration&&e.name!=='AbortError')error.value=e.message}finally{if(!destroyed&&generation===scopeGeneration)busy.value=false}}
 function choose(event){if(Object.keys(drafts.value).length && !confirm('此項目有尚未儲存的得分，確定放棄並切換？')){event.target.value=selected.value;return}drafts.value={};draftVersions.value={};selected.value=event.target.value}
 function edit(item=null){if(item?.sourceAssignmentId||item?.sourceReportId)return;if(form.value && !confirm('確定放棄目前項目編輯？'))return;form.value=item?{id:item.id,title:item.title,category:item.category,maxScore:item.maxScore,expectedVersion:item.version,...(item.scheduledAt?{scheduledAt:item.scheduledAt}:{})}:{title:'',category:'offline_assignment',maxScore:100}}
-async function saveItem(){await run(async()=>{await api(`${base}/items${form.value.id?'/'+form.value.id:''}`,{method:form.value.id?'PUT':'POST',body:form.value});form.value=null;await load();notice.value='評分項目已儲存，等比平均已重新計算。'})}
-async function saveScore(student,publish=false){await run(async()=>{const score=value(student.id);await api(`${base}/items/${selected.value}/score`,{method:'PUT',body:{publish,studentId:student.id,score:score===''?null:score,expectedVersion:draftVersions.value[student.id]??entry(student.id)?.version??0}});delete drafts.value[student.id];delete draftVersions.value[student.id];await load();notice.value='得分已儲存，平均分數已更新。'})}
+async function saveItem(){await run(async()=>{await api(`${base.value}/items${form.value.id?'/'+form.value.id:''}`,{method:form.value.id?'PUT':'POST',body:form.value});form.value=null;await load();notice.value='評分項目已儲存，等比平均已重新計算。'})}
+async function saveScore(student,publish=false){await run(async()=>{const score=value(student.id);await api(`${base.value}/items/${selected.value}/score`,{method:'PUT',body:{publish,studentId:student.id,score:score===''?null:score,expectedVersion:draftVersions.value[student.id]??entry(student.id)?.version??0}});delete drafts.value[student.id];delete draftVersions.value[student.id];await load();notice.value='得分已儲存，平均分數已更新。'})}
 const adjustment=ref(0),adjustStudent=ref('')
-function adjust(){return run(async()=>{await api(base+'/adjustment',{method:'PUT',body:{studentId:adjustStudent.value||null,adjustment:adjustment.value}});await load()})}
-function publish(){if(confirm('公布所有在課學生的課程總成績？總分採已公布項目與調分。'))return run(async()=>{await api(base+'/publish-finals',{method:'POST'});await load()})}
+function adjust(){return run(async()=>{await api(base.value+'/adjustment',{method:'PUT',body:{studentId:adjustStudent.value||null,adjustment:adjustment.value}});await load()})}
+function publish(){if(confirm('公布所有在課學生的課程總成績？總分採已公布項目與調分。'))return run(async()=>{await api(base.value+'/publish-finals',{method:'POST'});await load()})}
 function finalFor(id){return data.value.finals?.find(f=>f.studentId===id)}
 function estimated(student){const avg=data.value.averages.find(a=>a.studentId===student.id)?.average;return avg==null?'—':(avg+data.value.classAdjustment+(finalFor(student.id)?.adjustment||0)).toFixed(2)}
 function activityUrl(row){if(row.sourceReportId)return `/courses/${props.course.id}/reports/${row.sourceReportId}`;if(!row.sourceAssignmentId)return null;const activity=curriculum.value?.activities?.find(activity=>activity.id===row.sourceAssignmentId&&['quiz','assignment'].includes(activity.kind));return `/courses/${props.course.id}/${activity?.kind==='quiz'?'quizzes':'assignments'}/${row.sourceAssignmentId}`}
-function exportGrades(){
- if(!data.value?.staff)return
- const header=['學號','姓名',...filtered.value.flatMap(item=>[`${item.title}（滿分 ${item.maxScore}）`,'公布狀態']),'個人調分','暫算總分','已公布總分']
- const records=data.value.students.map(student=>[student.studentNumber||'',student.displayName,...filtered.value.flatMap(item=>{const score=scoreFor(item.id,student.id);return [score?.score??'',scoreStatus(score,true)]}),finalFor(student.id)?.adjustment||0,estimated(student),finalFor(student.id)?.publishedTotal??''])
- const cell=value=>'"'+String(value).replace(/^[=+@\-]/,"'$&").replaceAll('"','""')+'"'
- const blob=new Blob(['\ufeff'+[header,...records].map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})
- const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='course-grades.csv';link.click();URL.revokeObjectURL(url)
+async function exportGrades(){
+ if(!data.value?.staff||busy.value||exporting.value||experience.student)return
+ const generation=++exportGeneration;exportController=new AbortController();exporting.value=true;exportError.value=''
+ try{
+  const result=await api(`${base.value}/export`,{method:'POST',body:{itemIds:filtered.value.map(item=>item.id)},download:true,downloadMetadata:true,signal:exportController.signal})
+  if(destroyed||generation!==exportGeneration||experience.student||!data.value?.staff)return
+  if(!(result?.blob instanceof Blob)||!result.blob.size||result.blob.type.split(';')[0]!=='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')throw new Error('未取得有效的 Excel 報表，請重新匯出。')
+  const url=URL.createObjectURL(result.blob),link=document.createElement('a')
+  link.href=url;link.download=result.fileName||'course-grades.xlsx';document.body.append(link)
+  try{link.click()}finally{link.remove();pendingUrls.set(url,setTimeout(()=>releaseDownload(url),1000))}
+ }catch(e){
+  if(!destroyed&&generation===exportGeneration&&e.name!=='AbortError'){
+   if([401,403,404].includes(e.status)){cancelLoad();clearLoaded()}
+   exportError.value=e.message||'Excel 匯出失敗，請稍後再試。'
+  }
+ }finally{if(generation===exportGeneration)exporting.value=false}
 }
+watch([unitFilter,typeFilter,activityFilter],cancelExport,{flush:'sync'})
+watch(()=>[props.course.id,auth.user?.id,experience.student,props.course.canPractice],()=>{
+ scopeGeneration++;cancelLoad();cancelExport();clearLoaded();error.value='';notice.value='';busy.value=false
+ unitFilter.value='';typeFilter.value='';activityFilter.value=''
+ if(!practice.value&&auth.user)run(load)
+},{flush:'sync'})
 function guard(){return !dirty.value || confirm('評分管理有尚未儲存的修改，確定離開？')}
 onBeforeRouteLeave(guard)
 onBeforeRouteUpdate((to,from)=>to.fullPath===from.fullPath || guard())
 function unload(event){if(dirty.value){event.preventDefault();event.returnValue=''}}
 window.addEventListener('beforeunload',unload)
-onBeforeUnmount(()=>window.removeEventListener('beforeunload',unload))
-onMounted(()=>{if(!practice.value)run(load)})
+onBeforeUnmount(()=>{destroyed=true;cancelLoad();cancelExport();window.removeEventListener('beforeunload',unload);window.removeEventListener('pagehide',cancelExport)})
+onMounted(()=>{window.addEventListener('pagehide',cancelExport);if(!practice.value)run(load)})
 </script>
 
 <template>
@@ -71,9 +97,10 @@ onMounted(()=>{if(!practice.value)run(load)})
  <section v-else class="surface form-surface gradebook-panel">
   <div class="section-title"><div><h2>{{data?.staff?'課程成績':'我的成績'}}</h2><p class="muted">{{data?.staff?'以評量為列、學生為欄比較全班成績，再依單元與活動篩選。':'查看自己的已公布成績，依單元與類型篩選。'}}</p></div><button class="button secondary" :disabled="busy||dirty" @click="run(load)">重新載入</button></div>
   <p v-if="error" class="error-box" role="alert">{{error}}</p><p v-if="notice" class="success-box" role="status">{{notice}}</p><p v-if="unitError" class="submission-notice" role="status">{{unitError}}</p><p v-if="busy&&!data" role="status">成績載入中…</p>
+  <p v-if="exportError" data-grade-export-error class="error-box" role="alert">{{exportError}}</p><p v-if="exporting" data-grade-export-status role="status">正在產生 Excel，請稍候…</p>
   <template v-if="data">
    <div class="gradebook-summary"><div v-if="data.staff"><span>全班等比平均（百分制）</span><strong>{{percent(data.classAverage)}}</strong><small>{{data.gradedStudentCount}} 位同學已有得分 · 全課程，不受篩選影響</small></div><div v-else><span>已公布課程總成績</span><strong>{{data.finals?.[0]?.publishedTotal==null?'尚未公布':percent(data.finals[0].publishedTotal)}}</strong></div><div><span>評分項目</span><strong>{{data.items.length}} 項</strong><small>{{filtered.length}} 項符合目前篩選</small></div></div>
-   <div class="grade-toolbar"><div v-if="data.staff" class="grade-view-switch" role="group" aria-label="成績檢視"><button data-view="overview" class="button secondary" :class="{active:view==='overview'}" :aria-pressed="view==='overview'" @click="view='overview'">成績總覽</button><button data-view="details" class="button secondary" :class="{active:view==='details'}" :aria-pressed="view==='details'" @click="view='details'">成績明細</button></div><button v-if="data.staff" class="button secondary" :disabled="busy" @click="exportGrades">匯出篩選成績 CSV</button></div>
+   <div class="grade-toolbar"><div v-if="data.staff" class="grade-view-switch" role="group" aria-label="成績檢視"><button data-view="overview" class="button secondary" :class="{active:view==='overview'}" :aria-pressed="view==='overview'" @click="view='overview'">成績總覽</button><button data-view="details" class="button secondary" :class="{active:view==='details'}" :aria-pressed="view==='details'" @click="view='details'">成績明細</button></div><button v-if="data.staff" data-grade-export class="button secondary" :disabled="busy||exporting" :aria-busy="exporting" @click="exportGrades">{{exporting?'匯出中…':'匯出篩選成績 Excel'}}</button></div>
    <div class="grade-filters"><label>單元<select v-model="unitFilter" aria-label="成績單元"><option value="">全部單元／課程</option><option v-for="unit in curriculum?.units||[]" :key="unit.id" :value="unit.id">{{unit.name}}</option><option v-if="rows.some(row=>row.unitKey==='unassigned')" value="unassigned">未歸類</option><option v-if="rows.some(row=>row.unitKey==='course')" value="course">課程層級</option><option v-if="rows.some(row=>row.unitKey==='unknown')" value="unknown">單元資料未取得</option></select></label><label>類型<select v-model="typeFilter" aria-label="成績類型"><option value="">全部類型</option><option v-for="(label,key) in categories" :key="key" :value="key">{{label}}</option></select></label><label v-if="data.staff">活動<select v-model="activityFilter" aria-label="成績活動"><option value="">全部活動</option><option v-for="row in activityOptions" :key="row.id" :value="row.id">{{row.title}}</option></select></label></div>
    <template v-if="data.staff">
     <div v-if="view==='overview'" class="grade-matrix">

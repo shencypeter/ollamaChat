@@ -9,7 +9,7 @@ public static class FormativePrompt
     public static IReadOnlyList<OllamaMessage> Build(AssignmentDetail assignment,AssignmentQuestion question,Guid revision,string answer)
     {
         if(!AnalysisStageCatalog.TryParse(question.StageCode,out var stage)||stage==AnalysisStage.GeneralChat)
-            throw new AssignmentWorkflowException(400,"此題尚未設定案例分析階段，暫不提供 AI 回饋。");
+            throw new AssignmentWorkflowException(400,"此題尚未設定個案分析階段，暫不提供 AI 回饋。");
         var input=JsonNode.Parse(AssessmentContract.BuildInput(answer,null,assignment.Instructions))!.AsObject();
         input["assignmentContext"]=JsonSerializer.SerializeToNode(new{assignmentId=assignment.Id,questionId=question.Id,
             questionText=question.PromptText,stage=question.StageCode,answerRevisionId=revision},AssessmentContract.JsonOptions);
