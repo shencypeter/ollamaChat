@@ -1,0 +1,349 @@
+{
+  "document": "雛形驗證報告書 V0.6",
+  "method": "Word 更新原生目錄後匯出 PDF，以 Poppler 110 dpi 產生全頁 PNG；以 view_image 逐張查看全部 25 張 910×1287 圖像，核對字形、表格、圖說及頁首頁尾，另將 PDF 目錄與各頁正文標題逐項核對。",
+  "physical_pages": 25,
+  "printed_body_pages": 21,
+  "full_page_images_reviewed": 25,
+  "render_pdf": "render-v2/report.pdf",
+  "pdf_sha256": "9b1f2e5ceaa74bbb01da58e6620c6e1e673db3c8792f33319b254535135bfd29",
+  "toc_entries_verified": 39,
+  "toc": [
+    {
+      "heading": "1 驗證目的與交付範圍",
+      "printed_page": 1
+    },
+    {
+      "heading": "1.1 目的與範圍依據",
+      "printed_page": 1
+    },
+    {
+      "heading": "1.2 結果標記",
+      "printed_page": 1
+    },
+    {
+      "heading": "2 測試環境與方法",
+      "printed_page": 2
+    },
+    {
+      "heading": "2.1 環境與資料",
+      "printed_page": 2
+    },
+    {
+      "heading": "2.2 方法與判讀界線",
+      "printed_page": 2
+    },
+    {
+      "heading": "3 系統功能測試結果",
+      "printed_page": 3
+    },
+    {
+      "heading": "3.1 本次執行摘要",
+      "printed_page": 3
+    },
+    {
+      "heading": "3.2 帳號、角色與課程",
+      "printed_page": 3
+    },
+    {
+      "heading": "3.3 作答、交件與評閱",
+      "printed_page": 3
+    },
+    {
+      "heading": "3.4 評量、成績與匯出",
+      "printed_page": 3
+    },
+    {
+      "heading": "4 PostgreSQL資料驗證",
+      "printed_page": 4
+    },
+    {
+      "heading": "4.1 隔離執行與結果",
+      "printed_page": 4
+    },
+    {
+      "heading": "4.2 本次未涵蓋事項",
+      "printed_page": 4
+    },
+    {
+      "heading": "5 AI教學回饋驗證",
+      "printed_page": 5
+    },
+    {
+      "heading": "5.1 教學目的與合成輸入",
+      "printed_page": 5
+    },
+    {
+      "heading": "5.2 真實模型執行結果",
+      "printed_page": 6
+    },
+    {
+      "heading": "5.3 模型呼叫重測",
+      "printed_page": 7
+    },
+    {
+      "heading": "5.4 實際回饋與內容判讀",
+      "printed_page": 8
+    },
+    {
+      "heading": "6 類別計數與教學統計",
+      "printed_page": 9
+    },
+    {
+      "heading": "6.1 計數規則",
+      "printed_page": 9
+    },
+    {
+      "heading": "6.2 本次真實模型分類統計",
+      "printed_page": 9
+    },
+    {
+      "heading": "6.3 教師使用方式",
+      "printed_page": 10
+    },
+    {
+      "heading": "7 操作畫面驗證",
+      "printed_page": 11
+    },
+    {
+      "heading": "7.1 分類清單、移入高亮與編輯",
+      "printed_page": 11
+    },
+    {
+      "heading": "7.2 教師編輯與教學統計",
+      "printed_page": 13
+    },
+    {
+      "heading": "8 需求與驗證對照",
+      "printed_page": 15
+    },
+    {
+      "heading": "8.1 帳號與權限",
+      "printed_page": 15
+    },
+    {
+      "heading": "8.2 課程與教材",
+      "printed_page": 15
+    },
+    {
+      "heading": "8.3 AI案例分析",
+      "printed_page": 16
+    },
+    {
+      "heading": "8.4 交件、評閱及歷程",
+      "printed_page": 17
+    },
+    {
+      "heading": "8.5 評量與成績",
+      "printed_page": 18
+    },
+    {
+      "heading": "8.6 技術與維運",
+      "printed_page": 18
+    },
+    {
+      "heading": "9 問題處理與完成條件",
+      "printed_page": 20
+    },
+    {
+      "heading": "9.1 本次發現與處理狀態",
+      "printed_page": 20
+    },
+    {
+      "heading": "9.2 完成交付前應滿足的條件",
+      "printed_page": 20
+    },
+    {
+      "heading": "10 結論與證據索引",
+      "printed_page": 21
+    },
+    {
+      "heading": "10.1 本次結論",
+      "printed_page": 21
+    },
+    {
+      "heading": "10.2 證據索引",
+      "printed_page": 21
+    }
+  ],
+  "header_pixel_band_identical_after_cover": true,
+  "open_layout_findings": [],
+  "changes": "第3章縮短正文行距、微調第3、9章表後間隔，原第8及26頁多餘尾頁已消除。第5.3節分列八則整輪重測與一則單例診斷，保留相同原始結果並說明 180 秒逾時。",
+  "reviewer": "AI 文件版面檢查；正式人工內容審查及使用者驗收待執行。",
+  "pages": [
+    {
+      "physical_page": 1,
+      "printed_page": null,
+      "full_page_image": "render-v2/page-01.png",
+      "result": "pass",
+      "observation": "封面名稱、版次及日期完整。"
+    },
+    {
+      "physical_page": 2,
+      "printed_page": null,
+      "full_page_image": "render-v2/page-02.png",
+      "result": "pass",
+      "observation": "版本、摘要及配套文件表各自完整。"
+    },
+    {
+      "physical_page": 3,
+      "printed_page": null,
+      "full_page_image": "render-v2/page-03.png",
+      "result": "pass",
+      "observation": "目錄首段至 8.3，點線與頁碼清楚。"
+    },
+    {
+      "physical_page": 4,
+      "printed_page": null,
+      "full_page_image": "render-v2/page-04.png",
+      "result": "pass",
+      "observation": "目錄續至 10.2 結尾。"
+    },
+    {
+      "physical_page": 5,
+      "printed_page": 1,
+      "full_page_image": "render-v2/page-05.png",
+      "result": "pass",
+      "observation": "範圍 43、3、3、2 與結果標記同頁。"
+    },
+    {
+      "physical_page": 6,
+      "printed_page": 2,
+      "full_page_image": "render-v2/page-06.png",
+      "result": "pass",
+      "observation": "環境、方法及 HTTP 補驗界線完整。"
+    },
+    {
+      "physical_page": 7,
+      "printed_page": 3,
+      "full_page_image": "render-v2/page-07.png",
+      "result": "pass",
+      "observation": "六列結果及 3.2–3.4 同頁；原三行尾頁已消除。"
+    },
+    {
+      "physical_page": 8,
+      "printed_page": 4,
+      "full_page_image": "render-v2/page-08.png",
+      "result": "pass",
+      "observation": "資料驗證五面向與部署限制清楚。"
+    },
+    {
+      "physical_page": 9,
+      "printed_page": 5,
+      "full_page_image": "render-v2/page-09.png",
+      "result": "pass",
+      "observation": "四則合成案例與各自驗證目的完整。"
+    },
+    {
+      "physical_page": 10,
+      "printed_page": 6,
+      "full_page_image": "render-v2/page-10.png",
+      "result": "pass",
+      "observation": "初輪十六筆結果及 9/7 小結完整。"
+    },
+    {
+      "physical_page": 11,
+      "printed_page": 7,
+      "full_page_image": "render-v2/page-11.png",
+      "result": "pass",
+      "observation": "九列重測以八筆整輪及一筆單例區分，7/8 通過與 Llama3.1 B 180 秒逾時清楚。"
+    },
+    {
+      "physical_page": 12,
+      "printed_page": 8,
+      "full_page_image": "render-v2/page-12.png",
+      "result": "pass",
+      "observation": "四段摘錄與教學判讀均有對應。"
+    },
+    {
+      "physical_page": 13,
+      "printed_page": 9,
+      "full_page_image": "render-v2/page-13.png",
+      "result": "pass",
+      "observation": "計算規則與九列有效代碼表完整。"
+    },
+    {
+      "physical_page": 14,
+      "printed_page": 10,
+      "full_page_image": "render-v2/page-14.png",
+      "result": "pass",
+      "observation": "表後說明載明分母與失敗案例處理；另有 6.3 教師使用方式，章尾留白。"
+    },
+    {
+      "physical_page": 15,
+      "printed_page": 11,
+      "full_page_image": "render-v2/page-15.png",
+      "result": "pass",
+      "observation": "圖 7-1 四個分類欄與 B 欄最末項可見，圖說同頁。"
+    },
+    {
+      "physical_page": 16,
+      "printed_page": 12,
+      "full_page_image": "render-v2/page-16.png",
+      "result": "pass",
+      "observation": "圖 7-2 原文底線與 hover 提示均完整。"
+    },
+    {
+      "physical_page": 17,
+      "printed_page": 13,
+      "full_page_image": "render-v2/page-17.png",
+      "result": "pass",
+      "observation": "圖 7-3 B1c 設定及取消、儲存按鈕完整。"
+    },
+    {
+      "physical_page": 18,
+      "printed_page": 14,
+      "full_page_image": "render-v2/page-18.png",
+      "result": "pass",
+      "observation": "圖 7-4 包含班級狀態、篩選、結果列，解讀與圖說同頁。"
+    },
+    {
+      "physical_page": 19,
+      "printed_page": 15,
+      "full_page_image": "render-v2/page-19.png",
+      "result": "pass",
+      "observation": "AUTH-01–08、COURSE-01 完整；8.2 帶首筆資料。"
+    },
+    {
+      "physical_page": 20,
+      "printed_page": 16,
+      "full_page_image": "render-v2/page-20.png",
+      "result": "pass",
+      "observation": "COURSE-02–10 續表有欄名；AI-01–04 完整。"
+    },
+    {
+      "physical_page": 21,
+      "printed_page": 17,
+      "full_page_image": "render-v2/page-21.png",
+      "result": "pass",
+      "observation": "AI-05–08 續表與 CASE-01–08 均可讀。"
+    },
+    {
+      "physical_page": 22,
+      "printed_page": 18,
+      "full_page_image": "render-v2/page-22.png",
+      "result": "pass",
+      "observation": "ASSESS-01–09 與 OPS-01–03 完整。"
+    },
+    {
+      "physical_page": 23,
+      "printed_page": 19,
+      "full_page_image": "render-v2/page-23.png",
+      "result": "pass",
+      "observation": "OPS-04–08 跨頁重複欄名；封底端無截列。"
+    },
+    {
+      "physical_page": 24,
+      "printed_page": 20,
+      "full_page_image": "render-v2/page-24.png",
+      "result": "pass",
+      "observation": "兩張問題與完成條件表以及章末兩行同頁；原孤段頁已消除。"
+    },
+    {
+      "physical_page": 25,
+      "printed_page": 21,
+      "full_page_image": "render-v2/page-25.png",
+      "result": "pass",
+      "observation": "結論、六項證據索引及資料說明同頁。"
+    }
+  ]
+}

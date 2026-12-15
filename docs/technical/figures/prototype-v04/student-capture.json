@@ -1,0 +1,24 @@
+{
+  "capturedAt": "2026-12-09T04:54:43.807Z",
+  "type": "current-ui-synthetic-mocked-api",
+  "source": "ClientApp/tests/e2e/studio-case-chat.spec.js fixture; scratch custom two-version B scenario",
+  "viewport": {
+    "width": 1280,
+    "height": 1000,
+    "diffWidth": 1100
+  },
+  "files": [
+    "01-student-writing.png",
+    "02-feedback-and-categories.png",
+    "02b-ai-feedback.png",
+    "03-answer-version-comparison.png"
+  ],
+  "readOnlyMockRequests": 9,
+  "nonGetRequests": 0,
+  "pageErrors": [],
+  "expectedIdentified": 4,
+  "expectedTotal": 16,
+  "stage": "B",
+  "modelCalls": 0,
+  "databaseCalls": 0
+}

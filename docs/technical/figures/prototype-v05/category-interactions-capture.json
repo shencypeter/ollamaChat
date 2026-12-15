@@ -1,0 +1,37 @@
+{
+  "capturedAt": "2026-12-09T05:34:37.340Z",
+  "type": "current-ui-synthetic-mocked-api",
+  "role": "student",
+  "assetRoot": "D:/AI_TeachingAssistant/.codex-build/prototype-report-v04/ui",
+  "files": [
+    "02-feedback-and-categories.png",
+    "07-expanded-category-definitions.png",
+    "08-hover-highlighting.png",
+    "08b-classification-detail.png"
+  ],
+  "readOnlyMockRequests": 9,
+  "nonGetRequests": 0,
+  "pageErrors": [],
+  "fullCatalogCodes": 43,
+  "phaseCatalogCounts": {
+    "A": 14,
+    "B": 16,
+    "C": 6,
+    "D": 7
+  },
+  "mentionedCodes": [
+    "B1b",
+    "B1c",
+    "B3",
+    "B5"
+  ],
+  "visibleParentCode": "B1",
+  "hoveredCode": "B5",
+  "hoveredText": "1/4接受清除手術",
+  "hoverUnderlineCount": 1,
+  "selectedCodesWhileHovering": 0,
+  "mouseLeaveClearsUnderline": true,
+  "clickShowsEvidence": true,
+  "modelCalls": 0,
+  "databaseCalls": 0
+}

@@ -1,0 +1,463 @@
+{
+  "document": "spec",
+  "method": "Word 更新原生目錄後匯出 PDF，以 Poppler 110 dpi 轉為 910 × 1287 像素 PNG。先以縮圖辨識分頁，再以 view_image 逐一讀取每張完整頁圖，檢查正文與表格的字形、斷行、裁切、頁首／頁尾，以及操作圖與圖說。另以 PDF 文字檢查每項目錄的頁碼，逐頁比對頁首像素。",
+  "physical_pages": 36,
+  "printed_body_pages": 32,
+  "render_pdf": "render-v2/report.pdf",
+  "pdf_sha256": "a565216898ad55477cc35ea18b318877a08e11bdd03009855d1d5440221c91db",
+  "body_text_vs_v1_identical_ignoring_whitespace": true,
+  "toc_entries_verified": 48,
+  "toc": [
+    {
+      "heading": "1 系統建置規範",
+      "printed_page": 1
+    },
+    {
+      "heading": "1.1 軟體與架構",
+      "printed_page": 1
+    },
+    {
+      "heading": "1.2 適用邊界與介面原則",
+      "printed_page": 1
+    },
+    {
+      "heading": "2 案例分析與教學作業流程",
+      "printed_page": 2
+    },
+    {
+      "heading": "2.1 主流程",
+      "printed_page": 2
+    },
+    {
+      "heading": "2.2 角色及資料範圍",
+      "printed_page": 2
+    },
+    {
+      "heading": "2.3 資料狀態",
+      "printed_page": 2
+    },
+    {
+      "heading": "3 首頁與選單",
+      "printed_page": 4
+    },
+    {
+      "heading": "3.1 登入與登出",
+      "printed_page": 4
+    },
+    {
+      "heading": "3.2 功能導覽",
+      "printed_page": 5
+    },
+    {
+      "heading": "4 帳號與權限管理",
+      "printed_page": 6
+    },
+    {
+      "heading": "4.1 首次初始化與帳號維護",
+      "printed_page": 6
+    },
+    {
+      "heading": "4.2 密碼及帳號相容限制",
+      "printed_page": 7
+    },
+    {
+      "heading": "5 課程與教材管理",
+      "printed_page": 8
+    },
+    {
+      "heading": "5.1 課程、成員與單元",
+      "printed_page": 8
+    },
+    {
+      "heading": "5.2 教材、影片與學習時間",
+      "printed_page": 9
+    },
+    {
+      "heading": "5.3 公告、討論與通知",
+      "printed_page": 10
+    },
+    {
+      "heading": "6 AI 案例分析作業",
+      "printed_page": 11
+    },
+    {
+      "heading": "6.1 作業範圍與四階段作答",
+      "printed_page": 11
+    },
+    {
+      "heading": "6.2 重試、修訂與版本比較",
+      "printed_page": 12
+    },
+    {
+      "heading": "6.3 教師試用與模型選擇",
+      "printed_page": 13
+    },
+    {
+      "heading": "7 正式繳交與評閱作業",
+      "printed_page": 14
+    },
+    {
+      "heading": "7.1 整份預覽與繳交",
+      "printed_page": 14
+    },
+    {
+      "heading": "7.2 評語草稿、確認完成及退回",
+      "printed_page": 14
+    },
+    {
+      "heading": "7.3 歷史紀錄相容",
+      "printed_page": 16
+    },
+    {
+      "heading": "8 分類規則與模型提示維護",
+      "printed_page": 17
+    },
+    {
+      "heading": "8.1 教學規則與階段指引",
+      "printed_page": 17
+    },
+    {
+      "heading": "8.2 分類定義與原文高亮",
+      "printed_page": 18
+    },
+    {
+      "heading": "8.3 模型與階段提示設定",
+      "printed_page": 19
+    },
+    {
+      "heading": "9 一般評量與成績管理",
+      "printed_page": 20
+    },
+    {
+      "heading": "9.1 線上測驗與一般作業",
+      "printed_page": 20
+    },
+    {
+      "heading": "9.2 PDF 報告與獨立考試",
+      "printed_page": 21
+    },
+    {
+      "heading": "9.3 保存成績、調分及公布",
+      "printed_page": 21
+    },
+    {
+      "heading": "10 學習歷程查詢與統計",
+      "printed_page": 23
+    },
+    {
+      "heading": "10.1 全班統計與個別歷程",
+      "printed_page": 23
+    },
+    {
+      "heading": "10.2 分類數量與歷程解讀",
+      "printed_page": 24
+    },
+    {
+      "heading": "11 匯出與檔案處理",
+      "printed_page": 25
+    },
+    {
+      "heading": "11.1 學習歷程 Excel",
+      "printed_page": 25
+    },
+    {
+      "heading": "11.2 課程成績 Excel",
+      "printed_page": 26
+    },
+    {
+      "heading": "12 安全性與維運規範",
+      "printed_page": 27
+    },
+    {
+      "heading": "12.1 認證、授權與診斷資訊",
+      "printed_page": 27
+    },
+    {
+      "heading": "12.2 部署、遷移與持久化",
+      "printed_page": 28
+    },
+    {
+      "heading": "12.3 備份與還原準備",
+      "printed_page": 29
+    },
+    {
+      "heading": "13 驗收項目與限制",
+      "printed_page": 30
+    },
+    {
+      "heading": "13.1 功能驗收案例",
+      "printed_page": 30
+    },
+    {
+      "heading": "13.2 驗收安排與判定原則",
+      "printed_page": 31
+    },
+    {
+      "heading": "14 適用限制與待確認條件",
+      "printed_page": 32
+    },
+    {
+      "heading": "14.1 使用及服務條件",
+      "printed_page": 32
+    }
+  ],
+  "header_pixel_band_identical_after_cover": true,
+  "open_layout_findings": [],
+  "reviewer": "AI 文件版面檢查；授課人員人工審閱待執行。",
+  "changes": "前版第 15、19 實體頁各僅一條，已調小 5.3／6.3 空白表後間隔；7.3 以完整小節另頁。",
+  "pages": [
+    {
+      "physical_page": 1,
+      "printed_page": null,
+      "result": "pass",
+      "observation": "封面名稱、版次與日期完整。",
+      "full_page_image": "render-v2/page-01.png"
+    },
+    {
+      "physical_page": 2,
+      "printed_page": null,
+      "result": "pass",
+      "observation": "版本表、文件定位及適用範圍同頁。",
+      "full_page_image": "render-v2/page-02.png"
+    },
+    {
+      "physical_page": 3,
+      "printed_page": null,
+      "result": "pass",
+      "observation": "目錄前段點線與章節頁碼可辨。",
+      "full_page_image": "render-v2/page-03.png"
+    },
+    {
+      "physical_page": 4,
+      "printed_page": null,
+      "result": "pass",
+      "observation": "目錄後段至 14.1；末項可見。",
+      "full_page_image": "render-v2/page-04.png"
+    },
+    {
+      "physical_page": 5,
+      "printed_page": 1,
+      "result": "pass",
+      "observation": "系統架構表與適用邊界完整。",
+      "full_page_image": "render-v2/page-05.png"
+    },
+    {
+      "physical_page": 6,
+      "printed_page": 2,
+      "result": "pass",
+      "observation": "主流程、角色及狀態表第一列，表尾不壓頁碼。",
+      "full_page_image": "render-v2/page-06.png"
+    },
+    {
+      "physical_page": 7,
+      "printed_page": 3,
+      "result": "pass",
+      "observation": "狀態續表重複欄名，末行清楚。",
+      "full_page_image": "render-v2/page-07.png"
+    },
+    {
+      "physical_page": 8,
+      "printed_page": 4,
+      "result": "pass",
+      "observation": "登入表格和兩條驗收規則同頁。",
+      "full_page_image": "render-v2/page-08.png"
+    },
+    {
+      "physical_page": 9,
+      "printed_page": 5,
+      "result": "pass",
+      "observation": "功能導覽完整一表，章末下方留白。",
+      "full_page_image": "render-v2/page-09.png"
+    },
+    {
+      "physical_page": 10,
+      "printed_page": 6,
+      "result": "pass",
+      "observation": "初始化與權限兩表均無截列。",
+      "full_page_image": "render-v2/page-10.png"
+    },
+    {
+      "physical_page": 11,
+      "printed_page": 7,
+      "result": "pass",
+      "observation": "密碼與相容限制的表和規則同頁。",
+      "full_page_image": "render-v2/page-11.png"
+    },
+    {
+      "physical_page": 12,
+      "printed_page": 8,
+      "result": "pass",
+      "observation": "課程、成員與單元規格清楚，操作規則續頁。",
+      "full_page_image": "render-v2/page-12.png"
+    },
+    {
+      "physical_page": 13,
+      "printed_page": 9,
+      "result": "pass",
+      "observation": "承接操作規則後完整呈現教材與影片。",
+      "full_page_image": "render-v2/page-13.png"
+    },
+    {
+      "physical_page": 14,
+      "printed_page": 10,
+      "result": "pass",
+      "observation": "公告、討論與通知的兩項例外均收在同頁，原孤行頁已消除。",
+      "full_page_image": "render-v2/page-14.png"
+    },
+    {
+      "physical_page": 15,
+      "printed_page": 11,
+      "result": "pass",
+      "observation": "四階段表由 A 列開始，表頭與首列相連。",
+      "full_page_image": "render-v2/page-15.png"
+    },
+    {
+      "physical_page": 16,
+      "printed_page": 12,
+      "result": "pass",
+      "observation": "B–D 續表保留表頭，接續版本整理。",
+      "full_page_image": "render-v2/page-16.png"
+    },
+    {
+      "physical_page": 17,
+      "printed_page": 13,
+      "result": "pass",
+      "observation": "圖 6-1 兩版文字、增刪標示及圖說同頁；兩項模型測試例外同頁。",
+      "full_page_image": "render-v2/page-17.png"
+    },
+    {
+      "physical_page": 18,
+      "printed_page": 14,
+      "result": "pass",
+      "observation": "預覽規格、操作、例外完整；7.2 標題後有用途說明。",
+      "full_page_image": "render-v2/page-18.png"
+    },
+    {
+      "physical_page": 19,
+      "printed_page": 15,
+      "result": "pass",
+      "observation": "教師評語、版本狀態、退回限制無截斷。",
+      "full_page_image": "render-v2/page-19.png"
+    },
+    {
+      "physical_page": 20,
+      "printed_page": 16,
+      "result": "pass",
+      "observation": "7.3 歷史紀錄相容從標題到驗收規則同頁。",
+      "full_page_image": "render-v2/page-20.png"
+    },
+    {
+      "physical_page": 21,
+      "printed_page": 17,
+      "result": "pass",
+      "observation": "教師分類規格及清單限制起始對齊。",
+      "full_page_image": "render-v2/page-21.png"
+    },
+    {
+      "physical_page": 22,
+      "printed_page": 18,
+      "result": "pass",
+      "observation": "分類規則續表有欄名，四種原文互動對照完整。",
+      "full_page_image": "render-v2/page-22.png"
+    },
+    {
+      "physical_page": 23,
+      "printed_page": 19,
+      "result": "pass",
+      "observation": "圖 8-1 四欄分類全幅可見，B 欄最後一項與圖說均完整。",
+      "full_page_image": "render-v2/page-23.png"
+    },
+    {
+      "physical_page": 24,
+      "printed_page": 20,
+      "result": "pass",
+      "observation": "一般評量需求表及欄位上下排列完整。",
+      "full_page_image": "render-v2/page-24.png"
+    },
+    {
+      "physical_page": 25,
+      "printed_page": 21,
+      "result": "pass",
+      "observation": "PDF 與獨立考試規格；9.3 標題附用途說明。",
+      "full_page_image": "render-v2/page-25.png"
+    },
+    {
+      "physical_page": 26,
+      "printed_page": 22,
+      "result": "pass",
+      "observation": "成績需求、調分與公布例外同頁。",
+      "full_page_image": "render-v2/page-26.png"
+    },
+    {
+      "physical_page": 27,
+      "printed_page": 23,
+      "result": "pass",
+      "observation": "班級學習歷程規格、欄位、條款完整。",
+      "full_page_image": "render-v2/page-27.png"
+    },
+    {
+      "physical_page": 28,
+      "printed_page": 24,
+      "result": "pass",
+      "observation": "圖 10-1 篩選、統計與結果列可辨，圖說與指標解釋表同頁。",
+      "full_page_image": "render-v2/page-28.png"
+    },
+    {
+      "physical_page": 29,
+      "printed_page": 25,
+      "result": "pass",
+      "observation": "學習歷程匯出規格及工作表 1–6 完整。",
+      "full_page_image": "render-v2/page-29.png"
+    },
+    {
+      "physical_page": 30,
+      "printed_page": 26,
+      "result": "pass",
+      "observation": "第 7 表續行有欄名；下方課程成績 Excel 規格完整。",
+      "full_page_image": "render-v2/page-30.png"
+    },
+    {
+      "physical_page": 31,
+      "printed_page": 27,
+      "result": "pass",
+      "observation": "授權、安全與四筆需求列完整。",
+      "full_page_image": "render-v2/page-31.png"
+    },
+    {
+      "physical_page": 32,
+      "printed_page": 28,
+      "result": "pass",
+      "observation": "承接安全規則，部署及持久化表正常。",
+      "full_page_image": "render-v2/page-32.png"
+    },
+    {
+      "physical_page": 33,
+      "printed_page": 29,
+      "result": "pass",
+      "observation": "備份、還原、目標環境條件齊備。",
+      "full_page_image": "render-v2/page-33.png"
+    },
+    {
+      "physical_page": 34,
+      "printed_page": 30,
+      "result": "pass",
+      "observation": "AT-01 至 AT-11 整列呈現，頁尾留足空間。",
+      "full_page_image": "render-v2/page-34.png"
+    },
+    {
+      "physical_page": 35,
+      "printed_page": 31,
+      "result": "pass",
+      "observation": "AT-12 續表有欄名，驗收安排及結語清楚。",
+      "full_page_image": "render-v2/page-35.png"
+    },
+    {
+      "physical_page": 36,
+      "printed_page": 32,
+      "result": "pass",
+      "observation": "結尾章六項使用及服務條件完整。",
+      "full_page_image": "render-v2/page-36.png"
+    }
+  ],
+  "full_page_images_reviewed": 36
+}

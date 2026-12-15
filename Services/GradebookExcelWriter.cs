@@ -25,7 +25,7 @@ public static class GradebookExcelWriter
         ValidateText(report.CourseTitle);
         using var workbook=new XLWorkbook();
         workbook.Style.Font.FontName="Arial";workbook.Style.Font.FontSize=11;
-        workbook.Properties.Author="CSMU e-Learning";workbook.Properties.Title="課程成績："+report.CourseTitle;
+        workbook.Properties.Author="AI虛擬助理技術案例分析系統";workbook.Properties.Title="課程成績："+report.CourseTitle;
         workbook.Properties.Created=report.GeneratedAt.UtcDateTime;workbook.Properties.Modified=report.GeneratedAt.UtcDateTime;
         var sheet=workbook.Worksheets.Add("課程成績");sheet.ColumnWidth=24;sheet.RowHeight=24;
         List<string> headers=["學號","姓名"];

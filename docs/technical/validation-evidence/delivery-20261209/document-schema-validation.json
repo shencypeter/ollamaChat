@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-09",
+  "method": ".codex-build/spec-mirror/validate_docx.ps1; DocumentFormat.OpenXml Office2021",
+  "results": [
+    {"document": "需求規格書_V0.2", "errors": 0, "exit_code": 0},
+    {"document": "雛形驗證報告書_V0.6", "errors": 0, "exit_code": 0},
+    {"document": "使用說明書_V0.1", "errors": 0, "exit_code": 0}
+  ]
+}

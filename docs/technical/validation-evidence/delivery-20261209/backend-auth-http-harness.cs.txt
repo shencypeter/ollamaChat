@@ -1,0 +1,149 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Security.Claims;
+using System.Threading.RateLimiting;
+using AiTeachingAssistant.Controllers;
+using AiTeachingAssistant.Models;
+using AiTeachingAssistant.Services;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Npgsql;
+
+public static class AuthHttpProbe
+{
+    const string Repo = @"D:\AI_TeachingAssistant";
+    static readonly string Root=Path.Combine(Repo,".codex-build/delivery-review-20261209/backend");
+    static readonly List<object> Results=new();
+    static readonly List<string> Limitations=new(){"In-process ASP.NET Core middleware and routing; no listening socket, deployed site, browser or TLS exercised.","Auth, session, antiforgery and rate-limit registration plus retired-header rejection mirrors current Program.cs; application entry point itself is not launched.","Case limiter uses the real routed controller action's case-chat policy metadata; admitted requests stop after middleware, before controller/DB/model execution. This tests rate limiting, not successful case submission.","Eight-hour cookie expiry uses a controlled TimeProvider, not eight hours of elapsed wall time. Production HTTPS/reverse proxy configuration, email delivery, SSO and MFA are not exercised.","Fresh generated schema and synthetic accounts only; all credentials and cookie/token values are omitted."};
+    static RequestDelegate Pipeline=null!;
+    static WebApplication App=null!;
+    static int IpSequence=10;
+    static readonly ProbeClock Clock=new();
+    static readonly JsonSerializerOptions JsonOptions=new(){PropertyNamingPolicy=JsonNamingPolicy.CamelCase,WriteIndented=true};
+    static async Task<int> Main()
+    {
+        Directory.CreateDirectory(Root);
+        var started=DateTimeOffset.UtcNow;var schema="group_test_"+Guid.NewGuid().ToString("N");
+        bool created=false,dropped=false;string? serverVersion=null,error=null;NpgsqlDataSource? db=null;
+        using var privateSettings=JsonDocument.Parse(File.ReadAllText(Path.Combine(Repo,"appsettings.Local.json")));
+        var cs=new NpgsqlConnectionStringBuilder(privateSettings.RootElement.GetProperty("ConnectionStrings").GetProperty("Portal").GetString()!){SearchPath=schema,Pooling=false,Timeout=10,CommandTimeout=90,ApplicationName="delivery-review-auth-http-20261209"};
+        try
+        {
+            if(!System.Text.RegularExpressions.Regex.IsMatch(schema,"^group_test_[a-f0-9]{32}$"))throw new Exception("Schema guard failed");
+            db=NpgsqlDataSource.Create(cs.ConnectionString);
+            await using(var conn=await db.OpenConnectionAsync())
+            {
+                await using var pre=new NpgsqlCommand("SELECT current_setting('server_version'), EXISTS(SELECT 1 FROM pg_extension WHERE extname='pgcrypto')",conn);
+                await using(var r=await pre.ExecuteReaderAsync()){Check(await r.ReadAsync()&&r.GetBoolean(1),"Preexisting pgcrypto required");serverVersion=r.GetString(0);}
+                await using var command=new NpgsqlCommand("CREATE SCHEMA \""+schema+"\"",conn);await command.ExecuteNonQueryAsync();created=true;
+                command.CommandText="SELECT current_schema()";Check((string?)await command.ExecuteScalarAsync()==schema,"Wrong schema");
+            }
+            var saved=Console.Out;
+            try{Console.SetOut(TextWriter.Null);await DatabaseMigrator.RunAsync(db,Path.Combine(Repo,"Database"),true);}finally{Console.SetOut(saved);}
+            var setupToken=Guid.NewGuid().ToString("N");var password=Guid.NewGuid().ToString("N");var newPassword=Guid.NewGuid().ToString("N");
+            await Configure(db,setupToken);
+            var admin=new Client();var member=new Client();var anonymous=new Client();
+            Guid adminId=Guid.Empty,memberId=Guid.Empty;
+            await Test("AUTH-HTTP-01","Anonymous session and initial setup state",async()=>{var r=await Send(anonymous,"GET","/api/auth/session");Expect(r,200);using var j=JsonDocument.Parse(r.Body);Check(j.RootElement.GetProperty("user").ValueKind==JsonValueKind.Null&&j.RootElement.GetProperty("needsSetup").GetBoolean(),"Initial session mismatch");});
+            await Test("AUTH-HTTP-02","CSRF rejects missing or wrong token before account creation",async()=>{var input=new{email="admin@example.invalid",password,displayName="合成管理員",role="Member",setupToken};Expect(await Send(anonymous,"POST","/api/auth/bootstrap",input),400);await Csrf(anonymous);Expect(await Send(anonymous,"POST","/api/auth/bootstrap",input,"invalid-token"),400);Check(await Scalar<long>(db,"SELECT count(*) FROM portal_credentials")==0,"CSRF created account");});
+            await Test("AUTH-HTTP-03","Setup token and first administrator creation with password hashing",async()=>{Expect(await Post(admin,"/api/auth/bootstrap",new{email="admin@example.invalid",password,displayName="合成管理員",role="Member",setupToken="wrong"}),403);var r=await Post(admin,"/api/auth/bootstrap",new{email="admin@example.invalid",password,displayName="合成管理員",role="Member",setupToken});Expect(r,200);using var j=JsonDocument.Parse(r.Body);adminId=j.RootElement.GetProperty("id").GetGuid();Check(j.RootElement.GetProperty("role").GetString()=="Administrator"&&j.RootElement.GetProperty("canCreateCourses").GetBoolean(),"Bootstrap permissions");Check(r.SessionEmpty,"Sign-in did not clear session");var hash=await Scalar<string>(db,"SELECT password_hash FROM portal_credentials WHERE user_id=$1",adminId);Check(hash!=password&&hash.Length>40,"Password not hashed");Check(r.SetCookies.Any(x=>x.StartsWith(".TeachingPortal.Auth=")&&x.Contains("httponly",StringComparison.OrdinalIgnoreCase)&&x.Contains("samesite=lax",StringComparison.OrdinalIgnoreCase)),"Auth cookie flags");});
+            await Test("AUTH-HTTP-04","Repeated bootstrap conflicts and creates no second account",async()=>{Expect(await Post(admin,"/api/auth/bootstrap",new{email="second@example.invalid",password,displayName="合成第二人",role="Member",setupToken}),409);Check(await Scalar<long>(db,"SELECT count(*) FROM portal_credentials")==1,"Duplicate setup");});
+            await Test("AUTH-HTTP-05","Administrator account creation and unauthenticated access restriction",async()=>{Expect(await Send(anonymous,"GET","/api/accounts"),401);var r=await Post(admin,"/api/accounts",new{email="member@example.invalid",password,displayName="合成成員",role="Member",studentNumber="SYNTH-001"});Expect(r,200);using var j=JsonDocument.Parse(r.Body);memberId=j.RootElement.GetProperty("id").GetGuid();Expect(await Send(admin,"GET","/api/accounts"),200);});
+            await Test("AUTH-HTTP-06","Case-insensitive account uniqueness and input validation",async()=>{Expect(await Post(admin,"/api/accounts",new{email="MEMBER@example.invalid",password,displayName="合成重複",role="Member"}),409);Expect(await Post(admin,"/api/accounts",new{email="different@example.invalid",password,displayName="合成學號重複",role="Member",studentNumber="SYNTH-001"}),409);Expect(await Post(admin,"/api/accounts",new{email="bad@example.invalid",password="short",displayName="合成無效",role="Member"}),400);Expect(await Post(admin,"/api/accounts",new{email="bad@example.invalid",password,displayName="合成無效",role="Owner"}),400);Expect(await Post(admin,"/api/accounts",new{email="invalid-address",password,displayName="合成無效",role="Member"}),400);Check(await Scalar<long>(db,"SELECT count(*) FROM portal_credentials")==2,"Rejected account left records");});
+            await Test("AUTH-HTTP-07","Unknown, incorrect, disabled and locked login return same failure",async()=>{var unknown=await Post(new Client(),"/api/auth/login",new{email="unknown@example.invalid",password="not-the-password"});var wrong=await Post(new Client(),"/api/auth/login",new{email="member@example.invalid",password="not-the-password"});Expect(unknown,401);Expect(wrong,401);Check(unknown.Body==wrong.Body,"Enumeration message mismatch");await Sql(db,"UPDATE app_users SET status='disabled' WHERE id=$1",memberId);var disabled=await Post(new Client(),"/api/auth/login",new{email="member@example.invalid",password});Expect(disabled,401);Check(disabled.Body==unknown.Body,"Disabled message mismatch");await Sql(db,"UPDATE app_users SET status='active' WHERE id=$1",memberId);for(int i=0;i<4;i++)Expect(await Post(new Client(),"/api/auth/login",new{email="member@example.invalid",password="not-the-password"}),401);var locked=await Post(new Client(),"/api/auth/login",new{email="member@example.invalid",password});Expect(locked,401);Check(locked.Body==unknown.Body,"Locked message mismatch");Check(await Scalar<bool>(db,"SELECT locked_until>now() FROM portal_credentials WHERE user_id=$1",memberId),"Five failures did not lock");await Sql(db,"UPDATE portal_credentials SET failed_login_count=0,locked_until=NULL WHERE user_id=$1",memberId);});
+            await Test("AUTH-HTTP-08","Successful normalized login and member-only authorization",async()=>{var r=await Post(member,"/api/auth/login",new{email="MEMBER@example.invalid",password});Expect(r,200);Check(r.SessionEmpty,"Login session not cleared");Expect(await Send(member,"GET","/api/accounts"),403);Expect(await Post(member,"/api/accounts",new{email="forbidden@example.invalid",password,displayName="合成拒絕",role="Administrator"}),403);Expect(await Put(member,"/api/accounts/"+memberId+"/permissions",new{role="Administrator",expectedRole="Member",canCreateCourses=true,expectedCanCreateCourses=false}),403);});
+            await Test("AUTH-HTTP-09","Role change version conflict and administrator self-demotion restriction",async()=>{Expect(await Put(admin,"/api/accounts/"+memberId+"/permissions",new{role="Administrator",expectedRole="Administrator",canCreateCourses=true,expectedCanCreateCourses=false}),409);Expect(await Put(admin,"/api/accounts/"+adminId+"/permissions",new{role="Member",expectedRole="Administrator",canCreateCourses=false,expectedCanCreateCourses=true}),409);});
+            await Test("AUTH-HTTP-10","Password validation, old-password rejection and session sign-out",async()=>{Expect(await Post(member,"/api/auth/password",new{currentPassword=password,newPassword="short"}),400);Expect(await Post(member,"/api/auth/password",new{currentPassword="wrong",newPassword}),400);var changed=await Post(member,"/api/auth/password",new{currentPassword=password,newPassword});Expect(changed,204);Check(changed.SessionEmpty,"Password change session not cleared");Expect(await Post(member,"/api/auth/login",new{email="member@example.invalid",password}),401);Expect(await Post(member,"/api/auth/login",new{email="member@example.invalid",password=newPassword}),200);});
+            await Test("AUTH-HTTP-11","Logout clears session and authentication cookie",async()=>{var r=await Post(member,"/api/auth/logout",new{});Expect(r,204);Check(r.SessionEmpty,"Logout retained session");Expect(await Send(member,"GET","/api/accounts"),401);var session=await Send(member,"GET","/api/auth/session");Expect(session,200);using var j=JsonDocument.Parse(session.Body);Check(j.RootElement.GetProperty("user").ValueKind==JsonValueKind.Null,"Logout retained identity");});
+            await Test("AUTH-HTTP-12","Current database account status invalidates existing cookie",async()=>{Expect(await Post(member,"/api/auth/login",new{email="member@example.invalid",password=newPassword}),200);await Sql(db,"UPDATE app_users SET status='disabled' WHERE id=$1",memberId);Expect(await Send(member,"GET","/api/accounts"),401);await Sql(db,"UPDATE app_users SET status='active' WHERE id=$1",memberId);});
+            await Test("AUTH-HTTP-13","Login limiter permits 15 requests and rejects request 16 per IP",async()=>{var client=new Client();const string ip="192.0.2.200";for(int i=0;i<15;i++)Expect(await Post(client,"/api/auth/login",new{email="rate-only@example.invalid",password="synthetic-wrong-password"},ip),401);Expect(await Post(client,"/api/auth/login",new{email="rate-only@example.invalid",password="synthetic-wrong-password"},ip),429);Expect(await Post(client,"/api/auth/login",new{email="rate-only@example.invalid",password="synthetic-wrong-password"},"192.0.2.201"),401);});
+            await Test("AUTH-HTTP-14","API no-store and unknown route rejection",async()=>{var session=await Send(new Client(),"GET","/api/auth/session");Check(session.CacheControl=="no-store","Missing no-store");Expect(await Post(new Client(),"/api/auth/register",new{}),404);});
+            await Test("AUTH-HTTP-15","Authorized role update invalidates the old member cookie",async()=>{Expect(await Post(member,"/api/auth/login",new{email="member@example.invalid",password=newPassword}),200);Expect(await Put(admin,"/api/accounts/"+memberId+"/permissions",new{role="Administrator",expectedRole="Member",canCreateCourses=false,expectedCanCreateCourses=false}),204);Expect(await Send(member,"GET","/api/accounts"),401);Expect(await Post(member,"/api/auth/login",new{email="member@example.invalid",password=newPassword}),200);Expect(await Send(member,"GET","/api/accounts"),200);});
+            await Test("AUTH-HTTP-16","Retired student-view header is rejected for anonymous and authenticated requests",async()=>{Expect(await Send(new Client(),"GET","/api/auth/session",portalView:"student"),403);Expect(await Send(admin,"GET","/api/auth/session",portalView:"student"),403);Expect(await Send(admin,"GET","/api/auth/session",portalView:"teacher"),403);Expect(await Send(admin,"GET","/api/auth/session"),200);});
+            await Test("AUTH-HTTP-17","Case action limiter permits 20 requests then 429 per account without running the action",async()=>{var path="/api/courses/"+Guid.NewGuid()+"/case-analysis/stages/premorbid/messages";await Csrf(admin);await Csrf(member);for(int i=0;i<20;i++)Expect(await Send(admin,"POST",path,new{},admin.Token,caseLimiterOnly:true),204);Expect(await Send(admin,"POST",path,new{},admin.Token,caseLimiterOnly:true),429);Expect(await Send(member,"POST",path,new{},member.Token,caseLimiterOnly:true),204);Check(await Scalar<long>(db,"SELECT count(*) FROM case_analysis_messages")==0,"Limiter probe executed case persistence");});
+            await Test("AUTH-HTTP-18","Eight-hour authentication cookie expiry with a controlled clock",async()=>{var options=App.Services.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<CookieAuthenticationOptions>>().Get(CookieAuthenticationDefaults.AuthenticationScheme);Check(options.ExpireTimeSpan==TimeSpan.FromHours(8)&&options.SlidingExpiration,"Cookie expiry configuration");Expect(await Send(member,"GET","/api/accounts"),200);Clock.Advance(TimeSpan.FromHours(8)+TimeSpan.FromMinutes(1));Expect(await Send(member,"GET","/api/accounts"),401);var session=await Send(member,"GET","/api/auth/session");using var j=JsonDocument.Parse(session.Body);Check(j.RootElement.GetProperty("user").ValueKind==JsonValueKind.Null,"Expired cookie remained authenticated");});
+        }
+        catch(Exception ex){error=ex.GetType().FullName+": "+Safe(ex.Message);}
+        finally
+        {
+            if(App is not null)await App.DisposeAsync();
+            if(created&&db is not null){await using var c=await db.OpenConnectionAsync();await using var drop=new NpgsqlCommand("DROP SCHEMA \""+schema+"\" CASCADE",c);await drop.ExecuteNonQueryAsync();drop.CommandText="SELECT count(*) FROM pg_namespace WHERE nspname=$1";drop.Parameters.AddWithValue(schema);dropped=(long)(await drop.ExecuteScalarAsync())! == 0;}
+            if(db is not null)await db.DisposeAsync();
+            var output=new{startedAtUtc=started,finishedAtUtc=DateTimeOffset.UtcNow,databaseServerVersion=serverVersion,schemaCreated=created,schemaDropped=dropped,scope="real current auth controllers/store and actual ASP.NET Core HTTP middleware, in-process, synthetic PostgreSQL schema",tests=Results,limitations=Limitations,error};
+            File.WriteAllText(Path.Combine(Root,"auth-http-results.json"),JsonSerializer.Serialize(output,JsonOptions));
+            Console.WriteLine("Auth HTTP cases recorded: "+Results.Count+"; schema cleared: "+dropped+"; harness error: "+(error is null?"none":error));
+        }
+        return error is null&&dropped&&Results.All(r=>JsonSerializer.Serialize(r).Contains("\"passed\":true"))?0:1;
+    }
+    static async Task Configure(NpgsqlDataSource db,string setupToken)
+    {
+        var builder=WebApplication.CreateBuilder(new WebApplicationOptions{EnvironmentName="Development",ContentRootPath=Repo,ApplicationName=typeof(AuthController).Assembly.GetName().Name});
+        builder.Configuration.Sources.Clear();builder.Configuration.AddInMemoryCollection(new Dictionary<string,string?>{{"Portal:BootstrapToken",setupToken}});
+        builder.Logging.ClearProviders();builder.Services.AddSingleton(db);builder.Services.AddScoped<IPortalAccountStore,PortalAccountStore>();
+        builder.Services.Configure<PasswordHasherOptions>(o=>o.IterationCount=210000);builder.Services.AddScoped<IPasswordHasher<PortalUser>,PasswordHasher<PortalUser>>();
+        builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
+        builder.Services.AddScoped<ApiAntiforgeryFilter>();builder.Services.AddControllers(o=>o.Filters.AddService<ApiAntiforgeryFilter>()).AddApplicationPart(typeof(AuthController).Assembly);
+        builder.Services.AddAntiforgery(o=>{o.HeaderName="X-CSRF-TOKEN";o.Cookie.Name=".TeachingPortal.Csrf";o.Cookie.HttpOnly=true;o.Cookie.SameSite=SameSiteMode.Strict;});
+        builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o=>{
+            o.Cookie.Name=".TeachingPortal.Auth";o.Cookie.HttpOnly=true;o.Cookie.SameSite=SameSiteMode.Lax;o.Cookie.SecurePolicy=CookieSecurePolicy.SameAsRequest;o.ExpireTimeSpan=TimeSpan.FromHours(8);o.SlidingExpiration=true;o.TimeProvider=Clock;
+            o.Events.OnRedirectToLogin=c=>{c.Response.StatusCode=401;return Task.CompletedTask;};o.Events.OnRedirectToAccessDenied=c=>{c.Response.StatusCode=403;return Task.CompletedTask;};
+            o.Events.OnValidatePrincipal=async c=>{var id=c.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);var store=c.HttpContext.RequestServices.GetRequiredService<IPortalAccountStore>();var account=Guid.TryParse(id,out var parsed)?await store.GetAsync(parsed,c.HttpContext.RequestAborted):null;if(account is null||account.Status!="active"||account.User.Role!=c.Principal?.FindFirstValue(ClaimTypes.Role)||account.User.CanCreateCourses.ToString()!=c.Principal?.FindFirstValue("can_create_courses"))c.RejectPrincipal();else if(c.Principal?.Identity is ClaimsIdentity identity){foreach(var claim in identity.FindAll("can_teach").ToArray())identity.RemoveClaim(claim);identity.AddClaim(new Claim("can_teach",account.User.CanTeach.ToString()));}};
+        });
+        builder.Services.AddAuthorization();builder.Services.AddRateLimiter(o=>{o.RejectionStatusCode=429;o.AddPolicy("login",context=>RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString()??"unknown",_=>new FixedWindowRateLimiterOptions{PermitLimit=15,Window=TimeSpan.FromMinutes(1),QueueLimit=0}));o.AddPolicy("case-chat",context=>RateLimitPartition.GetFixedWindowLimiter(context.User.FindFirstValue(ClaimTypes.NameIdentifier)??"anonymous",_=>new FixedWindowRateLimiterOptions{PermitLimit=20,Window=TimeSpan.FromMinutes(1),QueueLimit=0}));});
+        builder.Services.AddHttpContextAccessor();builder.Services.AddDistributedMemoryCache();builder.Services.AddSession(o=>{o.Cookie.Name=".TeachingPortal.Session";o.Cookie.HttpOnly=true;o.Cookie.IsEssential=true;o.IdleTimeout=TimeSpan.FromHours(4);});
+        App=builder.Build();
+        App.Use(async(context,next)=>{if(context.Request.Path.StartsWithSegments("/api"))context.Response.Headers.CacheControl="no-store";await next();});
+        App.UseRouting();App.UseSession();
+        App.Use(async(context,next)=>{if(context.Request.Headers.ContainsKey("X-Probe-Seed-Session"))context.Session.SetString("synthetic-probe","synthetic-only");await next();context.Items["ProbeSessionEmpty"]=!context.Session.Keys.Any();});
+        App.UseAuthentication();App.UseAuthorization();App.UseRateLimiter();
+        App.Use(async(context,next)=>{if(context.Request.Headers.ContainsKey(LearnerExperience.Header)){context.Response.StatusCode=403;await context.Response.WriteAsJsonAsync(new{error="學生視角功能已停用，請使用教師介面。"});return;}await next();});
+        App.Use(async(context,next)=>{if(context.Request.Headers.ContainsKey("X-Probe-Limiter-Only")){var policy=context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName;Check(policy=="case-chat","Probe did not select real case action metadata");context.Response.StatusCode=204;return;}await next();});
+        App.UseEndpoints(e=>e.MapControllers());
+        Pipeline=((IApplicationBuilder)App).Build();await Task.CompletedTask;
+    }
+    static async Task Test(string id,string title,Func<Task> run)
+    {var start=DateTimeOffset.UtcNow;try{await run();Results.Add(new{id,title,passed=true,durationMs=(DateTimeOffset.UtcNow-start).TotalMilliseconds});Console.WriteLine(id+" passed");}catch(Exception ex){Results.Add(new{id,title,passed=false,error=Safe(ex.Message),errorType=ex.GetType().FullName});Console.WriteLine(id+" FAILED: "+Safe(ex.Message));}}
+    static string Safe(string value)=>value.Length>250?value[..250]:value;
+    static void Check(bool value,string message){if(!value)throw new InvalidOperationException(message);}
+    static void Expect(Response r,int status)=>Check(r.Status==status,"Expected HTTP "+status+"; actual "+r.Status);
+    static async Task<T> Scalar<T>(NpgsqlDataSource db,string sql,params object[] args){await using var cmd=db.CreateCommand(sql);foreach(var a in args)cmd.Parameters.AddWithValue(a);return (T)(await cmd.ExecuteScalarAsync())!;}
+    static async Task Sql(NpgsqlDataSource db,string sql,params object[] args){await using var cmd=db.CreateCommand(sql);foreach(var a in args)cmd.Parameters.AddWithValue(a);await cmd.ExecuteNonQueryAsync();}
+    static async Task Csrf(Client client){var r=await Send(client,"GET","/api/auth/csrf");Expect(r,200);using var j=JsonDocument.Parse(r.Body);client.Token=j.RootElement.GetProperty("token").GetString();}
+    static async Task<Response> Post(Client c,string path,object body,string? ip=null){await Csrf(c);return await Send(c,"POST",path,body,c.Token,ip,true);}
+    static async Task<Response> Put(Client c,string path,object body){await Csrf(c);return await Send(c,"PUT",path,body,c.Token,null,true);}
+    static async Task<Response> Send(Client client,string method,string path,object? input=null,string? csrf=null,string? ip=null,bool seedSession=false,string? portalView=null,bool caseLimiterOnly=false)
+    {
+        await using var scope=App.Services.CreateAsyncScope();var context=new DefaultHttpContext();context.RequestServices=scope.ServiceProvider;
+        var feature=new ResponseFeature();context.Features.Set<IHttpResponseFeature>(feature);context.Features.Set<IHttpResponseBodyFeature>(new StreamResponseBodyFeature(feature.Body));
+        context.TraceIdentifier=Guid.NewGuid().ToString("N");context.Request.Scheme="http";context.Request.Host=new HostString("localhost");context.Request.Method=method;context.Request.Path=path;context.Connection.RemoteIpAddress=IPAddress.Parse(ip??("192.0.2."+(IpSequence++%180+1)));
+        context.Request.Headers.Cookie=string.Join("; ",client.Cookies.Select(kv=>kv.Key+"="+kv.Value));if(csrf is not null)context.Request.Headers["X-CSRF-TOKEN"]=csrf;if(seedSession)context.Request.Headers["X-Probe-Seed-Session"]="1";
+        if(portalView is not null)context.Request.Headers[LearnerExperience.Header]=portalView;if(caseLimiterOnly)context.Request.Headers["X-Probe-Limiter-Only"]="1";
+        if(input is not null){var bytes=JsonSerializer.SerializeToUtf8Bytes(input);context.Request.Body=new MemoryStream(bytes);context.Request.ContentLength=bytes.Length;context.Request.ContentType="application/json";}
+        await Pipeline(context);await feature.Start();
+        var setCookies=context.Response.Headers.SetCookie.Where(x=>x is not null).Select(x=>x!).ToArray();foreach(var cookie in setCookies){var pair=cookie.Split(';',2)[0].Split('=',2);if(pair.Length==2){if(pair[1].Length==0)client.Cookies.Remove(pair[0]);else client.Cookies[pair[0]]=pair[1];}}
+        var response=new Response(context.Response.StatusCode,Encoding.UTF8.GetString(((MemoryStream)feature.Body).ToArray()),setCookies,context.Items.TryGetValue("ProbeSessionEmpty",out var empty)&&empty is true,context.Response.Headers.CacheControl.ToString());
+        await feature.Complete();return response;
+    }
+    sealed class Client{public Dictionary<string,string> Cookies=new();public string? Token;}
+    sealed class ProbeClock:TimeProvider{DateTimeOffset Now=DateTimeOffset.UtcNow;public override DateTimeOffset GetUtcNow()=>Now;public void Advance(TimeSpan duration)=>Now+=duration;}
+    sealed record Response(int Status,string Body,string[] SetCookies,bool SessionEmpty,string CacheControl);
+    sealed class ResponseFeature:IHttpResponseFeature
+    {public int StatusCode{get;set;}=200;public string? ReasonPhrase{get;set;}public IHeaderDictionary Headers{get;set;}=new HeaderDictionary();public Stream Body{get;set;}=new MemoryStream();public bool HasStarted{get;private set;}readonly List<(Func<object,Task> Fn,object State)> Starting=new(),Completing=new();public void OnStarting(Func<object,Task> callback,object state)=>Starting.Add((callback,state));public void OnCompleted(Func<object,Task> callback,object state)=>Completing.Add((callback,state));public async Task Start(){if(HasStarted)return;for(int i=Starting.Count-1;i>=0;i--)await Starting[i].Fn(Starting[i].State);HasStarted=true;}public async Task Complete(){for(int i=Completing.Count-1;i>=0;i--)await Completing[i].Fn(Completing[i].State);}}
+}

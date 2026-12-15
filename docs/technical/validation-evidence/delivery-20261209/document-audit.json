@@ -1,0 +1,41 @@
+[
+  {
+    "document": "需求規格書_V0.2",
+    "path": "docs\\technical\\specifications\\AI虛擬助理技術案例分析系統_需求規格書_V0.2.docx",
+    "pages": 36,
+    "bytes": 439346,
+    "sha256": "3ee474ab8b40c4acce5250d41ea2b1ff7be3e1a5a0ea417e9051a4932cc66bdf",
+    "tables": 57,
+    "media_count": 3,
+    "comments": [],
+    "tracked_changes": 0,
+    "forbidden_hits": [],
+    "has_postgresql": true
+  },
+  {
+    "document": "使用說明書_V0.1",
+    "path": "docs\\technical\\specifications\\AI虛擬助理技術案例分析系統_使用說明書_V0.1.docx",
+    "pages": 26,
+    "bytes": 1363417,
+    "sha256": "c2a3b230be72207eeffc9f2cd09efc102b3a8624fd59119e5923181740ee9a9f",
+    "tables": 3,
+    "media_count": 22,
+    "comments": [],
+    "tracked_changes": 0,
+    "forbidden_hits": [],
+    "has_postgresql": false
+  },
+  {
+    "document": "雛形驗證報告書_V0.6",
+    "path": "docs\\technical\\specifications\\AI虛擬助理技術案例分析系統_雛形驗證報告書_V0.6.docx",
+    "pages": 25,
+    "bytes": 569119,
+    "sha256": "dbaaa58111cb7ad889930e87425270bcb81da974f4072bcf9467d96d35c79e6b",
+    "tables": 20,
+    "media_count": 4,
+    "comments": [],
+    "tracked_changes": 0,
+    "forbidden_hits": [],
+    "has_postgresql": true
+  }
+]

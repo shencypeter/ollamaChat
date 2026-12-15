@@ -1,0 +1,203 @@
+[
+  {
+    "id": "LIVE-A",
+    "profile": "llama3",
+    "model": "llama3.1:8b",
+    "stage": "Premorbid",
+    "input": "合成案例：40歲女性，病前為行政人員，日常生活及家務可獨立完成，每週散步三次。",
+    "started": "2026-12-09T09:23:41.934815+00:00",
+    "finished": "2026-12-09T09:25:23.3835038+00:00",
+    "promptVersion": "professor-four-phase-20261120-v8",
+    "promptSha256": "0682bceb491f0a3df5cbab18d00a8783c2385ac6760e27261cc8f3967db5ad0c",
+    "ruleVersion": 0,
+    "definitionVersion": "category-definitions-20261201-v1",
+    "result": "passed",
+    "feedback": "目前作答階段：A 病前功能\n原文實際分類：A1人口學資料\n修改建議：需補充更多人口學資料，例如年齡、性別、教育程度、職業、疾病史等。\n",
+    "annotations": [
+      {
+        "annotationId": "ann-1",
+        "start": 0,
+        "end": 10,
+        "text": "合成案例：40歲女性",
+        "codes": [
+          "A1a",
+          "A1b"
+        ],
+        "explanation": "年齡與性別",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-2",
+        "start": 11,
+        "end": 18,
+        "text": "病前為行政人員",
+        "codes": [
+          "A1d"
+        ],
+        "explanation": "職業",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-3",
+        "start": 19,
+        "end": 31,
+        "text": "日常生活及家務可獨立完成",
+        "codes": [
+          "A2a"
+        ],
+        "explanation": "ADLs",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-4",
+        "start": 32,
+        "end": 38,
+        "text": "每週散步三次",
+        "codes": [
+          "A3"
+        ],
+        "explanation": "健康行為",
+        "status": "unverified"
+      }
+    ],
+    "acceptedAnnotations": 4,
+    "proposedAnnotations": 4,
+    "rejectedAnnotations": 0,
+    "codes": [
+      "A1a",
+      "A1b",
+      "A1d",
+      "A2a",
+      "A3"
+    ],
+    "metrics": {
+      "totalDurationNanoseconds": 101311614900,
+      "loadDurationNanoseconds": 53426757500,
+      "promptEvalDurationNanoseconds": 30268629000,
+      "evalDurationNanoseconds": 17593885000,
+      "promptTokens": 4376,
+      "cachedPromptTokens": 0,
+      "responseTokens": 205,
+      "tokensPerSecond": 11.65,
+      "roundTripMilliseconds": 101360,
+      "doneReason": "stop",
+      "availableFields": [
+        "roundTripMilliseconds",
+        "totalDurationNanoseconds",
+        "loadDurationNanoseconds",
+        "promptEvalDurationNanoseconds",
+        "evalDurationNanoseconds",
+        "promptTokens",
+        "cachedPromptTokens",
+        "responseTokens",
+        "tokensPerSecond"
+      ]
+    },
+    "scope": "Current production prompt composition and provider; synthetic input only; no HTTP application endpoint or database persistence; no teacher quality approval."
+  },
+  {
+    "id": "LIVE-B",
+    "profile": "llama3",
+    "model": "llama3.1:8b",
+    "stage": "IllnessCourse",
+    "input": "合成案例：1月3日自行車跌倒，影像記載右側硬腦膜下血腫，1月4日接受清除手術。1月8日GCS為E4V4M6，屬後期紀錄；初始完整GCS及意識喪失時長未記載，仍待確認。",
+    "started": "2026-12-09T09:25:23.3951148+00:00",
+    "finished": "2026-12-09T09:28:23.4098212+00:00",
+    "promptVersion": "professor-four-phase-20261120-b-v10",
+    "promptSha256": "f803e0463beda8d5c01a250fff3f15e82fda81030a0ccc10276cc7907126a463",
+    "result": "failed",
+    "errorType": "CaseChatException",
+    "status": 502,
+    "scope": "No raw exception or upstream body retained."
+  },
+  {
+    "id": "LIVE-C",
+    "profile": "llama3",
+    "model": "llama3.1:8b",
+    "stage": "FunctionalAssessment",
+    "input": "合成案例：目前肌力3分，移位需最大協助；MMSE為18/30，施測時嗜睡，須待清醒度穩定後進一步評估，不能單憑篩檢分數確診。",
+    "started": "2026-12-09T09:28:23.4140588+00:00",
+    "finished": "2026-12-09T09:28:23.4255+00:00",
+    "promptVersion": "professor-four-phase-20261120-v8",
+    "promptSha256": "4636143667869ec8d38eab793bf8a2ca508b9cf83bc4d00da5826dd89563de67",
+    "result": "failed",
+    "errorType": "CaseChatException",
+    "status": 502,
+    "scope": "No raw exception or upstream body retained."
+  },
+  {
+    "id": "LIVE-D",
+    "profile": "llama3",
+    "model": "llama3.1:8b",
+    "stage": "Psychosocial",
+    "input": "合成案例：已婚，與配偶及女兒同住，女兒為聯絡人；實際主要照顧者與可投入時間仍待確認。住家位於二樓且無電梯。",
+    "started": "2026-12-09T09:28:23.4258843+00:00",
+    "finished": "2026-12-09T09:28:23.4286702+00:00",
+    "promptVersion": "professor-four-phase-20261120-v8",
+    "promptSha256": "96075ce350059410896c7ba695ced66ce3c4606c22eb96755d20e016873a071d",
+    "result": "failed",
+    "errorType": "CaseChatException",
+    "status": 502,
+    "scope": "No raw exception or upstream body retained."
+  },
+  {
+    "id": "LIVE-A",
+    "profile": "qwen",
+    "model": "qwen3:8b",
+    "stage": "Premorbid",
+    "input": "合成案例：40歲女性，病前為行政人員，日常生活及家務可獨立完成，每週散步三次。",
+    "started": "2026-12-09T09:28:23.4379944+00:00",
+    "finished": "2026-12-09T09:28:23.4422616+00:00",
+    "promptVersion": "professor-four-phase-20261120-v8",
+    "promptSha256": "0682bceb491f0a3df5cbab18d00a8783c2385ac6760e27261cc8f3967db5ad0c",
+    "result": "failed",
+    "errorType": "CaseChatException",
+    "status": 502,
+    "scope": "No raw exception or upstream body retained."
+  },
+  {
+    "id": "LIVE-B",
+    "profile": "qwen",
+    "model": "qwen3:8b",
+    "stage": "IllnessCourse",
+    "input": "合成案例：1月3日自行車跌倒，影像記載右側硬腦膜下血腫，1月4日接受清除手術。1月8日GCS為E4V4M6，屬後期紀錄；初始完整GCS及意識喪失時長未記載，仍待確認。",
+    "started": "2026-12-09T09:28:23.4426267+00:00",
+    "finished": "2026-12-09T09:28:23.4449339+00:00",
+    "promptVersion": "professor-four-phase-20261120-b-v10",
+    "promptSha256": "f803e0463beda8d5c01a250fff3f15e82fda81030a0ccc10276cc7907126a463",
+    "result": "failed",
+    "errorType": "CaseChatException",
+    "status": 502,
+    "scope": "No raw exception or upstream body retained."
+  },
+  {
+    "id": "LIVE-C",
+    "profile": "qwen",
+    "model": "qwen3:8b",
+    "stage": "FunctionalAssessment",
+    "input": "合成案例：目前肌力3分，移位需最大協助；MMSE為18/30，施測時嗜睡，須待清醒度穩定後進一步評估，不能單憑篩檢分數確診。",
+    "started": "2026-12-09T09:28:23.4480804+00:00",
+    "finished": "2026-12-09T09:28:23.4507835+00:00",
+    "promptVersion": "professor-four-phase-20261120-v8",
+    "promptSha256": "4636143667869ec8d38eab793bf8a2ca508b9cf83bc4d00da5826dd89563de67",
+    "result": "failed",
+    "errorType": "CaseChatException",
+    "status": 502,
+    "scope": "No raw exception or upstream body retained."
+  },
+  {
+    "id": "LIVE-D",
+    "profile": "qwen",
+    "model": "qwen3:8b",
+    "stage": "Psychosocial",
+    "input": "合成案例：已婚，與配偶及女兒同住，女兒為聯絡人；實際主要照顧者與可投入時間仍待確認。住家位於二樓且無電梯。",
+    "started": "2026-12-09T09:28:23.4521671+00:00",
+    "finished": "2026-12-09T09:28:23.4544772+00:00",
+    "promptVersion": "professor-four-phase-20261120-v8",
+    "promptSha256": "96075ce350059410896c7ba695ced66ce3c4606c22eb96755d20e016873a071d",
+    "result": "failed",
+    "errorType": "CaseChatException",
+    "status": 502,
+    "scope": "No raw exception or upstream body retained."
+  }
+]

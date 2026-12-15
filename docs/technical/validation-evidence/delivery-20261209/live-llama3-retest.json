@@ -1,0 +1,620 @@
+[
+  {
+    "id": "LIVE-A",
+    "profile": "llama3",
+    "model": "llama3.1:8b",
+    "stage": "Premorbid",
+    "input": "合成案例：40歲女性，病前為行政人員，日常生活及家務可獨立完成，每週散步三次。",
+    "started": "2026-12-09T09:34:44.0265301+00:00",
+    "finished": "2026-12-09T09:35:11.0999239+00:00",
+    "promptVersion": "professor-four-phase-20261120-v8",
+    "promptSha256": "0682bceb491f0a3df5cbab18d00a8783c2385ac6760e27261cc8f3967db5ad0c",
+    "ruleVersion": 0,
+    "definitionVersion": "category-definitions-20261201-v1",
+    "result": "passed",
+    "feedback": "目前作答階段：A 病前功能\n原文實際分類：A1人口學資料\n修改建議：需補充更多人口學資料，例如年齡、性別、教育程度、職業、疾病史等。\n",
+    "annotations": [
+      {
+        "annotationId": "ann-1",
+        "start": 0,
+        "end": 10,
+        "text": "合成案例：40歲女性",
+        "codes": [
+          "A1a",
+          "A1b"
+        ],
+        "explanation": "年齡與性別",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-2",
+        "start": 11,
+        "end": 18,
+        "text": "病前為行政人員",
+        "codes": [
+          "A1d"
+        ],
+        "explanation": "職業",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-3",
+        "start": 19,
+        "end": 31,
+        "text": "日常生活及家務可獨立完成",
+        "codes": [
+          "A2a"
+        ],
+        "explanation": "ADLs",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-4",
+        "start": 32,
+        "end": 38,
+        "text": "每週散步三次",
+        "codes": [
+          "A3"
+        ],
+        "explanation": "健康行為",
+        "status": "unverified"
+      }
+    ],
+    "acceptedAnnotations": 4,
+    "proposedAnnotations": 4,
+    "rejectedAnnotations": 0,
+    "codes": [
+      "A1a",
+      "A1b",
+      "A1d",
+      "A2a",
+      "A3"
+    ],
+    "metrics": {
+      "totalDurationNanoseconds": 26928720300,
+      "loadDurationNanoseconds": 4900685000,
+      "promptEvalDurationNanoseconds": 5745937000,
+      "evalDurationNanoseconds": 16268690000,
+      "promptTokens": 4376,
+      "cachedPromptTokens": 0,
+      "responseTokens": 205,
+      "tokensPerSecond": 12.6,
+      "roundTripMilliseconds": 26986,
+      "doneReason": "stop",
+      "availableFields": [
+        "roundTripMilliseconds",
+        "totalDurationNanoseconds",
+        "loadDurationNanoseconds",
+        "promptEvalDurationNanoseconds",
+        "evalDurationNanoseconds",
+        "promptTokens",
+        "cachedPromptTokens",
+        "responseTokens",
+        "tokensPerSecond"
+      ]
+    },
+    "scope": "Current production prompt composition and provider; synthetic input only; no HTTP application endpoint or database persistence; no teacher quality approval."
+  },
+  {
+    "id": "LIVE-B",
+    "profile": "llama3",
+    "model": "llama3.1:8b",
+    "stage": "IllnessCourse",
+    "input": "合成案例：1月3日自行車跌倒，影像記載右側硬腦膜下血腫，1月4日接受清除手術。1月8日GCS為E4V4M6，屬後期紀錄；初始完整GCS及意識喪失時長未記載，仍待確認。",
+    "started": "2026-12-09T09:35:11.1134515+00:00",
+    "finished": "2026-12-09T09:38:11.1362214+00:00",
+    "promptVersion": "professor-four-phase-20261120-b-v10",
+    "promptSha256": "f803e0463beda8d5c01a250fff3f15e82fda81030a0ccc10276cc7907126a463",
+    "result": "failed",
+    "errorType": "CaseChatException",
+    "status": 502,
+    "diagnostic": {
+      "code": "provider_timeout",
+      "reason": "等候模型服務超時；本次 HTTP 等候上限為 180 秒。沒有取得完整回覆，並非確認模型拒答。",
+      "upstreamStatus": null,
+      "modelName": null,
+      "performanceMetrics": null
+    },
+    "scope": "No raw exception or upstream body retained."
+  },
+  {
+    "id": "LIVE-C",
+    "profile": "llama3",
+    "model": "llama3.1:8b",
+    "stage": "FunctionalAssessment",
+    "input": "合成案例：目前肌力3分，移位需最大協助；MMSE為18/30，施測時嗜睡，須待清醒度穩定後進一步評估，不能單憑篩檢分數確診。",
+    "started": "2026-12-09T09:38:11.1435608+00:00",
+    "finished": "2026-12-09T09:39:20.4440719+00:00",
+    "promptVersion": "professor-four-phase-20261120-v8",
+    "promptSha256": "4636143667869ec8d38eab793bf8a2ca508b9cf83bc4d00da5826dd89563de67",
+    "ruleVersion": 0,
+    "definitionVersion": "category-definitions-20261201-v1",
+    "result": "passed",
+    "feedback": "目前作答階段：C 功能評估結果\n原文實際分類：B4疾病病程\n修改建議：整合個案目前的功能狀態、臨床觀察及相關評估結果。\n注意：不只是羅列測驗結果，而是說明評估結果所反映的功能表現，以及對實際生活可能造成的影響。",
+    "annotations": [
+      {
+        "annotationId": "ann-1",
+        "start": 0,
+        "end": 11,
+        "text": "合成案例：目前肌力3分",
+        "codes": [
+          "C2",
+          "C5"
+        ],
+        "explanation": "C2肌力評估結果：肌力3分，移位需最大協助\nC5日常生活活動：目前ADL/IADL、協助程度、移位、行走、平衡、排泄及功能量表\n注意：C2與C5分別評估肌力與日常生活活動，不能混淆。",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-2",
+        "start": 12,
+        "end": 19,
+        "text": "移位需最大協助",
+        "codes": [
+          "C5"
+        ],
+        "explanation": "C5日常生活活動：目前ADL/IADL、協助程度、移位、行走、平衡、排泄及功能量表\n注意：移位需最大協助，表明個案的日常生活活動受到了嚴重影響。",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-3",
+        "start": 20,
+        "end": 30,
+        "text": "MMSE為18/30",
+        "codes": [
+          "C1"
+        ],
+        "explanation": "C1意識狀態與心智功能：目前警醒、定向、注意、記憶、語言理解、情緒、行為、睡眠及測量結果\n注意：MMSE為18/30，表明個案的意識狀態與心智功能有所受損。",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-4",
+        "start": 31,
+        "end": 36,
+        "text": "施測時嗜睡",
+        "codes": [
+          "C1"
+        ],
+        "explanation": "C1意識狀態與心智功能：目前警醒、定向、注意、記憶、語言理解、情緒、行為、睡眠及測量結果\n注意：施測時嗜睡，表明個案的睡眠狀態有問題。",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-5",
+        "start": 37,
+        "end": 50,
+        "text": "須待清醒度穩定後進一步評估",
+        "codes": [
+          "C1"
+        ],
+        "explanation": "C1意識狀態與心智功能：目前警醒、定向、注意、記憶、語言理解、情緒、行為、睡眠及測量結果\n注意：須待清醒度穩定後進一步評估，表明個案的意識狀態與心智功能需要進一步評估。",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-6",
+        "start": 51,
+        "end": 61,
+        "text": "不能單憑篩檢分數確診",
+        "codes": [
+          "B2"
+        ],
+        "explanation": "B2疾病嚴重度：疾病嚴重度的指標及測量時點，需保留資料不足的限制\n注意：不能單憑篩檢分數確診，表明個案的疾病嚴重度需要進一步評估。",
+        "status": "unverified"
+      }
+    ],
+    "acceptedAnnotations": 6,
+    "proposedAnnotations": 6,
+    "rejectedAnnotations": 0,
+    "codes": [
+      "B2",
+      "C1",
+      "C2",
+      "C5"
+    ],
+    "metrics": {
+      "totalDurationNanoseconds": 69277555200,
+      "loadDurationNanoseconds": 10121100,
+      "promptEvalDurationNanoseconds": 5880711000,
+      "evalDurationNanoseconds": 63119460000,
+      "promptTokens": 4446,
+      "cachedPromptTokens": 12,
+      "responseTokens": 685,
+      "tokensPerSecond": 10.85,
+      "roundTripMilliseconds": 69296,
+      "doneReason": "stop",
+      "availableFields": [
+        "roundTripMilliseconds",
+        "totalDurationNanoseconds",
+        "loadDurationNanoseconds",
+        "promptEvalDurationNanoseconds",
+        "evalDurationNanoseconds",
+        "promptTokens",
+        "cachedPromptTokens",
+        "responseTokens",
+        "tokensPerSecond"
+      ]
+    },
+    "scope": "Current production prompt composition and provider; synthetic input only; no HTTP application endpoint or database persistence; no teacher quality approval."
+  },
+  {
+    "id": "LIVE-D",
+    "profile": "llama3",
+    "model": "llama3.1:8b",
+    "stage": "Psychosocial",
+    "input": "合成案例：已婚，與配偶及女兒同住，女兒為聯絡人；實際主要照顧者與可投入時間仍待確認。住家位於二樓且無電梯。",
+    "started": "2026-12-09T09:39:20.4445864+00:00",
+    "finished": "2026-12-09T09:39:50.3868664+00:00",
+    "promptVersion": "professor-four-phase-20261120-v8",
+    "promptSha256": "96075ce350059410896c7ba695ced66ce3c4606c22eb96755d20e016873a071d",
+    "ruleVersion": 0,
+    "definitionVersion": "category-definitions-20261201-v1",
+    "result": "passed",
+    "feedback": "目前作答階段：D 心理社會條件\n原文實際分類：D3家庭支持\n修改建議：需明確實際主要照顧者與可投入時間，不能只列聯絡人。\n",
+    "annotations": [
+      {
+        "annotationId": "ann-1",
+        "start": 0,
+        "end": 7,
+        "text": "合成案例：已婚",
+        "codes": [
+          "D1"
+        ],
+        "explanation": "D1婚姻狀態",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-2",
+        "start": 8,
+        "end": 16,
+        "text": "與配偶及女兒同住",
+        "codes": [
+          "D2"
+        ],
+        "explanation": "D2住家條件",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-3",
+        "start": 17,
+        "end": 23,
+        "text": "女兒為聯絡人",
+        "codes": [
+          "D3a"
+        ],
+        "explanation": "D3a同住成員",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-4",
+        "start": 24,
+        "end": 41,
+        "text": "實際主要照顧者與可投入時間仍待確認",
+        "codes": [
+          "D3b"
+        ],
+        "explanation": "D3b實際主要照顧者",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-5",
+        "start": 42,
+        "end": 52,
+        "text": "住家位於二樓且無電梯",
+        "codes": [
+          "D2"
+        ],
+        "explanation": "D2住家條件",
+        "status": "unverified"
+      }
+    ],
+    "acceptedAnnotations": 5,
+    "proposedAnnotations": 5,
+    "rejectedAnnotations": 0,
+    "codes": [
+      "D1",
+      "D2",
+      "D3a",
+      "D3b"
+    ],
+    "metrics": {
+      "totalDurationNanoseconds": 29939349500,
+      "loadDurationNanoseconds": 4647100,
+      "promptEvalDurationNanoseconds": 5852465000,
+      "evalDurationNanoseconds": 23875673000,
+      "promptTokens": 4336,
+      "cachedPromptTokens": 12,
+      "responseTokens": 283,
+      "tokensPerSecond": 11.85,
+      "roundTripMilliseconds": 29940,
+      "doneReason": "stop",
+      "availableFields": [
+        "roundTripMilliseconds",
+        "totalDurationNanoseconds",
+        "loadDurationNanoseconds",
+        "promptEvalDurationNanoseconds",
+        "evalDurationNanoseconds",
+        "promptTokens",
+        "cachedPromptTokens",
+        "responseTokens",
+        "tokensPerSecond"
+      ]
+    },
+    "scope": "Current production prompt composition and provider; synthetic input only; no HTTP application endpoint or database persistence; no teacher quality approval."
+  },
+  {
+    "id": "LIVE-A",
+    "profile": "qwen",
+    "model": "qwen3:8b",
+    "stage": "Premorbid",
+    "input": "合成案例：40歲女性，病前為行政人員，日常生活及家務可獨立完成，每週散步三次。",
+    "started": "2026-12-09T09:39:50.3904377+00:00",
+    "finished": "2026-12-09T09:41:06.4791215+00:00",
+    "promptVersion": "professor-four-phase-20261120-v8",
+    "promptSha256": "0682bceb491f0a3df5cbab18d00a8783c2385ac6760e27261cc8f3967db5ad0c",
+    "ruleVersion": 0,
+    "definitionVersion": "category-definitions-20261201-v1",
+    "result": "passed",
+    "feedback": "目前作答階段為A（病前功能），已記載年齡、性別、職業及日常生活能力，符合A1a、A1b、A1d、A2a的分類。建議補充教育程度、疾病史、利手、慣用語言及家族史等人口學資料（A1c、A1e、A1f、A1g、A1h），以完整病前功能評估。此外，提及「每週散步三次」符合A3健康行為，但建議明確運動類型、強度及持續時間。未提及家事性活動（IADLs）如購物、財務管理等，建議補充以更完整評估病前功能。",
+    "annotations": [
+      {
+        "annotationId": "ann-1",
+        "start": 0,
+        "end": 10,
+        "text": "合成案例：40歲女性",
+        "codes": [
+          "A1a",
+          "A1b",
+          "A1d",
+          "A1e",
+          "A2a"
+        ],
+        "explanation": "已記載年齡、性別、職業、日常生活能力，符合A階段病前功能描述，但未提及教育程度、疾病史等其他人口學資料。",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-2",
+        "start": 0,
+        "end": 10,
+        "text": "合成案例：40歲女性",
+        "codes": [
+          "A1c",
+          "A1f",
+          "A1g",
+          "A1h"
+        ],
+        "explanation": "未提及教育程度、利手、慣用語言及家族史等人口學資料，建議補充以完整病前功能評估。",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-3",
+        "start": 0,
+        "end": 10,
+        "text": "合成案例：40歲女性",
+        "codes": [
+          "A2b"
+        ],
+        "explanation": "未提及家事性活動（IADLs）如購物、財務管理等，建議補充以更完整評估病前功能。",
+        "status": "unverified"
+      }
+    ],
+    "acceptedAnnotations": 3,
+    "proposedAnnotations": 5,
+    "rejectedAnnotations": 2,
+    "codes": [
+      "A1a",
+      "A1b",
+      "A1c",
+      "A1d",
+      "A1e",
+      "A1f",
+      "A1g",
+      "A1h",
+      "A2a",
+      "A2b"
+    ],
+    "metrics": {
+      "totalDurationNanoseconds": 76077801300,
+      "loadDurationNanoseconds": 5204636500,
+      "promptEvalDurationNanoseconds": 5497251000,
+      "evalDurationNanoseconds": 65339969000,
+      "promptTokens": 3917,
+      "cachedPromptTokens": 0,
+      "responseTokens": 625,
+      "tokensPerSecond": 9.57,
+      "roundTripMilliseconds": 76086,
+      "doneReason": "stop",
+      "availableFields": [
+        "roundTripMilliseconds",
+        "totalDurationNanoseconds",
+        "loadDurationNanoseconds",
+        "promptEvalDurationNanoseconds",
+        "evalDurationNanoseconds",
+        "promptTokens",
+        "cachedPromptTokens",
+        "responseTokens",
+        "tokensPerSecond"
+      ]
+    },
+    "scope": "Current production prompt composition and provider; synthetic input only; no HTTP application endpoint or database persistence; no teacher quality approval."
+  },
+  {
+    "id": "LIVE-B",
+    "profile": "qwen",
+    "model": "qwen3:8b",
+    "stage": "IllnessCourse",
+    "input": "合成案例：1月3日自行車跌倒，影像記載右側硬腦膜下血腫，1月4日接受清除手術。1月8日GCS為E4V4M6，屬後期紀錄；初始完整GCS及意識喪失時長未記載，仍待確認。",
+    "started": "2026-12-09T09:41:06.4797993+00:00",
+    "finished": "2026-12-09T09:41:59.0256302+00:00",
+    "promptVersion": "professor-four-phase-20261120-b-v10",
+    "promptSha256": "f803e0463beda8d5c01a250fff3f15e82fda81030a0ccc10276cc7907126a463",
+    "ruleVersion": 0,
+    "definitionVersion": "category-definitions-20261201-v1",
+    "result": "passed",
+    "feedback": "案例已提供受傷時間、機制及手術資訊，符合B階段。GCS為後期紀錄，無法作為初始評估，需說明資料不足。建議補充初始GCS及意識喪失時長以完善病程描述。",
+    "annotations": [
+      {
+        "annotationId": "ann-1",
+        "start": 0,
+        "end": 14,
+        "text": "合成案例：1月3日自行車跌倒",
+        "codes": [
+          "B1b",
+          "B1c"
+        ],
+        "explanation": "「1月3日自行車跌倒」符合B1b受傷時間，「自行車跌倒」為B1c受傷機制，符合B階段。",
+        "status": "unverified"
+      }
+    ],
+    "acceptedAnnotations": 1,
+    "proposedAnnotations": 4,
+    "rejectedAnnotations": 3,
+    "codes": [
+      "B1b",
+      "B1c"
+    ],
+    "metrics": {
+      "totalDurationNanoseconds": 52540900400,
+      "loadDurationNanoseconds": 12160700,
+      "promptEvalDurationNanoseconds": 5698286000,
+      "evalDurationNanoseconds": 46663223000,
+      "promptTokens": 4097,
+      "cachedPromptTokens": 8,
+      "responseTokens": 447,
+      "tokensPerSecond": 9.58,
+      "roundTripMilliseconds": 52544,
+      "doneReason": "stop",
+      "availableFields": [
+        "roundTripMilliseconds",
+        "totalDurationNanoseconds",
+        "loadDurationNanoseconds",
+        "promptEvalDurationNanoseconds",
+        "evalDurationNanoseconds",
+        "promptTokens",
+        "cachedPromptTokens",
+        "responseTokens",
+        "tokensPerSecond"
+      ]
+    },
+    "scope": "Current production prompt composition and provider; synthetic input only; no HTTP application endpoint or database persistence; no teacher quality approval."
+  },
+  {
+    "id": "LIVE-C",
+    "profile": "qwen",
+    "model": "qwen3:8b",
+    "stage": "FunctionalAssessment",
+    "input": "合成案例：目前肌力3分，移位需最大協助；MMSE為18/30，施測時嗜睡，須待清醒度穩定後進一步評估，不能單憑篩檢分數確診。",
+    "started": "2026-12-09T09:41:59.0262439+00:00",
+    "finished": "2026-12-09T09:43:02.3416807+00:00",
+    "promptVersion": "professor-four-phase-20261120-v8",
+    "promptSha256": "4636143667869ec8d38eab793bf8a2ca508b9cf83bc4d00da5826dd89563de67",
+    "ruleVersion": 0,
+    "definitionVersion": "category-definitions-20261201-v1",
+    "result": "passed",
+    "feedback": "目前作答階段為C（功能評估結果），內容涉及肌力（C2）、移位協助（C5）、MMSE（C1）及意識狀態（C1）等評估項目，符合C階段的評估重點。建議明確指出評估時點、測試工具及施測條件，以強化評估結果的臨床意義。",
+    "annotations": [
+      {
+        "annotationId": "ann-1",
+        "start": 0,
+        "end": 11,
+        "text": "合成案例：目前肌力3分",
+        "codes": [
+          "C2",
+          "C5"
+        ],
+        "explanation": "提及肌力評估（C2）及移位協助（C5），符合C階段功能評估的範疇。",
+        "status": "unverified"
+      }
+    ],
+    "acceptedAnnotations": 1,
+    "proposedAnnotations": 6,
+    "rejectedAnnotations": 5,
+    "codes": [
+      "C2",
+      "C5"
+    ],
+    "metrics": {
+      "totalDurationNanoseconds": 63312095100,
+      "loadDurationNanoseconds": 14209800,
+      "promptEvalDurationNanoseconds": 5562006000,
+      "evalDurationNanoseconds": 57567562000,
+      "promptTokens": 3969,
+      "cachedPromptTokens": 8,
+      "responseTokens": 550,
+      "tokensPerSecond": 9.55,
+      "roundTripMilliseconds": 63313,
+      "doneReason": "stop",
+      "availableFields": [
+        "roundTripMilliseconds",
+        "totalDurationNanoseconds",
+        "loadDurationNanoseconds",
+        "promptEvalDurationNanoseconds",
+        "evalDurationNanoseconds",
+        "promptTokens",
+        "cachedPromptTokens",
+        "responseTokens",
+        "tokensPerSecond"
+      ]
+    },
+    "scope": "Current production prompt composition and provider; synthetic input only; no HTTP application endpoint or database persistence; no teacher quality approval."
+  },
+  {
+    "id": "LIVE-D",
+    "profile": "qwen",
+    "model": "qwen3:8b",
+    "stage": "Psychosocial",
+    "input": "合成案例：已婚，與配偶及女兒同住，女兒為聯絡人；實際主要照顧者與可投入時間仍待確認。住家位於二樓且無電梯。",
+    "started": "2026-12-09T09:43:02.3427659+00:00",
+    "finished": "2026-12-09T09:43:51.925576+00:00",
+    "promptVersion": "professor-four-phase-20261120-v8",
+    "promptSha256": "96075ce350059410896c7ba695ced66ce3c4606c22eb96755d20e016873a071d",
+    "ruleVersion": 0,
+    "definitionVersion": "category-definitions-20261201-v1",
+    "result": "passed",
+    "feedback": "目前作答階段為D心理社會條件，已正確標註D1婚姻狀態、D3a同住成員及D2住家條件。女兒為聯絡人，但未明確為主要照顧者，因此D3b需保留未確認狀態。建議明確標註主要照顧者及照顧責任證據，以符合D3b的標準。",
+    "annotations": [
+      {
+        "annotationId": "ann-1",
+        "start": 0,
+        "end": 7,
+        "text": "合成案例：已婚",
+        "codes": [
+          "D1",
+          "D3a",
+          "D3b"
+        ],
+        "explanation": "已婚，符合D1婚姻狀態；與配偶及女兒同住，符合D3a同住成員；女兒為聯絡人，但未明確為主要照顧者，因此D3b需保留未確認狀態。",
+        "status": "unverified"
+      }
+    ],
+    "acceptedAnnotations": 1,
+    "proposedAnnotations": 4,
+    "rejectedAnnotations": 3,
+    "codes": [
+      "D1",
+      "D3a",
+      "D3b"
+    ],
+    "metrics": {
+      "totalDurationNanoseconds": 49579861000,
+      "loadDurationNanoseconds": 4218800,
+      "promptEvalDurationNanoseconds": 5508836000,
+      "evalDurationNanoseconds": 43854000000,
+      "promptTokens": 3863,
+      "cachedPromptTokens": 8,
+      "responseTokens": 429,
+      "tokensPerSecond": 9.78,
+      "roundTripMilliseconds": 49581,
+      "doneReason": "stop",
+      "availableFields": [
+        "roundTripMilliseconds",
+        "totalDurationNanoseconds",
+        "loadDurationNanoseconds",
+        "promptEvalDurationNanoseconds",
+        "evalDurationNanoseconds",
+        "promptTokens",
+        "cachedPromptTokens",
+        "responseTokens",
+        "tokensPerSecond"
+      ]
+    },
+    "scope": "Current production prompt composition and provider; synthetic input only; no HTTP application endpoint or database persistence; no teacher quality approval."
+  }
+]

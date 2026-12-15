@@ -1,0 +1,623 @@
+{
+  "asOf": "2026-12-09",
+  "scope": "現行 Vue 介面、合成資料。新擷取的所有應用請求均攔截，無實際後端、DB 或模型呼叫；截圖不構成人工驗收。",
+  "assets": {
+    "index-C60bWHbC.js": "97fa52e30062ba6c8b32519a02183d2e6712f2965454326a646475ae99257df5",
+    "index-Yr64bWa9.css": "d5824fd138e35bc45a8669c7630f474e951b5a2a2bba6f6e267157e757b4eec4"
+  },
+  "figures": {
+    "01-login.png": {
+      "source": ".codex-build/generic-brand/browser/studio-csmu-corrections-sh-c8d1b-ename-download-and-no-timer/generic-brand-login-desktop.png",
+      "sha256": "593e84793dcb07a94778c27b8e5e96c6415e564488fe234a6d8583bd0f7c54f7",
+      "width": 1440,
+      "height": 1050
+    },
+    "10-enrolled-course.png": {
+      "source": "quiz-capture (current manual capture)",
+      "sha256": "f79225509b012390dc1bb20cf1e7d945402144000635b619a44ec6dbbb16d349",
+      "width": 1070,
+      "height": 564
+    },
+    "03-course-unit.png": {
+      "source": "courses-capture (current manual capture)",
+      "sha256": "50d255187bd38e40874ad37a1a4ca8dd893213e8b3fb1cc362d129552c0cd297",
+      "width": 1070,
+      "height": 576
+    },
+    "11-student-quiz.png": {
+      "source": "quiz-capture (current manual capture)",
+      "sha256": "0aec6a72073e90f9d535d9e387c7af0c29837fb9b2b2c916707be3924fe39318",
+      "width": 1070,
+      "height": 438
+    },
+    "06-pdf-submission.png": {
+      "source": "pdf-capture (current manual capture)",
+      "sha256": "77d50f149eb08eaaf03a2bd4e8656d59b23c9883fd3b3606248e47a3e4d5deb9",
+      "width": 1070,
+      "height": 597
+    },
+    "01-student-writing.png": {
+      "source": "docs/technical/figures/prototype-v05/01-student-writing.png",
+      "sha256": "e050a3b5f7edbdf1c834935c47882b60271ef042cfcbb2985d4fda034f81d6b4",
+      "width": 928,
+      "height": 495
+    },
+    "02-feedback-and-categories.png": {
+      "source": "docs/technical/figures/prototype-v05/02-feedback-and-categories.png",
+      "sha256": "bf431a7e63db80636de2cf475e23b1dae98a90765ea722e99b76e14236b5fb05",
+      "width": 734,
+      "height": 708
+    },
+    "08-hover-highlighting.png": {
+      "source": "docs/technical/figures/prototype-v05/08-hover-highlighting.png",
+      "sha256": "f060dee6915baee3508e6aff7342a0b9d44b833fdbe7f5cea1f5c1515996b17b",
+      "width": 743,
+      "height": 653
+    },
+    "08b-classification-detail.png": {
+      "source": "docs/technical/figures/prototype-v05/08b-classification-detail.png",
+      "sha256": "ec9396df56251aa4a8aae203938385d1429420b2fdbcff2ac361874ddaef9b8d",
+      "width": 352,
+      "height": 288
+    },
+    "03-answer-version-comparison.png": {
+      "source": "docs/technical/figures/prototype-v05/03-answer-version-comparison.png",
+      "sha256": "0d17c887eb3ce53ec26576d94a2178aa2cd2bd5c431bc9ec560f560ad9af37ac",
+      "width": 1076,
+      "height": 524
+    },
+    "04-formal-preview.png": {
+      "source": "docs/technical/figures/prototype-v05/04-formal-preview.png",
+      "sha256": "aac96eef629092e3a795121f64d2e30ccd68bd92b3194e1b349cacdcbde55e99",
+      "width": 1068,
+      "height": 557
+    },
+    "02-new-course.png": {
+      "source": "courses-capture (current manual capture)",
+      "sha256": "849c087788aecaee4aeafabcfa90ddec8660c04b8cffa87c430e66f5208428ea",
+      "width": 1070,
+      "height": 364
+    },
+    "05-course-roster.png": {
+      "source": "courses-capture (current manual capture)",
+      "sha256": "cd1f767c85ef880bee10d69355f83bfa441b4e1c25e9e4856b859530aa41e950",
+      "width": 1070,
+      "height": 446
+    },
+    "04-material-upload.png": {
+      "source": "courses-capture (current manual capture)",
+      "sha256": "9420c015beac929923daad1ec9cd75ad7c71bae3bae493559ab6338a741013c8",
+      "width": 1020,
+      "height": 569
+    },
+    "12-quiz-setup.png": {
+      "source": "assessment-capture (current manual capture)",
+      "sha256": "7c3308981522a05d45bd1cf0750e25dabb55b13b9e9f1c5eb0cec0c5926e6ccf",
+      "width": 936,
+      "height": 625
+    },
+    "07-review-return.png": {
+      "source": "review-capture (current manual capture)",
+      "sha256": "348347220d47cc8b091205aafe4972f5224b179ef7b2656749bb3570226e8529",
+      "width": 700,
+      "height": 244
+    },
+    "09b-category-rule-editor.png": {
+      "source": "docs/technical/figures/prototype-v05/09b-category-rule-editor.png",
+      "sha256": "d3976ab06b30e11f7a6d2981cf7e82b55984ab9251dacf88440c7ea957c653de",
+      "width": 988,
+      "height": 778
+    },
+    "05-teacher-statistics.png": {
+      "source": "docs/technical/figures/prototype-v05/05-teacher-statistics.png",
+      "sha256": "70178e2935f1985c4252c22971e0a19d23abd9e3c627f94e503b49c1f8fa268d",
+      "width": 1308,
+      "height": 945
+    },
+    "06-learning-timeline.png": {
+      "source": "docs/technical/figures/prototype-v05/06-learning-timeline.png",
+      "sha256": "eff56ab138909b0b6ec80d508c3c1e2ceb5f816a2e97d52af3e5ce76e28bbde0",
+      "width": 1308,
+      "height": 1204
+    },
+    "08-gradebook.png": {
+      "source": "grade-capture (current manual capture)",
+      "sha256": "e5004c4c7f23085acc9d3680f0b765026658fafa88b4c0f08dcfb268e54a971f",
+      "width": 1020,
+      "height": 911
+    },
+    "13-offline-exam.png": {
+      "source": "assessment-capture (current manual capture)",
+      "sha256": "dcbc2ac7a6466d63bde909c3876288bbda583411da9c5bb337d3d9ede9860533",
+      "width": 1020,
+      "height": 442
+    },
+    "09-admin-account.png": {
+      "source": "admin-capture (current manual capture)",
+      "sha256": "164fc38d855f2083875298eb0e09c3f6f0d7359c82227f35a1aabeecccb3eadf",
+      "width": 1070,
+      "height": 428
+    }
+  },
+  "newCaptures": {
+    "admin-capture": {
+      "id": "admin",
+      "images": [
+        {
+          "file": "09-admin-account.png",
+          "width": 1070,
+          "height": 428,
+          "sha256": "164fc38d855f2083875298eb0e09c3f6f0d7359c82227f35a1aabeecccb3eadf"
+        }
+      ],
+      "api": [
+        [
+          "GET",
+          "/api/auth/session"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/accounts"
+        ]
+      ],
+      "errors": [],
+      "http": [],
+      "hosts": [
+        "manual.invalid"
+      ]
+    },
+    "assessment-capture": {
+      "id": "assessment",
+      "images": [
+        {
+          "file": "12-quiz-setup.png",
+          "width": 936,
+          "height": 625,
+          "sha256": "7c3308981522a05d45bd1cf0750e25dabb55b13b9e9f1c5eb0cec0c5926e6ccf"
+        },
+        {
+          "file": "13-offline-exam.png",
+          "width": 1020,
+          "height": 442,
+          "sha256": "dcbc2ac7a6466d63bde909c3876288bbda583411da9c5bb337d3d9ede9860533"
+        }
+      ],
+      "api": [
+        [
+          "GET",
+          "/api/auth/session"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/courses/training"
+        ],
+        [
+          "GET",
+          "/api/courses/training/units/u1"
+        ],
+        [
+          "GET",
+          "/api/courses/training/units/u1"
+        ],
+        [
+          "GET",
+          "/api/courses/training"
+        ],
+        [
+          "GET",
+          "/api/courses/training/curriculum"
+        ],
+        [
+          "GET",
+          "/api/courses/training/resources"
+        ],
+        [
+          "GET",
+          "/api/auth/session"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/courses/training"
+        ],
+        [
+          "GET",
+          "/api/courses/training"
+        ],
+        [
+          "GET",
+          "/api/courses/training/assessments"
+        ],
+        [
+          "GET",
+          "/api/courses/training/gradebook"
+        ],
+        [
+          "GET",
+          "/api/courses/training/exams"
+        ]
+      ],
+      "errors": [],
+      "http": [],
+      "hosts": [
+        "manual.invalid"
+      ]
+    },
+    "courses-capture": {
+      "id": "courses",
+      "images": [
+        {
+          "file": "02-new-course.png",
+          "width": 1070,
+          "height": 364,
+          "sha256": "849c087788aecaee4aeafabcfa90ddec8660c04b8cffa87c430e66f5208428ea"
+        },
+        {
+          "file": "03-course-unit.png",
+          "width": 1070,
+          "height": 576,
+          "sha256": "50d255187bd38e40874ad37a1a4ca8dd893213e8b3fb1cc362d129552c0cd297"
+        },
+        {
+          "file": "04-material-upload.png",
+          "width": 1020,
+          "height": 569,
+          "sha256": "9420c015beac929923daad1ec9cd75ad7c71bae3bae493559ab6338a741013c8"
+        },
+        {
+          "file": "05-course-roster.png",
+          "width": 1070,
+          "height": 446,
+          "sha256": "cd1f767c85ef880bee10d69355f83bfa441b4e1c25e9e4856b859530aa41e950"
+        }
+      ],
+      "api": [
+        [
+          "GET",
+          "/api/auth/session"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/academic-calendar"
+        ],
+        [
+          "GET",
+          "/api/courses"
+        ],
+        [
+          "GET",
+          "/api/auth/session"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/courses/training"
+        ],
+        [
+          "GET",
+          "/api/courses/training/units/u1"
+        ],
+        [
+          "GET",
+          "/api/courses/training/units/u1"
+        ],
+        [
+          "GET",
+          "/api/courses/training"
+        ],
+        [
+          "GET",
+          "/api/courses/training/curriculum"
+        ],
+        [
+          "GET",
+          "/api/courses/training/resources"
+        ],
+        [
+          "GET",
+          "/api/courses/training/curriculum"
+        ],
+        [
+          "GET",
+          "/api/auth/session"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/courses/training"
+        ],
+        [
+          "GET",
+          "/api/courses/training"
+        ],
+        [
+          "GET",
+          "/api/courses/training/members"
+        ],
+        [
+          "GET",
+          "/api/courses/training/eligible-accounts"
+        ]
+      ],
+      "errors": [],
+      "http": [],
+      "hosts": [
+        "manual.invalid"
+      ]
+    },
+    "grade-capture": {
+      "id": "grade",
+      "images": [
+        {
+          "file": "08-gradebook.png",
+          "width": 1020,
+          "height": 911,
+          "sha256": "e5004c4c7f23085acc9d3680f0b765026658fafa88b4c0f08dcfb268e54a971f"
+        }
+      ],
+      "api": [
+        [
+          "GET",
+          "/api/auth/session"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/courses/grade-export-fixture"
+        ],
+        [
+          "GET",
+          "/api/courses/grade-export-fixture"
+        ],
+        [
+          "GET",
+          "/api/courses/grade-export-fixture/gradebook"
+        ],
+        [
+          "GET",
+          "/api/courses/grade-export-fixture/curriculum"
+        ]
+      ],
+      "errors": [],
+      "http": [],
+      "hosts": [
+        "manual.invalid"
+      ]
+    },
+    "pdf-capture": {
+      "id": "pdf",
+      "images": [
+        {
+          "file": "06-pdf-submission.png",
+          "width": 1070,
+          "height": 597,
+          "sha256": "77d50f149eb08eaaf03a2bd4e8656d59b23c9883fd3b3606248e47a3e4d5deb9"
+        }
+      ],
+      "api": [
+        [
+          "GET",
+          "/api/auth/session"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/courses/training"
+        ],
+        [
+          "GET",
+          "/api/reports/r1"
+        ],
+        [
+          "GET",
+          "/api/reports/r1/roster"
+        ],
+        [
+          "GET",
+          "/api/reports/r1/submissions"
+        ]
+      ],
+      "errors": [],
+      "http": [],
+      "hosts": [
+        "manual.invalid"
+      ]
+    },
+    "quiz-capture": {
+      "id": "quiz",
+      "images": [
+        {
+          "file": "10-enrolled-course.png",
+          "width": 1070,
+          "height": 564,
+          "sha256": "f79225509b012390dc1bb20cf1e7d945402144000635b619a44ec6dbbb16d349"
+        },
+        {
+          "file": "11-student-quiz.png",
+          "width": 1070,
+          "height": 438,
+          "sha256": "0aec6a72073e90f9d535d9e387c7af0c29837fb9b2b2c916707be3924fe39318"
+        }
+      ],
+      "api": [
+        [
+          "GET",
+          "/api/auth/session"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/academic-calendar"
+        ],
+        [
+          "GET",
+          "/api/courses"
+        ],
+        [
+          "GET",
+          "/api/auth/session"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/courses/training"
+        ],
+        [
+          "GET",
+          "/api/assignments/q1"
+        ],
+        [
+          "GET",
+          "/api/assignments/q1/my-submission"
+        ]
+      ],
+      "errors": [],
+      "http": [],
+      "hosts": [
+        "manual.invalid"
+      ]
+    },
+    "review-capture": {
+      "id": "review",
+      "images": [
+        {
+          "file": "07-review-return.png",
+          "width": 700,
+          "height": 244,
+          "sha256": "348347220d47cc8b091205aafe4972f5224b179ef7b2656749bb3570226e8529"
+        }
+      ],
+      "api": [
+        [
+          "GET",
+          "/api/auth/session"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/notifications"
+        ],
+        [
+          "GET",
+          "/api/courses/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+        ],
+        [
+          "GET",
+          "/api/courses/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+        ],
+        [
+          "GET",
+          "/api/courses/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/case-analysis"
+        ],
+        [
+          "GET",
+          "/api/courses/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/case-analysis/assignments"
+        ],
+        [
+          "GET",
+          "/api/courses/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/case-analysis/records"
+        ],
+        [
+          "GET",
+          "/api/courses/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/case-analysis/packages"
+        ],
+        [
+          "GET",
+          "/api/courses/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/case-analysis/packages"
+        ]
+      ],
+      "errors": [],
+      "http": [],
+      "hosts": [
+        "manual.invalid"
+      ]
+    }
+  },
+  "sources": [
+    "ClientApp/tests/e2e/studio-case-packages.spec.js",
+    "ClientApp/tests/e2e/studio-grade-export.spec.js",
+    "ClientApp/src/views/UnitWorkspaceView.vue",
+    "ClientApp/src/views/MembersView.vue",
+    "ClientApp/src/components/CourseTools.vue",
+    "ClientApp/src/components/CourseRoster.vue",
+    "ClientApp/src/views/AssignmentView.vue",
+    "ClientApp/src/views/ReportAssignmentView.vue",
+    "ClientApp/src/components/OfflineExamGrades.vue"
+  ]
+}

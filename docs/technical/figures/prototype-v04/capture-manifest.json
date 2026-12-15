@@ -1,0 +1,267 @@
+{
+  "title": "核心作答與教學流程畫面",
+  "captured_date": "2026-12-09",
+  "evidence_type": "current_frontend_with_synthetic_mock_api",
+  "figures": [
+    {
+      "file": "01-student-writing.png",
+      "width": 928,
+      "height": 495,
+      "sha256": "e050a3b5f7edbdf1c834935c47882b60271ef042cfcbb2985d4fda034f81d6b4"
+    },
+    {
+      "file": "02-feedback-and-categories.png",
+      "width": 668,
+      "height": 294,
+      "sha256": "cb23d2b22d86cdd76dfde8b79ce1c76d68ad25ed027c8be8504688e97dab1201"
+    },
+    {
+      "file": "02b-ai-feedback.png",
+      "width": 668,
+      "height": 222,
+      "sha256": "3030f4f7d00ffb9744eb66b9891261ca5a5826f3925ad817d16053573792eb3d"
+    },
+    {
+      "file": "03-answer-version-comparison.png",
+      "width": 1076,
+      "height": 524,
+      "sha256": "0d17c887eb3ce53ec26576d94a2178aa2cd2bd5c431bc9ec560f560ad9af37ac"
+    },
+    {
+      "file": "04-formal-preview.png",
+      "width": 1068,
+      "height": 557,
+      "sha256": "aac96eef629092e3a795121f64d2e30ccd68bd92b3194e1b349cacdcbde55e99"
+    },
+    {
+      "file": "05-teacher-statistics.png",
+      "width": 1308,
+      "height": 945,
+      "sha256": "70178e2935f1985c4252c22971e0a19d23abd9e3c627f94e503b49c1f8fa268d"
+    },
+    {
+      "file": "06-learning-timeline.png",
+      "width": 1308,
+      "height": 1204,
+      "sha256": "eff56ab138909b0b6ec80d508c3c1e2ceb5f816a2e97d52af3e5ce76e28bbde0"
+    }
+  ],
+  "student": {
+    "capturedAt": "2026-12-09T04:54:43.807Z",
+    "type": "current-ui-synthetic-mocked-api",
+    "source": "ClientApp/tests/e2e/studio-case-chat.spec.js fixture; scratch custom two-version B scenario",
+    "viewport": {
+      "width": 1280,
+      "height": 1000,
+      "diffWidth": 1100
+    },
+    "files": [
+      "01-student-writing.png",
+      "02-feedback-and-categories.png",
+      "02b-ai-feedback.png",
+      "03-answer-version-comparison.png"
+    ],
+    "readOnlyMockRequests": 9,
+    "nonGetRequests": 0,
+    "pageErrors": [],
+    "expectedIdentified": 4,
+    "expectedTotal": 16,
+    "stage": "B",
+    "modelCalls": 0,
+    "databaseCalls": 0
+  },
+  "package": {
+    "id": "UI-04",
+    "title": "ABCD 最新作答繳交預覽",
+    "capturedAt": "2026-12-09T04:51:37.782Z",
+    "evidenceType": "current_frontend_synthetic_api_mock",
+    "screenshotPath": "docs/technical/figures/prototype-v04/04-formal-preview.png",
+    "screenshotSha256": "aac96eef629092e3a795121f64d2e30ccd68bd92b3194e1b349cacdcbde55e99",
+    "sourceFixture": "ClientApp/tests/e2e/studio-case-packages.spec.js:5-66,69-74",
+    "captureScript": ".codex-build/prototype-report-v04/capture-package.spec.mjs",
+    "assetRoot": "D:/AI_TeachingAssistant/.codex-build/prototype-report-v04/ui",
+    "indexSha256": "ff0d79022fd9c7d4f154cfea64677518fadf17cc4189f4700829bd401810d20a",
+    "assets": [
+      {
+        "path": "/portal/assets/index-Yr64bWa9.css",
+        "sha256": "d5824fd138e35bc45a8669c7630f474e951b5a2a2bba6f6e267157e757b4eec4"
+      },
+      {
+        "path": "/portal/assets/index-C60bWHbC.js",
+        "sha256": "97fa52e30062ba6c8b32519a02183d2e6712f2965454326a646475ae99257df5"
+      }
+    ],
+    "viewport": {
+      "width": 1440,
+      "height": 1050
+    },
+    "crop": {
+      "x": 311,
+      "y": 494.328125,
+      "width": 1068,
+      "height": 555.859375
+    },
+    "role": "student",
+    "route": "https://localhost:7173/courses/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa?section=case-analysis",
+    "syntheticContent": true,
+    "latestSources": [
+      {
+        "stage": "premorbid",
+        "label": "A 病前功能",
+        "number": 3,
+        "messageId": "72b692e1-1a89-4dcd-a6d7-2bd4c6cdac6e",
+        "status": "completed",
+        "pairedAssistantStatus": "completed",
+        "answer": "【合成教學案例】病前可自行完成穿衣、進食與室內行走；每週與家屬外出購物。資料來自個案自述，尚未取得家屬核對。"
+      },
+      {
+        "stage": "illnessCourse",
+        "label": "B 疾病病程",
+        "number": 2,
+        "messageId": "586f4695-93d8-444a-a236-5af1129ebb3b",
+        "status": "completed",
+        "pairedAssistantStatus": "completed",
+        "answer": "【合成教學案例】兩週前在家跌倒後就醫，目前接受復健評估。已記錄事件先後；確切日期與治療處置仍待病歷確認，不以推測補齊。"
+      },
+      {
+        "stage": "functionalAssessment",
+        "label": "C 功能評估結果",
+        "number": 4,
+        "messageId": "7f441946-5bea-4d7a-8838-80ef565c04df",
+        "status": "completed",
+        "pairedAssistantStatus": "completed",
+        "answer": "【合成教學案例】本次觀察可依口頭提示完成床邊坐起；起身移位需一人協助。尚未完成標準化量表，結果僅描述當次活動表現。"
+      },
+      {
+        "stage": "psychosocial",
+        "label": "D 心理社會條件",
+        "number": 1,
+        "messageId": "9be9cfec-b8ea-440f-9ff6-2ecf09277350",
+        "status": "completed",
+        "pairedAssistantStatus": "completed",
+        "answer": "【合成教學案例】與配偶同住，家屬表示願意協助返家生活。居家動線、照顧時段及社區資源尚待訪談，不直接推論支持已足夠。"
+      }
+    ],
+    "apiRequests": [
+      {
+        "p": "/auth/session",
+        "method": "GET",
+        "body": null
+      },
+      {
+        "p": "/notifications",
+        "method": "GET",
+        "body": null
+      },
+      {
+        "p": "/notifications",
+        "method": "GET",
+        "body": null
+      },
+      {
+        "p": "/courses/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+        "method": "GET",
+        "body": null
+      },
+      {
+        "p": "/courses/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+        "method": "GET",
+        "body": null
+      },
+      {
+        "p": "/courses/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/case-analysis",
+        "method": "GET",
+        "body": null
+      },
+      {
+        "p": "/courses/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/case-analysis/assignments",
+        "method": "GET",
+        "body": null
+      },
+      {
+        "p": "/courses/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/case-analysis/packages",
+        "method": "GET",
+        "body": null
+      },
+      {
+        "p": "/courses/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/case-analysis/stages/premorbid",
+        "method": "GET",
+        "body": null
+      },
+      {
+        "p": "/courses/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/case-analysis/packages",
+        "method": "GET",
+        "body": null
+      }
+    ],
+    "apiWriteCount": 0,
+    "pageErrors": [],
+    "httpErrors": [],
+    "realApiCalls": 0,
+    "realDbCalls": 0,
+    "realModelCalls": 0,
+    "limits": [
+      "全 request 由本機 route 攔截；未啟動 7173 或其他網站服務。",
+      "內容與 AI 狀態均為合成 fixture，不是模型推論或真實學生作答。",
+      "只擷取確認繳交前預覽，沒有點確認繳交，沒有驗證後端交易或 DB。",
+      "四階段卡片呈現最新完成版 A#3/B#2/C#4/D#1；不可解讀為任選歷史版本提交。"
+    ],
+    "validation": {
+      "finalRun": "1 passed",
+      "finalRunDurationSeconds": 1.3,
+      "initialAttempt": "Screenshot and UI checks completed; metadata writer failed because a stored URL string was called as a function. Corrected scratch script and reran successfully.",
+      "visualInspection": "Full PNG inspected: 2×2 ABCD cards, latest version labels 3/2/4/1, explicit synthetic case markers, complete text, enabled confirmation button, no clipping or overlap.",
+      "imageWidth": 1068,
+      "imageHeight": 557
+    }
+  },
+  "learning": {
+    "kind": "Playwright mock UI capture",
+    "captureDate": "2026-12-09T04:51:07.130Z",
+    "browserVersion": "158.0.8127.108",
+    "viewport": {
+      "width": 1680,
+      "height": 1000
+    },
+    "figures": [
+      {
+        "file": "05-teacher-statistics.png",
+        "width": 1308,
+        "height": 945,
+        "sha256": "70178e2935f1985c4252c22971e0a19d23abd9e3c627f94e503b49c1f8fa268d",
+        "caption": "合成資料示範：學習歷程合成課程／個案作業一，教師查看全班作業狀態及學生各階段最近分析。",
+        "visibleText": "學習歷程統計\n匯出 Excel\n依已查詢條件匯出全部分頁，並於同一份 Excel 納入這批學生在本課程的測驗與一般作業紀錄。\n\n個案作業一。目前已繳交＝待審閱＋已完成，摘要數字有重疊，請勿相加。\n\n學生總數\n3\n尚未繳交\n1\n目前已繳交\n1\n待審閱\n0\n已退回\n1\n已完成\n1\n已繳交作業\n2 人\n尚未繳交作業\n1 人\n\n分組人數為本作業的全班人數。「已繳交作業」包含至少正式繳交過一次的同學，也包含目前已退回者；只有草稿或 AI 分析紀錄仍屬「尚未繳交作業」。\n\n搜尋姓名或學號\n繳交狀態\n全部狀態\n待審閱\n已退回\n已完成\n查詢\n\n版本數含已刪除、等待及失敗的作答；重試同一作答不增加版本。最近有效 AI 分析為最近完成且未刪除的版本，可能不是最新作答。\n\n未正式繳交的作答版本只計已保存的紀錄，不包含輸入框中尚未送出的文字。\n\nAI 分類辨識涵蓋率僅供觀察，不代表正確率、成績或學習進步／退步。模型與分類設定不同會影響數字。\n\n學生\t狀態\t正式繳交／退回\tA 版本／最近有效分析\tB 版本／最近有效分析\tC 版本／最近有效分析\tD 版本／最近有效分析\t版本總數／AI 完成\t最後更新\t檢視\n合成學生\nS001\n\t已完成\t2 次／1 次\t2 版\n1/2 · 50%\n#2\n\t3 版\n1/2 · 50%\n#2\n\t4 版\n1/2 · 50%\n#2\n\t5 版\n1/2 · 50%\n#2\n\t14／10\n未正式繳交的作答版本 3\n\t2026/12/1 上午11:00:00\t個別學習歷程\n合成退回學生\nS002\n\t已退回\t1 次／1 次\t2 版\n1/2 · 50%\n#2\n\t3 版\n1/2 · 50%\n#2\n\t4 版\n1/2 · 50%\n#2\n\t5 版\n1/2 · 50%\n#2\n\t14／10\n未正式繳交的作答版本 3\n\t2026/12/1 上午11:00:00\t個別學習歷程\n上一頁\n已繳交作業 · 第 1 頁 · 符合條件 2 位\n下一頁"
+      },
+      {
+        "file": "06-learning-timeline.png",
+        "width": 1308,
+        "height": 1204,
+        "sha256": "eff56ab138909b0b6ec80d508c3c1e2ceb5f816a2e97d52af3e5ce76e28bbde0",
+        "caption": "合成資料示範：學習歷程合成課程／個案作業二，合成學生 S001 的個別學習歷程，A 階段前三個版本辨識分類數 3、6、4；下方顯示所選第 2 版詳情。",
+        "detailText": "A 病前功能 · 作答 #2\n\nAI 分類辨識數：6 ↑ · 較前一版 #1 增加 3\n\n2026/12/1 上午8:00:00",
+        "visibleText": "學習歷程時間軸\n共 12 次作答 · 4 筆正式事件 · 跨度 1 天 3 小時\n\n每次作答與正式事件逐筆顯示，依日期順序排列；同日並列，間距依筆數調整。活動時間不代表成績或學習成效。\n\n數字為 AI 分類辨識數；↑／↓／→ 表示較同階段前一版增加／減少／持平，— 表示尚無分析結果。不代表成績或學習進步／退步。\n\n正式繳交\n2\n重新繳交\n退回修改\n確認完成\nA\n3\n6\n↑\n4\n↓\n4\n→\n0\n↓\n—\n2\n—\n12/01\n8\n次作答\nB\n9\n10\n↑\n12/01\n2\n次作答\nC\n1\n11/30\n1\n次作答\nD\n0\n12/01\n1\n次作答\n繳交次數\n繳交\n退回\n2\n重交\n退回\n12/01\n2\n次正式繳交\n活動開始\n2026/11/30 上午8:00:00\n最後活動\n2026/12/1 上午11:00:00\n\n作答範圍：首次作答 2026/11/30 上午8:00:00 · 最後作答 2026/12/1 上午8:00:00。\n\n日期欄保留先後與日期距離概念，間距依筆數調整，不代表精確時間比例。空間不足時可整張橫向捲動；點選方塊查看完整時間與詳情。\n\nA 病前功能 · 作答 #2\n\nAI 分類辨識數：6 ↑ · 較前一版 #1 增加 3\n\n2026/12/1 上午8:00:00"
+      }
+    ],
+    "requests": {
+      "host": [
+        "capture.invalid"
+      ],
+      "syntheticApiGETCount": 16,
+      "unexpected": [],
+      "serviceWorkers": "block",
+      "webServer": false,
+      "apiInterceptedBy": "page.route(**/*) -> route.fulfill only"
+    },
+    "sources": {
+      "ClientApp/tests/e2e/studio-case-learning.spec.js": "5d401f312d6e3d423c791888cd30086c25da14fcff6baa4332ff527621c7af91",
+      "ClientApp/src/components/CaseLearningStatistics.vue": "f48faac3df8375c485cb148ab1495f83ff352fc0eaabf223a4ebbfe6a43a73fc",
+      "ClientApp/src/components/CaseLearningHistory.vue": "697091f4532fd0e9d0b477c738fca3365b3612586e869ecdf3868f7a801a1bcd",
+      "ClientApp/src/components/CaseLearningTimeline.vue": "4f1a4fc9968eab3ff7b0651bac6406a113fa7ad6a43d7ff1d70ab941ed708f95",
+      ".codex-build/prototype-report-v04/ui/assets/index-C60bWHbC.js": "97fa52e30062ba6c8b32519a02183d2e6712f2965454326a646475ae99257df5",
+      ".codex-build/prototype-report-v04/ui/assets/index-Yr64bWa9.css": "d5824fd138e35bc45a8669c7630f474e951b5a2a2bba6f6e267157e757b4eec4",
+      ".codex-build/prototype-report-v04/capture-learning.spec.mjs": "d1e650beda8a2c9564b7bbfced9d864594b3552777d0b78d458d8241b45566a0",
+      ".codex-build/prototype-report-v04/learning-playwright.config.mjs": "18ca791fe2fe4df63acf281e552e554f37d0a209250fcc621ff1ff673ef5f116"
+    }
+  },
+  "scope": "本分支前端重新建置；所有瀏覽器請求由fixture攔截。未啟動7173或其他service、未呼叫真API／DB／LLM。圖片中帳號、文字、回饋及數字皆為合成介面示例，與11/16真實模型測試分開。"
+}

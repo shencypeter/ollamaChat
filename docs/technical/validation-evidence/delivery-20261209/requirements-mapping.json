@@ -1,0 +1,614 @@
+[
+  {
+    "id": "OPS-01",
+    "name": "應用架構",
+    "previous_id": "OPS-01",
+    "scope": "現行技術能力；部署狀態依目標環境確認",
+    "source_paths": [
+      "Program.cs",
+      "AiTeachingAssistant.csproj",
+      "ClientApp/package.json"
+    ],
+    "section": "1.1 軟體與架構",
+    "text": "Vue 單頁應用與 ASP.NET Core 8 JSON API 同源部署；以 Npgsql 存取 PostgreSQL，外部 Ollama 相容服務負責模型推論。 適用：系統維運。"
+  },
+  {
+    "id": "AUTH-01",
+    "name": "登入",
+    "previous_id": "AUTH-01",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/AuthController.cs",
+      "Services/PortalAccountStore.cs"
+    ],
+    "section": "3.1 登入與登出",
+    "text": "以電子郵件與密碼登入；錯誤、停用或鎖定帳號使用一致失敗訊息，不揭露是否存在。 適用：未登入者。"
+  },
+  {
+    "id": "AUTH-06",
+    "name": "登出與過期",
+    "previous_id": "AUTH-06",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/AuthController.cs",
+      "ClientApp/src/api.js",
+      "ClientApp/src/main.js"
+    ],
+    "section": "3.1 登入與登出",
+    "text": "登出清除工作階段／Cookie；API 401 使前端回登入並保存安全返回路徑。 適用：已登入本人。"
+  },
+  {
+    "id": "AUTH-02",
+    "name": "首次初始化",
+    "previous_id": "AUTH-02",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/AuthController.cs",
+      "Services/PortalAccountStore.cs"
+    ],
+    "section": "4.1 首次初始化與帳號維護",
+    "text": "僅帳號資料庫尚未初始化時，憑設定的初始化碼建立首位管理員；以交易避免重複初始化。 適用：持有初始化碼者。"
+  },
+  {
+    "id": "AUTH-03",
+    "name": "帳號維護",
+    "previous_id": "AUTH-03",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/AuthController.cs"
+    ],
+    "section": "4.1 首次初始化與帳號維護",
+    "text": "管理員查詢、建立帳號及修改學號；電子郵件或學號重複時拒絕。 適用：管理員。"
+  },
+  {
+    "id": "AUTH-04",
+    "name": "平台權限",
+    "previous_id": "AUTH-04",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/AccountRoleManager.cs"
+    ],
+    "section": "4.1 首次初始化與帳號維護",
+    "text": "維護平台角色與建課權限，提交預期舊值檢查版本；不得自行降權或移除最後有效管理員。 適用：管理員。"
+  },
+  {
+    "id": "AUTH-05",
+    "name": "修改密碼",
+    "previous_id": "AUTH-05",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/AuthController.cs",
+      "Models/PortalModels.cs"
+    ],
+    "section": "4.2 密碼及帳號相容限制",
+    "text": "輸入目前密碼及新密碼；成功清除目前工作階段並登出。 適用：已登入本人。"
+  },
+  {
+    "id": "AUTH-07",
+    "name": "帳號電子郵件",
+    "previous_id": "AUTH-07",
+    "scope": "相容性或存取限制",
+    "source_paths": [
+      "Services/StudentEmailPolicy.cs",
+      "Services/PortalAccountStore.cs"
+    ],
+    "section": "4.2 密碼及帳號相容限制",
+    "text": "一般帳號建立保留使用者輸入的電子郵件，不自動轉換網域。 適用：管理與維護人員。"
+  },
+  {
+    "id": "AUTH-08",
+    "name": "舊視角入口限制",
+    "previous_id": "AUTH-08",
+    "scope": "相容性或存取限制",
+    "source_paths": [
+      "Program.cs"
+    ],
+    "section": "4.2 密碼及帳號相容限制",
+    "text": "舊學生視角切換入口不提供服務，相關請求一律拒絕；資料存取依登入帳號的實際權限。 適用：所有使用者。"
+  },
+  {
+    "id": "COURSE-01",
+    "name": "建立與清單",
+    "previous_id": "COURSE-01",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/CoursesController.cs"
+    ],
+    "section": "5.1 課程、成員與單元",
+    "text": "具建課權限者建立課程，自動成為負責教師；使用者僅列所屬有效課程，學生不見草稿。 適用：具建課權限帳號／課程成員。"
+  },
+  {
+    "id": "COURSE-02",
+    "name": "生命週期",
+    "previous_id": "COURSE-02",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/CoursesController.cs"
+    ],
+    "section": "5.1 課程、成員與單元",
+    "text": "負責人啟用草稿、修改非封存課程、封存保存歷史；僅無其他教學資料的草稿可刪除。 適用：課程負責人。"
+  },
+  {
+    "id": "COURSE-03",
+    "name": "成員及小組",
+    "previous_id": "COURSE-03",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/CoursesController.cs",
+      "Controllers/CourseToolsController.cs"
+    ],
+    "section": "5.1 課程、成員與單元",
+    "text": "負責人維護課程角色／助教限制；教師助教查名單與維護小組；學生每課僅屬一個有效小組，組長須為組員。 適用：課程負責人／教師／助教。"
+  },
+  {
+    "id": "COURSE-04",
+    "name": "單元管理",
+    "previous_id": "COURSE-04",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/CourseUnitsController.cs"
+    ],
+    "section": "5.1 課程、成員與單元",
+    "text": "新增、編修、完整排序與同課活動移動；有教材或評量的單元須先移出內容才可刪除。 適用：本課教師。"
+  },
+  {
+    "id": "COURSE-05",
+    "name": "教材上傳查閱",
+    "previous_id": "COURSE-05",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/CourseToolsController.cs"
+    ],
+    "section": "5.2 教材、影片與學習時間",
+    "text": "上傳指定本課單元，保存顯示標題、授課日期、摘要與通知選項；成員可搜尋、下載與支援格式預覽。 適用：教師／具教材維護權限的助教；成員讀取。"
+  },
+  {
+    "id": "COURSE-06",
+    "name": "影片學習",
+    "previous_id": "COURSE-06",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/YouTubeResourcesController.cs",
+      "Controllers/ResourceTranscriptController.cs",
+      "Services/LearningTime.cs"
+    ],
+    "section": "5.2 教材、影片與學習時間",
+    "text": "支援YouTube／有效影片來源、逐字稿與觀看紀錄；依有效播放位置及速度計實看／內容時間，跳轉不補造時間。 適用：學生；教學人員查閱或教學示範。"
+  },
+  {
+    "id": "COURSE-07",
+    "name": "教材互動",
+    "previous_id": "COURSE-07",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/CourseInteractionsController.cs"
+    ],
+    "section": "5.3 公告、討論與通知",
+    "text": "保存瀏覽、按讚與留言，依課程範圍顯示；封存後禁止寫入。 適用：有效課程成員。"
+  },
+  {
+    "id": "COURSE-08",
+    "name": "討論問答",
+    "previous_id": "COURSE-08",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/CourseInteractionsController.cs"
+    ],
+    "section": "5.3 公告、討論與通知",
+    "text": "成員發表、回覆與按讚；教師助教可正式答覆、鎖定／解除鎖定，鎖定後不能追加回覆。 適用：有效成員；教師／助教管理。"
+  },
+  {
+    "id": "COURSE-09",
+    "name": "公告",
+    "previous_id": "COURSE-09",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/CourseAnnouncementsController.cs"
+    ],
+    "section": "5.3 公告、討論與通知",
+    "text": "教師助教保存草稿或發布公告；學生只讀已發布內容，封存課程不可維護。 適用：教師／具教材維護權限的助教；學生讀取。"
+  },
+  {
+    "id": "COURSE-10",
+    "name": "站內通知",
+    "previous_id": "COURSE-10",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/NotificationsController.cs"
+    ],
+    "section": "5.3 公告、討論與通知",
+    "text": "彙整本人可見教材、測驗／報告與問題通知，提供未讀數與逐批標示已讀；不等於寄送電子郵件。 適用：有效課程成員。"
+  },
+  {
+    "id": "AI-01",
+    "name": "功能與作業範圍",
+    "previous_id": "AI-01",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/CaseAnalysisChat.cs",
+      "Services/CaseAnalysisChat.Scope.cs"
+    ],
+    "section": "6.1 作業範圍與四階段作答",
+    "text": "負責教師開啟案例功能；學生依本課已發布且開放期間的作業操作，草稿不可見，截止後既有紀錄仍可讀。 適用：課程負責人／學生。"
+  },
+  {
+    "id": "AI-02",
+    "name": "四階段作答",
+    "previous_id": "AI-02",
+    "scope": "現行功能",
+    "source_paths": [
+      "Models/AnalysisStages.cs",
+      "Services/CaseAnalysisChat.Turns.cs"
+    ],
+    "section": "6.1 作業範圍與四階段作答",
+    "text": "A 病前功能、B 疾病病程、C 功能評估結果及 D 心理社會條件分別保存作答及分析；提供分類定義、原文、分類標籤與引用說明。 適用：學生；教師／助教本人試用。"
+  },
+  {
+    "id": "AI-03",
+    "name": "分析與錯誤處理",
+    "previous_id": "AI-03",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/CaseAnalysisChat.Turns.cs",
+      "Services/OllamaClient.cs",
+      "Services/CaseAnnotationContract.cs"
+    ],
+    "qualification": "分析流程與驗證能力；不代表模型內容品質已驗收",
+    "section": "6.1 作業範圍與四階段作答",
+    "text": "保存作答後呼叫模型，檢查輸出格式、原文引用、分類及內容截斷。處理失敗時保留作答並顯示失敗狀態，不得標記為分析完成。 適用：學生；教師／助教。"
+  },
+  {
+    "id": "AI-04",
+    "name": "重試與修訂",
+    "previous_id": "AI-04",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/CaseAnalysisChat.Turns.cs"
+    ],
+    "section": "6.2 重試、修訂與版本比較",
+    "text": "以請求識別碼避免重複處理；同階段分析中不可再次送出。僅能重試目前工作階段最後一筆未完成提問，並沿用該輪模型與規則快照。 適用：本人。"
+  },
+  {
+    "id": "AI-05",
+    "name": "版本整理",
+    "previous_id": "AI-05",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/CaseAnalysisChat.Attempts.cs",
+      "ClientApp/src/components/AnswerRevisionDiff.vue"
+    ],
+    "section": "6.2 重試、修訂與版本比較",
+    "text": "保存作答的來源修訂關係並提供版本比較；本人的作答若未被正式交件引用且不在處理中，可移至回收區或復原。已被正式交件引用的版本不得刪除。 適用：本人。"
+  },
+  {
+    "id": "AI-07",
+    "name": "模型選擇與測試對話",
+    "previous_id": "AI-07",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/CaseChatModels.cs",
+      "Services/RawChatSessions.cs",
+      "Controllers/CaseAnalysisChatController.cs"
+    ],
+    "section": "6.3 教師試用與模型選擇",
+    "text": "學生使用預設模型；本課教師及助教可選用核准的四種模型設定，並使用本人的暫存測試對話；不得指定任意模型或主機。 適用：教師／助教試用；學生預設。"
+  },
+  {
+    "id": "CASE-01",
+    "name": "交件預覽",
+    "previous_id": "CASE-01",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/CaseAnalysisChat.Packages.cs",
+      "Services/CaseAnalysisChat.Packages.Write.cs"
+    ],
+    "section": "7.1 整份預覽與繳交",
+    "text": "正式繳交採各階段最新未刪除作答，且四階段皆須完成分析。最新作答分析失敗或仍在處理時，不得改採較舊成功版本。 適用：學生本人。"
+  },
+  {
+    "id": "CASE-02",
+    "name": "不可變正式交件",
+    "previous_id": "CASE-02",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/CaseAnalysisChat.Packages.Write.cs"
+    ],
+    "section": "7.1 整份預覽與繳交",
+    "text": "確認預覽後整份保存 A–D 作答、回饋及規則快照；不提供任意選取較舊作答的繳交方式。 適用：學生本人。"
+  },
+  {
+    "id": "CASE-03",
+    "name": "防重複與重新繳交",
+    "previous_id": "CASE-03",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/CaseAnalysisChat.Packages.Write.cs"
+    ],
+    "section": "7.1 整份預覽與繳交",
+    "text": "重送同一請求不得產生重複正式版本；提交前核對預覽時的最新作答及前次正式版本。已有待審閱或已完成交件時，須先退回才可重新繳交。 適用：學生本人。"
+  },
+  {
+    "id": "CASE-04",
+    "name": "正式評閱",
+    "previous_id": "CASE-04",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/CaseAnalysisChat.Submissions.cs",
+      "Services/CaseAnalysisChat.Packages.Write.cs"
+    ],
+    "section": "7.2 評語草稿、確認完成及退回",
+    "text": "教師及具評閱權限的助教可審閱最新正式版本，並確認完成或退回；僅待審閱狀態可確認完成。 適用：教師／具評閱權限的助教。"
+  },
+  {
+    "id": "CASE-05",
+    "name": "評語草稿",
+    "previous_id": "CASE-05",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/CaseAnalysisChat.Packages.Drafts.cs",
+      "Services/CaseAnalysisChat.Packages.Write.cs"
+    ],
+    "section": "7.2 評語草稿、確認完成及退回",
+    "text": "評語可暫存，學生不讀草稿；確認完成或退回時才正式發布。退回原因必填，已退回原因不可覆寫。 適用：教師／具評閱權限的助教。"
+  },
+  {
+    "id": "CASE-08",
+    "name": "歷史資料相容",
+    "previous_id": "CASE-08",
+    "scope": "相容性或存取限制",
+    "source_paths": [
+      "Services/CaseAnalysisChat.Submissions.cs",
+      "Services/CaseAnalysisChat.Scope.cs"
+    ],
+    "section": "7.3 歷史紀錄相容",
+    "text": "舊單階段正式紀錄依原權限唯讀，停止新增寫入；未指定作業的舊資料不得混入指定作業。缺少的模型、時間或版本資訊不補造。 適用：具有對應讀取權限者。"
+  },
+  {
+    "id": "AI-06",
+    "name": "教學及分類設定",
+    "previous_id": "AI-06",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/CaseAnalysisChat.Rules.cs",
+      "Services/CaseAnalysisChat.ModelPrompts.cs",
+      "Services/CaseModelPrompts.cs"
+    ],
+    "qualification": "教師可修改分類與提示；不重算既有結果",
+    "section": "8.1 教學規則與階段指引",
+    "text": "本課教師可新增分類或子分類，編輯名稱、說明、關鍵詞及啟用狀態，並維護階段指引與模型提示。儲存形成新版供後續分析使用；既有分析、重試與正式繳交保留原快照。 適用：教師。"
+  },
+  {
+    "id": "ASSESS-01",
+    "name": "線上評量建立",
+    "previous_id": "ASSESS-01",
+    "scope": "現行功能",
+    "source_paths": [
+      "Models/AssignmentModels.cs",
+      "Services/AssignmentWorkflow.cs"
+    ],
+    "section": "9.1 線上測驗與一般作業",
+    "text": "教師助教在課程單元建立線上測驗／個人作業，設定題目、開放截止、滿分、通知與修訂政策。 適用：教師／具評量管理權限的助教。"
+  },
+  {
+    "id": "ASSESS-02",
+    "name": "題型及配分",
+    "previous_id": "ASSESS-02",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/QuestionPolicy.cs",
+      "Services/QuizGrading.cs"
+    ],
+    "section": "9.1 線上測驗與一般作業",
+    "text": "提供申論、是非、單選、多選；客觀題以標準答案判定，多選全對得分；申論由教師人工評分。 適用：教師／助教命題與評閱。"
+  },
+  {
+    "id": "ASSESS-03",
+    "name": "作答及提交",
+    "previous_id": "ASSESS-03",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/AssignmentPolicy.cs",
+      "Services/AssignmentWorkflow.cs"
+    ],
+    "section": "9.1 線上測驗與一般作業",
+    "text": "學生可保存本人草稿，並在開放期間正式繳交；儲存時核對版本，允許修訂的評量才可建立新的正式快照。 適用：學生本人。"
+  },
+  {
+    "id": "ASSESS-04",
+    "name": "教材門檻與限時",
+    "previous_id": "ASSESS-04",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/LearningTime.cs",
+      "Services/QuizLearningStart.cs",
+      "Models/AssignmentModels.cs"
+    ],
+    "section": "9.1 線上測驗與一般作業",
+    "text": "線上測驗可指定教材有效學習時間與限時，未達門檻不能開始；以伺服器時間檢查。 適用：教師／助教設定；學生應試。"
+  },
+  {
+    "id": "ASSESS-05",
+    "name": "PDF作業",
+    "previous_id": "ASSESS-05",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/LearningAssessmentsController.cs",
+      "Controllers/LearningAssessmentsController.Groups.cs",
+      "Database/029_group_reports.sql"
+    ],
+    "section": "9.2 PDF 報告與獨立考試",
+    "text": "支援個人／小組PDF、開放截止、遲交及代交設定；提交保存小組成員快照，轉組不改歷史歸屬。 適用：符合評量對象與提交政策的學生。"
+  },
+  {
+    "id": "ASSESS-06",
+    "name": "獨立考試",
+    "previous_id": "ASSESS-06",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/ExamsController.cs"
+    ],
+    "section": "9.2 PDF 報告與獨立考試",
+    "text": "保留獨立考試作答、交卷及人工評分；交卷後不能再保存，同一考試學生僅一次正式提交。 適用：學生本人；教師／助教評閱。"
+  },
+  {
+    "id": "ASSESS-07",
+    "name": "成績保存公布",
+    "previous_id": "ASSESS-07",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/GradebookController.cs"
+    ],
+    "section": "9.3 保存成績、調分及公布",
+    "text": "區分保存分數與公布分數；學生僅看本人已公布值。連動評量的名稱／類型／滿分應回原評量維護。 適用：教師／具評閱權限的助教；學生讀本人。"
+  },
+  {
+    "id": "ASSESS-08",
+    "name": "總分與調分",
+    "previous_id": "ASSESS-08",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/GradebookPolicy.cs",
+      "Controllers/GradebookController.cs"
+    ],
+    "section": "9.3 保存成績、調分及公布",
+    "text": "保存項目按百分比等權平均，缺值排除零分納入；教師設班級／個人調分。公布總分另從已公布項目計算並保存快照。 適用：教師調分與公布總分。"
+  },
+  {
+    "id": "CASE-06",
+    "name": "學習歷程與統計",
+    "previous_id": "CASE-06",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/CaseAnalysisChat.LearningStatistics.cs",
+      "Services/CaseAnalysisChat.LearningHistory.cs"
+    ],
+    "section": "10.1 全班統計與個別歷程",
+    "text": "本課教師可按作業、學生及狀態查詢版本、版本比較與時間軸。「已繳交作業」包含曾交後退回；「目前已繳交」僅計待審閱與已完成。 適用：本課教師。"
+  },
+  {
+    "id": "CASE-07",
+    "name": "學習歷程 Excel",
+    "previous_id": "CASE-07",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/CaseAnalysisChat.LearningExport.cs",
+      "Services/CaseAnalysisChat.LearningExport.Assessments.cs",
+      "Services/CaseLearningExcelWriter.cs"
+    ],
+    "section": "11.1 學習歷程 Excel",
+    "text": "本課教師可匯出全班全部篩選結果或個人完整 A–D 歷程；同檔包含同課同批學生的測驗與一般作業摘要，共七張工作表，不含作答、AI 回饋或評語全文。 適用：本課教師。"
+  },
+  {
+    "id": "ASSESS-09",
+    "name": "成績Excel",
+    "previous_id": "ASSESS-09",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/GradebookController.Export.cs",
+      "Services/GradebookExcelWriter.cs"
+    ],
+    "section": "11.2 課程成績 Excel",
+    "text": "沿精確所選項目順序與全部授權學生匯出；空項目只輸出身份及總分，未保存輸入不納入，總分不按篩選重算。 適用：教師／助教原讀取權限。"
+  },
+  {
+    "id": "OPS-02",
+    "name": "認證防護",
+    "previous_id": "OPS-02",
+    "scope": "現行功能",
+    "source_paths": [
+      "Program.cs",
+      "Services/ApiAntiforgeryFilter.cs",
+      "Services/PortalAccountStore.cs"
+    ],
+    "section": "12.1 認證、授權與診斷資訊",
+    "text": "密碼使用不可逆雜湊保存；認證 Cookie 採 HttpOnly，寫入請求驗證 CSRF。正式環境採 Secure Cookie 與 HTTPS，不保存明文密碼。 適用：所有使用者／系統。"
+  },
+  {
+    "id": "OPS-03",
+    "name": "存取重驗",
+    "previous_id": "OPS-03",
+    "scope": "現行功能",
+    "source_paths": [
+      "Services/CaseAnalysisChat.Turns.cs",
+      "Services/CaseAnalysisChat.LearningExport.cs"
+    ],
+    "section": "12.1 認證、授權與診斷資訊",
+    "text": "依有效課程成員驗權，禁止跨課讀寫；分析完成與匯出生成後重驗，舊權限不得取得晚到資料。 適用：所有使用者。"
+  },
+  {
+    "id": "OPS-04",
+    "name": "限流與輸出防護",
+    "previous_id": "OPS-04",
+    "scope": "現行功能",
+    "source_paths": [
+      "Program.cs",
+      "Services/MarkdownRenderer.cs"
+    ],
+    "section": "12.1 認證、授權與診斷資訊",
+    "text": "登入每 IP 每分鐘最多 15 次，案例請求每帳號每分鐘最多 20 次；超限回應 429。API 回應禁止快取，Markdown 停用原始 HTML 並進行內容清理。 適用：所有API使用者。"
+  },
+  {
+    "id": "AI-08",
+    "name": "模型請求診斷",
+    "previous_id": "AI-08",
+    "scope": "現行功能",
+    "source_paths": [
+      "Controllers/CaseAnalysisChatController.cs",
+      "Services/OllamaRequestInspection.cs"
+    ],
+    "section": "12.1 認證、授權與診斷資訊",
+    "text": "完整模型請求檢視須同時具平台管理員、本課教學人員身分及工程診斷模式。回應前重新驗權；學生不得取得請求封包或模型內部推理內容。 適用：符合診斷權限者。"
+  },
+  {
+    "id": "OPS-05",
+    "name": "資料庫遷移",
+    "previous_id": "OPS-05",
+    "scope": "現行技術能力；部署狀態依目標環境確認",
+    "source_paths": [
+      "Services/DatabaseMigrator.cs",
+      "Services/MigrationChecksum.cs"
+    ],
+    "section": "12.2 部署、遷移與持久化",
+    "text": "資料庫結構變更須明確執行遷移，以交易、互斥鎖及遷移內容完整性紀錄控管；網站一般啟動不自動變更資料庫結構。 適用：授權維運人員。"
+  },
+  {
+    "id": "OPS-06",
+    "name": "部署準備",
+    "previous_id": "OPS-06",
+    "scope": "部署準備能力；目標環境未驗收",
+    "source_paths": [
+      "Dockerfile",
+      "compose.yaml",
+      "compose.external-db.yaml",
+      ".dockerignore"
+    ],
+    "section": "12.2 部署、遷移與持久化",
+    "text": "提供 Docker 容器與 Compose 部署設定、非最高權限執行模式、外部 PostgreSQL 連線及執行時秘密注入；秘密不得寫入映像。目標環境仍須安裝與驗收。 適用：授權維運人員。"
+  },
+  {
+    "id": "OPS-07",
+    "name": "健康檢查與持久化",
+    "previous_id": "OPS-07",
+    "scope": "現行技術能力；部署狀態依目標環境確認",
+    "source_paths": [
+      "Services/DeploymentHealthChecks.cs",
+      "Services/RawChatSessions.cs",
+      "docs/docker-deployment.md"
+    ],
+    "section": "12.2 部署、遷移與持久化",
+    "text": "提供程序存活與就緒檢查；就緒檢查核對資料庫遷移完整性，不呼叫模型。學習資料與附件保存於資料庫；工作階段及模型測試對話暫存於記憶體。 適用：系統維運。"
+  },
+  {
+    "id": "OPS-08",
+    "name": "備份與還原準備",
+    "previous_id": "OPS-08",
+    "scope": "部署準備能力；目標環境未驗收",
+    "source_paths": [
+      "deploy/docker/backup.sh",
+      "deploy/docker/restore.sh",
+      "deploy/docker/smoke.sh"
+    ],
+    "section": "12.3 備份與還原準備",
+    "text": "提供資料庫備份、空目標還原及合成資料健康檢查工具；須於目標環境確認備份完整性與還原可用性，服務復原目標及保留週期待確認。 適用：授權維運與測試人員。"
+  }
+]

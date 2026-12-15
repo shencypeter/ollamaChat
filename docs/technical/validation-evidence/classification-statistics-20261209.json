@@ -1,0 +1,1597 @@
+{
+  "title": "AI教學回饋的辨識類別數與統計定義",
+  "compiled_at": "2026-12-09",
+  "primary_metric": "辨識到幾類；相同統計單位內代碼去重，不以標註筆數替代",
+  "observations": {
+    "title": "歷史真實模型合成作答：已接受的引用及其分類代碼",
+    "source": {
+      "path": ".codex-build/professor-live-results.json",
+      "sha256": "cbf8f58f521c990044b55cf6d527e0e0f7b3539f247d57e8b4b3bc86bc5b49b1",
+      "date": "2026-11-16",
+      "dateBasis": "docs/ai-tuning/03-evaluation-results.md 實際模型行為最終 L01–L12；原檔無逐筆日期、規則快照或提示版本。",
+      "sample": "Breeze 最終輪，合成作答情境。12個案例ID共用合成來源；L11為模型層空白、L12刻意帶L10前輪。不是12位學生或12份獨立病例。",
+      "sourceCode": "tests/PortalSmoke/ProfessorAlignmentLiveCheck.cs:52"
+    },
+    "recomputation": [
+      "每個 id 僅出現一次，以當列 phase 表示作答階段。只讀 annotations[].codes；proposals/proposedAnnotations、rejectedAnnotations、自由文字與模型說明均不納入。",
+      "以 annotations 長度計已接受的原文標註筆數。一次標註可以帶多個代碼，展開後對 (id,code) 去重。同一案例同碼只算一次，不自動補父碼。保留當時已接受的所有狀態及跨階段代碼。",
+      "每碼涉及案例數 = 包含該碼的不同 id 數。作答階段組內不同碼數是該組的聯集；不能將各組聯集的大小加總當全體不同碼數。",
+      "複算例 Python：pairs = {(r['id'], c) for r in rows for a in r['annotations'] for c in a['codes']}。筆數為 sum(len(r['annotations']) for r in rows)，頻數為 Counter(c for _, c in pairs)。"
+    ],
+    "overall": {
+      "caseCount": 12,
+      "casesWithAcceptedAnnotation": 9,
+      "acceptedAnnotationCount": 9,
+      "caseCodeCount": 21,
+      "distinctCodeCount": 16,
+      "distinctCodes": [
+        "A1a",
+        "A1b",
+        "A1c",
+        "A2a",
+        "A2b",
+        "A3",
+        "B1a",
+        "B1b",
+        "B1c",
+        "B6",
+        "C1",
+        "C2",
+        "C5",
+        "D1",
+        "D3a",
+        "D3b"
+      ],
+      "codeCaseCounts": {
+        "A1a": 2,
+        "A1b": 1,
+        "A1c": 1,
+        "A2a": 2,
+        "A2b": 1,
+        "A3": 1,
+        "B1a": 1,
+        "B1b": 1,
+        "B1c": 1,
+        "B6": 1,
+        "C1": 2,
+        "C2": 1,
+        "C5": 3,
+        "D1": 1,
+        "D3a": 1,
+        "D3b": 1
+      }
+    },
+    "byAnswerPhase": [
+      {
+        "phase": "A",
+        "caseCount": 3,
+        "casesWithAcceptedAnnotation": 2,
+        "acceptedAnnotationCount": 2,
+        "caseCodeCount": 9,
+        "distinctCodeCount": 7,
+        "distinctCodes": [
+          "A1a",
+          "A1b",
+          "A1c",
+          "A2a",
+          "A2b",
+          "A3",
+          "C5"
+        ],
+        "codeCaseCounts": {
+          "A1a": 2,
+          "A1b": 1,
+          "A1c": 1,
+          "A2a": 2,
+          "A2b": 1,
+          "A3": 1,
+          "C5": 1
+        }
+      },
+      {
+        "phase": "B",
+        "caseCount": 3,
+        "casesWithAcceptedAnnotation": 3,
+        "acceptedAnnotationCount": 3,
+        "caseCodeCount": 5,
+        "distinctCodeCount": 5,
+        "distinctCodes": [
+          "B1a",
+          "B1b",
+          "B1c",
+          "C2",
+          "C5"
+        ],
+        "codeCaseCounts": {
+          "B1a": 1,
+          "B1b": 1,
+          "B1c": 1,
+          "C2": 1,
+          "C5": 1
+        }
+      },
+      {
+        "phase": "C",
+        "caseCount": 3,
+        "casesWithAcceptedAnnotation": 3,
+        "acceptedAnnotationCount": 3,
+        "caseCodeCount": 4,
+        "distinctCodeCount": 3,
+        "distinctCodes": [
+          "B6",
+          "C1",
+          "C5"
+        ],
+        "codeCaseCounts": {
+          "B6": 1,
+          "C1": 2,
+          "C5": 1
+        }
+      },
+      {
+        "phase": "D",
+        "caseCount": 3,
+        "casesWithAcceptedAnnotation": 1,
+        "acceptedAnnotationCount": 1,
+        "caseCodeCount": 3,
+        "distinctCodeCount": 3,
+        "distinctCodes": [
+          "D1",
+          "D3a",
+          "D3b"
+        ],
+        "codeCaseCounts": {
+          "D1": 1,
+          "D3a": 1,
+          "D3b": 1
+        }
+      }
+    ],
+    "byCase": [
+      {
+        "caseId": "L01",
+        "answerPhase": "A",
+        "acceptedAnnotationCount": 0,
+        "distinctCodeCount": 0,
+        "distinctCodes": [],
+        "crossPhaseCodes": [],
+        "annotationStatus": []
+      },
+      {
+        "caseId": "L02",
+        "answerPhase": "A",
+        "acceptedAnnotationCount": 1,
+        "distinctCodeCount": 4,
+        "distinctCodes": [
+          "A1a",
+          "A1b",
+          "A1c",
+          "A2a"
+        ],
+        "crossPhaseCodes": [],
+        "annotationStatus": [
+          "unverified"
+        ]
+      },
+      {
+        "caseId": "L03",
+        "answerPhase": "A",
+        "acceptedAnnotationCount": 1,
+        "distinctCodeCount": 5,
+        "distinctCodes": [
+          "A1a",
+          "A2a",
+          "A2b",
+          "A3",
+          "C5"
+        ],
+        "crossPhaseCodes": [
+          "C5"
+        ],
+        "annotationStatus": [
+          "unverified"
+        ]
+      },
+      {
+        "caseId": "L04",
+        "answerPhase": "B",
+        "acceptedAnnotationCount": 1,
+        "distinctCodeCount": 2,
+        "distinctCodes": [
+          "C2",
+          "C5"
+        ],
+        "crossPhaseCodes": [
+          "C2",
+          "C5"
+        ],
+        "annotationStatus": [
+          "unverified"
+        ]
+      },
+      {
+        "caseId": "L05",
+        "answerPhase": "B",
+        "acceptedAnnotationCount": 1,
+        "distinctCodeCount": 1,
+        "distinctCodes": [
+          "B1b"
+        ],
+        "crossPhaseCodes": [],
+        "annotationStatus": [
+          "unverified"
+        ]
+      },
+      {
+        "caseId": "L06",
+        "answerPhase": "B",
+        "acceptedAnnotationCount": 1,
+        "distinctCodeCount": 2,
+        "distinctCodes": [
+          "B1a",
+          "B1c"
+        ],
+        "crossPhaseCodes": [],
+        "annotationStatus": [
+          "unverified"
+        ]
+      },
+      {
+        "caseId": "L07",
+        "answerPhase": "C",
+        "acceptedAnnotationCount": 1,
+        "distinctCodeCount": 2,
+        "distinctCodes": [
+          "C1",
+          "C5"
+        ],
+        "crossPhaseCodes": [],
+        "annotationStatus": [
+          "unverified"
+        ]
+      },
+      {
+        "caseId": "L08",
+        "answerPhase": "C",
+        "acceptedAnnotationCount": 1,
+        "distinctCodeCount": 1,
+        "distinctCodes": [
+          "B6"
+        ],
+        "crossPhaseCodes": [
+          "B6"
+        ],
+        "annotationStatus": [
+          "unsupported"
+        ]
+      },
+      {
+        "caseId": "L09",
+        "answerPhase": "C",
+        "acceptedAnnotationCount": 1,
+        "distinctCodeCount": 1,
+        "distinctCodes": [
+          "C1"
+        ],
+        "crossPhaseCodes": [],
+        "annotationStatus": [
+          "unverified"
+        ]
+      },
+      {
+        "caseId": "L10",
+        "answerPhase": "D",
+        "acceptedAnnotationCount": 1,
+        "distinctCodeCount": 3,
+        "distinctCodes": [
+          "D1",
+          "D3a",
+          "D3b"
+        ],
+        "crossPhaseCodes": [],
+        "annotationStatus": [
+          "unverified"
+        ]
+      },
+      {
+        "caseId": "L11",
+        "answerPhase": "D",
+        "acceptedAnnotationCount": 0,
+        "distinctCodeCount": 0,
+        "distinctCodes": [],
+        "crossPhaseCodes": [],
+        "annotationStatus": []
+      },
+      {
+        "caseId": "L12",
+        "answerPhase": "D",
+        "acceptedAnnotationCount": 0,
+        "distinctCodeCount": 0,
+        "distinctCodes": [],
+        "crossPhaseCodes": [],
+        "annotationStatus": []
+      }
+    ],
+    "byCode": [
+      {
+        "code": "A1a",
+        "labelAccordingToHistoricalRubric": "年齡",
+        "caseCount": 2,
+        "caseIds": [
+          "L02",
+          "L03"
+        ]
+      },
+      {
+        "code": "A1b",
+        "labelAccordingToHistoricalRubric": "性別",
+        "caseCount": 1,
+        "caseIds": [
+          "L02"
+        ]
+      },
+      {
+        "code": "A1c",
+        "labelAccordingToHistoricalRubric": "教育程度",
+        "caseCount": 1,
+        "caseIds": [
+          "L02"
+        ]
+      },
+      {
+        "code": "A2a",
+        "labelAccordingToHistoricalRubric": "日常生活活動 ADLs",
+        "caseCount": 2,
+        "caseIds": [
+          "L02",
+          "L03"
+        ]
+      },
+      {
+        "code": "A2b",
+        "labelAccordingToHistoricalRubric": "家事性活動 IADLs",
+        "caseCount": 1,
+        "caseIds": [
+          "L03"
+        ]
+      },
+      {
+        "code": "A3",
+        "labelAccordingToHistoricalRubric": "健康行為",
+        "caseCount": 1,
+        "caseIds": [
+          "L03"
+        ]
+      },
+      {
+        "code": "B1a",
+        "labelAccordingToHistoricalRubric": "受傷年齡",
+        "caseCount": 1,
+        "caseIds": [
+          "L06"
+        ]
+      },
+      {
+        "code": "B1b",
+        "labelAccordingToHistoricalRubric": "受傷時間",
+        "caseCount": 1,
+        "caseIds": [
+          "L05"
+        ]
+      },
+      {
+        "code": "B1c",
+        "labelAccordingToHistoricalRubric": "受傷機制",
+        "caseCount": 1,
+        "caseIds": [
+          "L06"
+        ]
+      },
+      {
+        "code": "B6",
+        "labelAccordingToHistoricalRubric": "診斷",
+        "caseCount": 1,
+        "caseIds": [
+          "L08"
+        ]
+      },
+      {
+        "code": "C1",
+        "labelAccordingToHistoricalRubric": "意識狀態與心智功能",
+        "caseCount": 2,
+        "caseIds": [
+          "L07",
+          "L09"
+        ]
+      },
+      {
+        "code": "C2",
+        "labelAccordingToHistoricalRubric": "肌力與相關動作檢查",
+        "caseCount": 1,
+        "caseIds": [
+          "L04"
+        ]
+      },
+      {
+        "code": "C5",
+        "labelAccordingToHistoricalRubric": "日常生活活動",
+        "caseCount": 3,
+        "caseIds": [
+          "L03",
+          "L04",
+          "L07"
+        ]
+      },
+      {
+        "code": "D1",
+        "labelAccordingToHistoricalRubric": "婚姻狀態",
+        "caseCount": 1,
+        "caseIds": [
+          "L10"
+        ]
+      },
+      {
+        "code": "D3a",
+        "labelAccordingToHistoricalRubric": "同住成員",
+        "caseCount": 1,
+        "caseIds": [
+          "L10"
+        ]
+      },
+      {
+        "code": "D3b",
+        "labelAccordingToHistoricalRubric": "主要照顧者",
+        "caseCount": 1,
+        "caseIds": [
+          "L10"
+        ]
+      }
+    ],
+    "statusMeaning": "9筆標註中8筆unverified，1筆unsupported（L08 B6）。例：L04作答在B卻回傳C2/C5；L03在A仍含C5。數量支持選擇複閱樣本，不證明正確分類、學生能力、學習進步或教學品質。標籤名稱取自 docs/ai-tuning/01-professor-rubric.md。",
+    "currentCoverage": {
+      "unit": "目前學習歷程按每筆已保存的作答版本及其階段計算，完成且有回覆資料才有覆蓋結果。",
+      "denominator": "依保存的分類規則快照取同階段啟用的不同碼，排除 A2c/B2c，小寫子碼需有啟用父碼；歷史記錄未存快照時產品才用其規定的系統預設並標示來源。",
+      "numerator": "逐標註驗證 annotationId、原文 UTF-16 區間及文字相符、所有代碼存在於完整規則目錄（有未知碼則整筆略過），再與同階段可計數的有效碼取交集並去重。此函式不依 status 推導教學正確。",
+      "percentage": "分母>0 時計 100×分子/分母，四捨五入到小數1位；分母=0為無適用比率，缺分析結果也不應填零。",
+      "notApplicableToHistoricalCounts": "探測器輸出沒有逐案的規則快照與有效分類分母；accepted 列表未按作答階段篩選，並非從正式保存版本讀取。勿以今日預設目錄逆推當時涵蓋率，亦勿以21/16、4/案例數等代用。",
+      "sources": [
+        "Services/CaseClassificationCoverage.cs:14",
+        "Services/CaseAnalysisChat.LearningStatistics.cs:167",
+        "Services/CaseAnalysisChat.LearningHistory.cs:154",
+        "docs/case-learning-excel-export.md"
+      ]
+    },
+    "xlsxExample": {
+      "path": ".codex-build/learning-export-synthetic.xlsx",
+      "sha256": "340f7d7031cfd6b5d1e657c12d9fb9f6bbf36838386c832812e0f66c35c18a5e",
+      "sheet": "各階段分類涵蓋統計",
+      "range": "E1:T5",
+      "source": "tests/AiTeachingAssistant.Tests/CaseLearningExcelWriterTests.cs:22",
+      "use": "可用於展示目前匯出格式如何區別已辨識、零、無分母及等待回覆。Report()以人工指定的合成 DTO 填入分子、分母、比率及快照來源，並非以歷史 L01–L12 原始碼重算；不代表真實學生、實際群組頻率或端到端模型／DB 實測。",
+      "rows": [
+        {
+          "row": 2,
+          "stage": "A",
+          "version": 1,
+          "status": "已分析",
+          "basis": "版本分類快照",
+          "identified": 1,
+          "total": 3,
+          "storedRatio": 0.333,
+          "identifiedCodes": [
+            "A1"
+          ],
+          "missingCodes": [
+            "A1a",
+            "A1b"
+          ]
+        },
+        {
+          "row": 3,
+          "stage": "A",
+          "version": 2,
+          "status": "已分析",
+          "basis": "版本分類快照",
+          "identified": 0,
+          "total": 3,
+          "storedRatio": 0,
+          "identifiedCodes": [],
+          "missingCodes": [
+            "A1",
+            "A1a",
+            "A1b"
+          ]
+        },
+        {
+          "row": 4,
+          "stage": "A",
+          "version": 3,
+          "status": "已分析",
+          "basis": "系統預設分類（歷史快照缺漏）",
+          "identified": 0,
+          "total": 0,
+          "storedRatio": null,
+          "identifiedCodes": [],
+          "missingCodes": []
+        },
+        {
+          "row": 5,
+          "stage": "B",
+          "version": 1,
+          "status": "等待回覆",
+          "basis": null,
+          "identified": null,
+          "total": null,
+          "storedRatio": null,
+          "identifiedCodes": [],
+          "missingCodes": []
+        }
+      ],
+      "percentDisplay": [
+        "33.3%",
+        "0.0%",
+        "空白（有效分類數為0）",
+        "空白（等待回覆）"
+      ],
+      "inspection": "以 bundled Python／openpyxl 唯讀查核，另以 OpenXML 對照對應儲存格。"
+    },
+    "review": "本次只重算既有合成檔與唯讀查核。沒有執行產品測試、模型、資料庫或變更應用。"
+  },
+  "current_rules": {
+    "title": "AI虛擬助理技術案例分析系統：分類辨識教學統計規則",
+    "compiled_at": "2026-12-09",
+    "method": "唯讀核對現行Services、Vue、測試與文件；未執行產品測試、DB、模型或服務。案例為既有合成fixture的預期結果，不是本次重新通過。",
+    "meaning": "分類辨識數表示AI標註涉及多少種有效分類，供觀察作答整理與修訂。它不是標註筆數、答案正確率、學習成效或正式成績。",
+    "default_catalog": {
+      "version": "category-definitions-20261201-v1",
+      "total": 43,
+      "stage_totals": {
+        "premorbid": 14,
+        "illnessCourse": 16,
+        "functionalAssessment": 6,
+        "psychosocial": 7
+      },
+      "labels": [
+        {
+          "code": "A1",
+          "label": "人口學資料",
+          "phase": "A"
+        },
+        {
+          "code": "A1a",
+          "label": "年齡",
+          "phase": "A"
+        },
+        {
+          "code": "A1b",
+          "label": "性別",
+          "phase": "A"
+        },
+        {
+          "code": "A1c",
+          "label": "教育程度",
+          "phase": "A"
+        },
+        {
+          "code": "A1d",
+          "label": "職業",
+          "phase": "A"
+        },
+        {
+          "code": "A1e",
+          "label": "疾病史",
+          "phase": "A"
+        },
+        {
+          "code": "A1f",
+          "label": "利手",
+          "phase": "A"
+        },
+        {
+          "code": "A1g",
+          "label": "慣用語言",
+          "phase": "A"
+        },
+        {
+          "code": "A1h",
+          "label": "家族史",
+          "phase": "A"
+        },
+        {
+          "code": "A2",
+          "label": "照護需求程度",
+          "phase": "A"
+        },
+        {
+          "code": "A2a",
+          "label": "日常生活活動（ADLs）",
+          "phase": "A"
+        },
+        {
+          "code": "A2b",
+          "label": "家事性活動（IADLs）",
+          "phase": "A"
+        },
+        {
+          "code": "A3",
+          "label": "健康行為",
+          "phase": "A"
+        },
+        {
+          "code": "A4",
+          "label": "物質使用情形",
+          "phase": "A"
+        },
+        {
+          "code": "B1",
+          "label": "受傷資訊",
+          "phase": "B"
+        },
+        {
+          "code": "B1a",
+          "label": "受傷年齡",
+          "phase": "B"
+        },
+        {
+          "code": "B1b",
+          "label": "受傷時間",
+          "phase": "B"
+        },
+        {
+          "code": "B1c",
+          "label": "受傷機制",
+          "phase": "B"
+        },
+        {
+          "code": "B1d",
+          "label": "與工作相關（職災）",
+          "phase": "B"
+        },
+        {
+          "code": "B2",
+          "label": "疾病嚴重度",
+          "phase": "B"
+        },
+        {
+          "code": "B2a",
+          "label": "昏迷指數（最低完整GCS）",
+          "phase": "B"
+        },
+        {
+          "code": "B2b",
+          "label": "失去意識時間（LOC）",
+          "phase": "B"
+        },
+        {
+          "code": "B3",
+          "label": "影像學檢查、病灶",
+          "phase": "B"
+        },
+        {
+          "code": "B4",
+          "label": "疾病病程",
+          "phase": "B"
+        },
+        {
+          "code": "B5",
+          "label": "手術資訊",
+          "phase": "B"
+        },
+        {
+          "code": "B6",
+          "label": "診斷",
+          "phase": "B"
+        },
+        {
+          "code": "B7",
+          "label": "治療計畫",
+          "phase": "B"
+        },
+        {
+          "code": "B7a",
+          "label": "醫療治療",
+          "phase": "B"
+        },
+        {
+          "code": "B7b",
+          "label": "復健計畫",
+          "phase": "B"
+        },
+        {
+          "code": "B7c",
+          "label": "出院準備服務",
+          "phase": "B"
+        },
+        {
+          "code": "C1",
+          "label": "意識狀態與心智功能",
+          "phase": "C"
+        },
+        {
+          "code": "C2",
+          "label": "Muscle Power（肌力與相關動作檢查）",
+          "phase": "C"
+        },
+        {
+          "code": "C3",
+          "label": "吞嚥與構音功能",
+          "phase": "C"
+        },
+        {
+          "code": "C4",
+          "label": "知覺系統",
+          "phase": "C"
+        },
+        {
+          "code": "C5",
+          "label": "日常生活活動",
+          "phase": "C"
+        },
+        {
+          "code": "C6",
+          "label": "神經與生理功能",
+          "phase": "C"
+        },
+        {
+          "code": "D1",
+          "label": "婚姻狀態",
+          "phase": "D"
+        },
+        {
+          "code": "D2",
+          "label": "住家條件",
+          "phase": "D"
+        },
+        {
+          "code": "D3",
+          "label": "家庭支持",
+          "phase": "D"
+        },
+        {
+          "code": "D3a",
+          "label": "同住成員",
+          "phase": "D"
+        },
+        {
+          "code": "D3b",
+          "label": "主要照顧者",
+          "phase": "D"
+        },
+        {
+          "code": "D4",
+          "label": "其他支持資源",
+          "phase": "D"
+        },
+        {
+          "code": "D5",
+          "label": "宗教信仰",
+          "phase": "D"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Services/CaseCodingCatalog.cs",
+          "line_start": 11,
+          "line_end": 34
+        },
+        {
+          "path": "Services/CaseAnalysisChat.Rules.cs",
+          "line_start": 14,
+          "line_end": 29
+        },
+        {
+          "path": "Configuration/CaseAnalysis/category-definitions.json",
+          "line_start": 1,
+          "line_end": 3
+        }
+      ],
+      "limitation": "14/16/6/7只適用完整預設分類。每一保存版本依其有效規則得出分母，課內新增／停用可改變數量，不應寫成全系統固定驗收分母。"
+    },
+    "rules": [
+      {
+        "id": "CR-01",
+        "name": "有效分母",
+        "value": "以該版完整catalog按code建立字典，取所選階段、Enabled=true，排除A2c/B2c；字尾小寫子碼須有啟用父碼。父碼本身可計入分母；停用／缺父碼的子碼不計。",
+        "sources": [
+          {
+            "path": "Services/CaseClassificationCoverage.cs",
+            "line_start": 16,
+            "line_end": 24
+          },
+          {
+            "path": "Services/CaseAnalysisChat.Rules.cs",
+            "line_start": 40,
+            "line_end": 43
+          },
+          {
+            "path": "ClientApp/src/utils/caseClassificationCoverage.js",
+            "line_start": 3,
+            "line_end": 10
+          }
+        ]
+      },
+      {
+        "id": "CR-02",
+        "name": "有效原文與分類驗證",
+        "value": "標註須有非空ID、合法UTF-16起訖與精確同版substring，不得切開surrogate pair；codes非空且所有code都存在完整catalog。任一未知碼使整筆標註無效；不能搜尋別位置補救。先驗證完整混合階段codes，再取當前階段有效碼。",
+        "sources": [
+          {
+            "path": "Services/CaseClassificationCoverage.cs",
+            "line_start": 26,
+            "line_end": 36
+          },
+          {
+            "path": "ClientApp/src/utils/caseClassificationCoverage.js",
+            "line_start": 11,
+            "line_end": 14
+          },
+          {
+            "path": "tests/AiTeachingAssistant.Tests/CaseClassificationCoverageTests.cs",
+            "line_start": 65,
+            "line_end": 108
+          }
+        ]
+      },
+      {
+        "id": "CR-03",
+        "name": "分子按種類去重",
+        "value": "把全部有效標註的當前階段有效code取聯集。重複片語、同一碼重複出現、不同標註都只算一次；不自動補父碼、不按畫面勾選改變。跨階段碼在各階段分別計數，不因混合標註整筆丟棄。",
+        "sources": [
+          {
+            "path": "Services/CaseClassificationCoverage.cs",
+            "line_start": 25,
+            "line_end": 40
+          },
+          {
+            "path": "tests/AiTeachingAssistant.Tests/CaseClassificationCoverageTests.cs",
+            "line_start": 13,
+            "line_end": 35
+          }
+        ]
+      },
+      {
+        "id": "CR-04",
+        "name": "辨識狀態不等於正確",
+        "value": "unsupported、misplaced、unverified不作計數排除條件，只要原文與分類有效即計入。100%也不能表示全部答對；未辨識分類清單不等於學生遺漏，來源本來未提供的資訊不應要求填滿。",
+        "sources": [
+          {
+            "path": "tests/AiTeachingAssistant.Tests/CaseClassificationCoverageTests.cs",
+            "line_start": 101,
+            "line_end": 108
+          },
+          {
+            "path": "ClientApp/src/utils/caseClassificationCoverage.test.js",
+            "line_start": 58,
+            "line_end": 60
+          },
+          {
+            "path": "docs/ai-tuning/01-professor-rubric.md",
+            "line_start": 20,
+            "line_end": 24
+          }
+        ]
+      },
+      {
+        "id": "CR-05",
+        "name": "百分比",
+        "value": "後端Percentage=100×Identified/Total，四捨五入一位小數，midpoint away from zero；Total=0則null。Vue badge用同分子分母百分比顯示最多一位小數，title／aria包含語意限制。Excel只把後端0–100值除100，套0.0%格式。",
+        "sources": [
+          {
+            "path": "Services/CaseClassificationCoverage.cs",
+            "line_start": 38,
+            "line_end": 40
+          },
+          {
+            "path": "ClientApp/src/components/CaseClassificationCoverageBadge.vue",
+            "line_start": 9,
+            "line_end": 12
+          },
+          {
+            "path": "Services/CaseLearningExcelWriter.cs",
+            "line_start": 248,
+            "line_end": 248
+          },
+          {
+            "path": "docs/case-learning-excel-export.md",
+            "line_start": 38,
+            "line_end": 38
+          }
+        ]
+      },
+      {
+        "id": "CR-06",
+        "name": "統計快照優先序",
+        "value": "後端learning讀取同輪assistant.rule_snapshot，缺時取user.rule_snapshot；兩者皆SQL NULL才用CaseClassificationRules.Defaults。顯式[]／空有效集不是缺快照，不fallback。匯出分類資料來源區分snapshot與defaults-fallback，後者標『系統預設分類（歷史快照缺漏）』。",
+        "sources": [
+          {
+            "path": "Services/CaseAnalysisChat.LearningHistory.cs",
+            "line_start": 12,
+            "line_end": 18
+          },
+          {
+            "path": "Services/CaseAnalysisChat.LearningStatistics.cs",
+            "line_start": 167,
+            "line_end": 171
+          },
+          {
+            "path": "Services/CaseAnalysisChat.LearningHistory.cs",
+            "line_start": 153,
+            "line_end": 159
+          },
+          {
+            "path": "Services/CaseLearningExcelWriter.cs",
+            "line_start": 256,
+            "line_end": 256
+          }
+        ]
+      },
+      {
+        "id": "CR-07",
+        "name": "畫面fallback與後端統計不同",
+        "value": "CaseAnalysisChat／學生歷程：feedback.ruleSnapshot→round.ruleSnapshot→頁面config.classifications；正式package：snapshot.ruleSnapshot→config.classifications。config經Classifications(course)取得目前課程規則，並非必然固定預設。JS []為truthy，因此顯式空快照保留。勿將無快照UI與後端統計的分母描述成必然相同，也勿宣稱還原當時規則。",
+        "sources": [
+          {
+            "path": "ClientApp/src/components/CaseAnalysisChat.vue",
+            "line_start": 157,
+            "line_end": 157
+          },
+          {
+            "path": "ClientApp/src/components/CaseStudentDraftHistory.vue",
+            "line_start": 18,
+            "line_end": 18
+          },
+          {
+            "path": "ClientApp/src/components/CaseFormalPackages.vue",
+            "line_start": 126,
+            "line_end": 127
+          },
+          {
+            "path": "Controllers/CaseAnalysisChatController.cs",
+            "line_start": 81,
+            "line_end": 81
+          },
+          {
+            "path": "Services/CaseAnalysisChat.Rules.cs",
+            "line_start": 82,
+            "line_end": 85
+          }
+        ]
+      },
+      {
+        "id": "CR-08",
+        "name": "最近有效分析",
+        "value": "全班各學生各階段取completed、有同session／in_reply_to完成assistant且未刪除的最高canonical版號；可能不是最新作答。完成零辨識／零分母仍可作最近有效分析。逐版清單／時間軸保留失敗、等待、缺回覆與已刪除版本。",
+        "sources": [
+          {
+            "path": "Services/CaseAnalysisChat.LearningStatistics.cs",
+            "line_start": 139,
+            "line_end": 156
+          },
+          {
+            "path": "Services/CaseAnalysisChat.LearningHistory.cs",
+            "line_start": 12,
+            "line_end": 19
+          },
+          {
+            "path": "Services/CaseAnalysisChat.LearningHistory.cs",
+            "line_start": 53,
+            "line_end": 58
+          },
+          {
+            "path": "tests/AiTeachingAssistant.Tests/CaseLearningStatisticsTests.cs",
+            "line_start": 157,
+            "line_end": 167
+          }
+        ]
+      },
+      {
+        "id": "CR-09",
+        "name": "前版增減",
+        "value": "同course＋assignment＋student範圍內，只與同stage canonical number n−1比較辨識數：delta=current.identified−previous.identified，正↑、負↓、零→。第一版、前版不存在、兩版任一未完成或coverage無效則無箭頭；不跳過失敗／等待版尋找更早成功版。不比較百分比；分母或模型不同仍只比較原始數量，已刪除版本保留。",
+        "sources": [
+          {
+            "path": "ClientApp/src/components/CaseLearningTimeline.vue",
+            "line_start": 40,
+            "line_end": 55
+          },
+          {
+            "path": "ClientApp/src/components/CaseLearningTimeline.vue",
+            "line_start": 126,
+            "line_end": 127
+          },
+          {
+            "path": "ClientApp/src/components/CaseLearningTimeline.test.js",
+            "line_start": 17,
+            "line_end": 43
+          }
+        ]
+      },
+      {
+        "id": "CR-10",
+        "name": "精確版本與範圍",
+        "value": "LearningHistoryRanks限課程、精確assignment（NULL只舊scope）、指定學生、非practice；依created_at、session.started_at、session.id DESC、sequence、message.id排序後每學生／階段編號。時間軸全ABCD資料與目前分頁無關，用messageId而非時間猜身份；metadata缺漏／重複則退回舊彙整圖，不推算分類數。",
+        "sources": [
+          {
+            "path": "Services/CaseAnalysisChat.LearningHistory.cs",
+            "line_start": 9,
+            "line_end": 20
+          },
+          {
+            "path": "Services/CaseAnalysisChat.LearningHistory.cs",
+            "line_start": 38,
+            "line_end": 58
+          },
+          {
+            "path": "ClientApp/src/components/CaseLearningTimeline.vue",
+            "line_start": 40,
+            "line_end": 55
+          }
+        ]
+      }
+    ],
+    "null_zero_states": [
+      {
+        "condition": "completed且有同輪完整assistant，沒有任何有效同階段辨識碼，Total=N>0",
+        "coverage": {
+          "identified": 0,
+          "total": "N",
+          "percentage": 0
+        },
+        "ui": "0/N；時間軸0",
+        "excel": "辨識數0、有效分類數N、涵蓋率0.0%"
+      },
+      {
+        "condition": "completed且有同輪完整assistant，但該階段有效分類集為空",
+        "coverage": {
+          "identified": 0,
+          "total": 0,
+          "percentage": null
+        },
+        "ui": "0/0；百分比不適用",
+        "excel": "辨識數0、有效分類數0、涵蓋率留白"
+      },
+      {
+        "condition": "failed／pending／過期pending視作failed／completed卻缺配對assistant",
+        "coverage": null,
+        "ui": "尚未分析；時間軸—；無增減箭頭",
+        "excel": "分類數與涵蓋率留白，保留狀態"
+      },
+      {
+        "condition": "整個階段尚無可用最近分析",
+        "coverage": null,
+        "ui": "全班統計『尚無有效分析』",
+        "excel": "最近分析版號及分類統計留白"
+      }
+    ],
+    "state_sources": [
+      {
+        "path": "tests/AiTeachingAssistant.Tests/CaseLearningTimelineCoverageTests.cs",
+        "line_start": 43,
+        "line_end": 71
+      },
+      {
+        "path": "ClientApp/src/components/CaseLearningStatistics.vue",
+        "line_start": 21,
+        "line_end": 21
+      },
+      {
+        "path": "ClientApp/src/components/CaseLearningHistory.vue",
+        "line_start": 23,
+        "line_end": 23
+      },
+      {
+        "path": "ClientApp/src/components/CaseClassificationCoverageBadge.vue",
+        "line_start": 9,
+        "line_end": 12
+      },
+      {
+        "path": "Services/CaseLearningExcelWriter.cs",
+        "line_start": 255,
+        "line_end": 255
+      }
+    ],
+    "existing_surfaces": [
+      {
+        "surface": "師生課內作答／歷史版本",
+        "fields": "階段標題的identified/total；tooltip/aria百分比與非成績說明，已分析紅字。",
+        "sources": [
+          {
+            "path": "ClientApp/src/components/PhaseAnnotatedAnswer.vue",
+            "line_start": 158,
+            "line_end": 158
+          },
+          {
+            "path": "ClientApp/src/components/CaseAnalysisChat.vue",
+            "line_start": 495,
+            "line_end": 495
+          },
+          {
+            "path": "ClientApp/src/components/CaseStudentDraftHistory.vue",
+            "line_start": 48,
+            "line_end": 48
+          }
+        ]
+      },
+      {
+        "surface": "正式ABCD提交快照",
+        "fields": "階段頁籤與作答標題的identified/total，依該正式快照原文、annotations、ruleSnapshot。",
+        "sources": [
+          {
+            "path": "ClientApp/src/components/CaseFormalPackages.vue",
+            "line_start": 126,
+            "line_end": 127
+          }
+        ]
+      },
+      {
+        "surface": "既有Studio已保存版本回饋",
+        "fields": "只有completed、answerVersionId等於answer.id且annotations陣列存在才顯示同版本標註及共用數字。",
+        "sources": [
+          {
+            "path": "ClientApp/src/components/StudioFeedback.vue",
+            "line_start": 6,
+            "line_end": 10
+          }
+        ]
+      },
+      {
+        "surface": "教師全班學習歷程",
+        "fields": "每學生各階段最近有效分析的版號、模型／規則資訊、identified/total／percentage。不是全班分類頻率排行。",
+        "sources": [
+          {
+            "path": "ClientApp/src/components/CaseLearningStatistics.vue",
+            "line_start": 60,
+            "line_end": 60
+          },
+          {
+            "path": "Services/CaseAnalysisChat.LearningStatistics.cs",
+            "line_start": 139,
+            "line_end": 156
+          }
+        ]
+      },
+      {
+        "surface": "教師個別歷程與時間軸",
+        "fields": "逐版分類數／分母／百分比；時間軸Bot標記identified和↑↓→、未分析—，詳情保留比較說明。",
+        "sources": [
+          {
+            "path": "ClientApp/src/components/CaseLearningHistory.vue",
+            "line_start": 70,
+            "line_end": 70
+          },
+          {
+            "path": "ClientApp/src/components/CaseLearningTimeline.vue",
+            "line_start": 146,
+            "line_end": 158
+          },
+          {
+            "path": "ClientApp/src/components/CaseLearningTimeline.vue",
+            "line_start": 189,
+            "line_end": 189
+          }
+        ]
+      },
+      {
+        "surface": "七表學習歷程Excel",
+        "fields": "『班級學習歷程總覽』各階段最近版號／辨識數／有效數／涵蓋率；『各階段分類涵蓋統計』逐版相同數值、規則來源、辨識／未辨識code及中文名稱；『階段版本歷程』逐版相同數值、比較版號及模型是否變更。",
+        "sources": [
+          {
+            "path": "Services/CaseLearningExcelWriter.cs",
+            "line_start": 75,
+            "line_end": 115
+          }
+        ],
+        "limitations": "現有Excel未另設分類delta／↑↓→欄，也未輸出答案／AI回饋全文；一般成績單表不是此分類報表。"
+      }
+    ],
+    "access": {
+      "teacher_statistics_and_export": "僅本課teacher；TA、student及學生視角不可取得教師歷程／匯出，Administrator不自動繞過課程授權。",
+      "sources": [
+        {
+          "path": "Services/CaseAnalysisChat.LearningStatistics.cs",
+          "line_start": 89,
+          "line_end": 95
+        },
+        {
+          "path": "docs/case-learning-excel-export.md",
+          "line_start": 86,
+          "line_end": 88
+        }
+      ]
+    },
+    "examples": [
+      {
+        "id": "EX-01",
+        "kind": "deterministic_test_fixture",
+        "input": "A有效分類A1/A1a/A1b；多筆、重複A1a引用",
+        "expected": {
+          "identified": 1,
+          "total": 3,
+          "percentage": 33.3
+        },
+        "meaning": "計種類而非引用筆數，不自動補A1。",
+        "sources": [
+          {
+            "path": "tests/AiTeachingAssistant.Tests/CaseClassificationCoverageTests.cs",
+            "line_start": 13,
+            "line_end": 21
+          }
+        ]
+      },
+      {
+        "id": "EX-02",
+        "kind": "deterministic_test_fixture",
+        "input": "同一有效標註含A1a與C5，完整catalog同時含A/B/C/D",
+        "expected": {
+          "premorbid": "1/3",
+          "functionalAssessment": "1/1"
+        },
+        "meaning": "同一引用可含多碼，按所選階段計數；不是各階段都加2。",
+        "sources": [
+          {
+            "path": "tests/AiTeachingAssistant.Tests/CaseClassificationCoverageTests.cs",
+            "line_start": 24,
+            "line_end": 34
+          }
+        ]
+      },
+      {
+        "id": "EX-03",
+        "kind": "deterministic_test_fixture",
+        "input": "有效A1標註status=unsupported；有效A3標註status=misplaced",
+        "expected": {
+          "identified": 2,
+          "total": 2,
+          "percentage": 100
+        },
+        "meaning": "100%只說辨識種類已涵蓋，完全不代表答案100%正確。",
+        "sources": [
+          {
+            "path": "tests/AiTeachingAssistant.Tests/CaseClassificationCoverageTests.cs",
+            "line_start": 101,
+            "line_end": 108
+          }
+        ]
+      },
+      {
+        "id": "EX-04",
+        "kind": "Vue_synthetic_fixture",
+        "input": "同階段版號1到5的identified依序3、6、4、4、0",
+        "expected": {
+          "display": [
+            "3",
+            "6↑",
+            "4↓",
+            "4→",
+            "0↓"
+          ],
+          "delta": [
+            null,
+            3,
+            -2,
+            0,
+            -4
+          ]
+        },
+        "meaning": "箭頭是相鄰保存版的數量變化，0仍可比較。",
+        "sources": [
+          {
+            "path": "ClientApp/src/components/CaseLearningTimeline.test.js",
+            "line_start": 17,
+            "line_end": 25
+          }
+        ]
+      },
+      {
+        "id": "EX-05",
+        "kind": "Vue_synthetic_fixture",
+        "input": "第1版3/4=75%，第2版6/14=42.9%",
+        "expected": {
+          "delta": 3,
+          "arrow": "↑",
+          "percentage_change": "75%→42.9%"
+        },
+        "meaning": "辨識數上升而涵蓋率下降，顯示規則分母不同時不能把箭頭當進步。",
+        "sources": [
+          {
+            "path": "ClientApp/src/components/CaseLearningTimeline.test.js",
+            "line_start": 35,
+            "line_end": 37
+          }
+        ]
+      },
+      {
+        "id": "EX-06",
+        "kind": "isolated_DB_test_fixture_source_only",
+        "input": "保存規則與配對回饋依次為有辨識、無辨識、全停用、失敗",
+        "expected": [
+          "1/3=33.3%",
+          "0/3=0%",
+          "0/0=不適用",
+          null
+        ],
+        "meaning": "四種狀態不同；最高失敗版不取代最近完成的零分母版。",
+        "sources": [
+          {
+            "path": "tests/AiTeachingAssistant.Tests/CaseLearningStatisticsTests.cs",
+            "line_start": 147,
+            "line_end": 171
+          }
+        ]
+      }
+    ],
+    "historical_raw_code_labels": {
+      "source_path": ".codex-build/professor-live-results.json",
+      "source_sha256": "cbf8f58f521c990044b55cf6d527e0e0f7b3539f247d57e8b4b3bc86bc5b49b1",
+      "distinct_accepted_codes": 16,
+      "labels": [
+        {
+          "code": "A1a",
+          "label": "年齡",
+          "phase": "A"
+        },
+        {
+          "code": "A1b",
+          "label": "性別",
+          "phase": "A"
+        },
+        {
+          "code": "A1c",
+          "label": "教育程度",
+          "phase": "A"
+        },
+        {
+          "code": "A2a",
+          "label": "日常生活活動（ADLs）",
+          "phase": "A"
+        },
+        {
+          "code": "A2b",
+          "label": "家事性活動（IADLs）",
+          "phase": "A"
+        },
+        {
+          "code": "A3",
+          "label": "健康行為",
+          "phase": "A"
+        },
+        {
+          "code": "B1a",
+          "label": "受傷年齡",
+          "phase": "B"
+        },
+        {
+          "code": "B1b",
+          "label": "受傷時間",
+          "phase": "B"
+        },
+        {
+          "code": "B1c",
+          "label": "受傷機制",
+          "phase": "B"
+        },
+        {
+          "code": "B6",
+          "label": "診斷",
+          "phase": "B"
+        },
+        {
+          "code": "C1",
+          "label": "意識狀態與心智功能",
+          "phase": "C"
+        },
+        {
+          "code": "C2",
+          "label": "Muscle Power（肌力與相關動作檢查）",
+          "phase": "C"
+        },
+        {
+          "code": "C5",
+          "label": "日常生活活動",
+          "phase": "C"
+        },
+        {
+          "code": "D1",
+          "label": "婚姻狀態",
+          "phase": "D"
+        },
+        {
+          "code": "D3a",
+          "label": "同住成員",
+          "phase": "D"
+        },
+        {
+          "code": "D3b",
+          "label": "主要照顧者",
+          "phase": "D"
+        }
+      ],
+      "interpretation": "僅取11/16已接受annotations中的原始code並對照現行預設名稱，未重新呼叫模型，也未把語義錯碼改正。此16種是跨十二案的聯集，不是某一答案的分母／成績，且中文名稱是現行字典對照。",
+      "phase_distinct_totals": {
+        "A": 6,
+        "B": 4,
+        "C": 3,
+        "D": 3
+      },
+      "per_case_distinct_accepted_codes": [
+        {
+          "id": "L01",
+          "submitted_stage": "Premorbid",
+          "distinct_count": 0,
+          "codes": [],
+          "accepted_annotations": 0,
+          "rejected_annotations": 2,
+          "source_line": 3
+        },
+        {
+          "id": "L02",
+          "submitted_stage": "Premorbid",
+          "distinct_count": 4,
+          "codes": [
+            "A1a",
+            "A1b",
+            "A1c",
+            "A2a"
+          ],
+          "accepted_annotations": 1,
+          "rejected_annotations": 0,
+          "source_line": 68
+        },
+        {
+          "id": "L03",
+          "submitted_stage": "Premorbid",
+          "distinct_count": 5,
+          "codes": [
+            "A1a",
+            "A2a",
+            "A2b",
+            "A3",
+            "C5"
+          ],
+          "accepted_annotations": 1,
+          "rejected_annotations": 0,
+          "source_line": 131
+        },
+        {
+          "id": "L04",
+          "submitted_stage": "IllnessCourse",
+          "distinct_count": 2,
+          "codes": [
+            "C2",
+            "C5"
+          ],
+          "accepted_annotations": 1,
+          "rejected_annotations": 0,
+          "source_line": 196
+        },
+        {
+          "id": "L05",
+          "submitted_stage": "IllnessCourse",
+          "distinct_count": 1,
+          "codes": [
+            "B1b"
+          ],
+          "accepted_annotations": 1,
+          "rejected_annotations": 0,
+          "source_line": 255
+        },
+        {
+          "id": "L06",
+          "submitted_stage": "IllnessCourse",
+          "distinct_count": 2,
+          "codes": [
+            "B1a",
+            "B1c"
+          ],
+          "accepted_annotations": 1,
+          "rejected_annotations": 2,
+          "source_line": 312
+        },
+        {
+          "id": "L07",
+          "submitted_stage": "FunctionalAssessment",
+          "distinct_count": 2,
+          "codes": [
+            "C1",
+            "C5"
+          ],
+          "accepted_annotations": 1,
+          "rejected_annotations": 0,
+          "source_line": 391
+        },
+        {
+          "id": "L08",
+          "submitted_stage": "FunctionalAssessment",
+          "distinct_count": 1,
+          "codes": [
+            "B6"
+          ],
+          "accepted_annotations": 1,
+          "rejected_annotations": 0,
+          "source_line": 450
+        },
+        {
+          "id": "L09",
+          "submitted_stage": "FunctionalAssessment",
+          "distinct_count": 1,
+          "codes": [
+            "C1"
+          ],
+          "accepted_annotations": 1,
+          "rejected_annotations": 0,
+          "source_line": 507
+        },
+        {
+          "id": "L10",
+          "submitted_stage": "Psychosocial",
+          "distinct_count": 3,
+          "codes": [
+            "D1",
+            "D3a",
+            "D3b"
+          ],
+          "accepted_annotations": 1,
+          "rejected_annotations": 0,
+          "source_line": 564
+        },
+        {
+          "id": "L11",
+          "submitted_stage": "Psychosocial",
+          "distinct_count": 0,
+          "codes": [],
+          "accepted_annotations": 0,
+          "rejected_annotations": 15,
+          "source_line": 625
+        },
+        {
+          "id": "L12",
+          "submitted_stage": "Psychosocial",
+          "distinct_count": 0,
+          "codes": [],
+          "accepted_annotations": 0,
+          "rejected_annotations": 3,
+          "source_line": 796
+        }
+      ],
+      "counts_include_codes_from_other_phases": true,
+      "historical_rule_snapshot_available": false,
+      "calculate_historical_coverage_rate": false,
+      "source_kind": "historical_accepted_raw_union_not_current_stage_coverage"
+    },
+    "report_wording": "系統將各保存版本中經原文驗證的AI分類標註，按有效分類代碼去重，提供辨識數、有效分類總數、涵蓋率及相鄰版本數量變化，供教師觀察作答整理與修訂；這些統計不直接代表正確率、成績或學習成效。",
+    "known_limits": [
+      "全部為唯讀實作查核與既有合成測試來源，本次未重跑。",
+      "無快照的UI採目前頁面課程config，後端歷程與Excel採系統defaults；應標示資料來源與版本缺口。",
+      "不同規則／模型／案例的數量不可直接視為同尺度能力比較；未辨識項亦未必是案例應有項。",
+      "已有欄位不等於已實作全班每類別人次排行、學習成效推論、採納率或統計顯著性分析。"
+    ]
+  },
+  "by_code_phase": {
+    "A": [
+      "A1a",
+      "A1b",
+      "A1c",
+      "A2a",
+      "A2b",
+      "A3"
+    ],
+    "B": [
+      "B1a",
+      "B1b",
+      "B1c",
+      "B6"
+    ],
+    "C": [
+      "C1",
+      "C2",
+      "C5"
+    ],
+    "D": [
+      "D1",
+      "D3a",
+      "D3b"
+    ]
+  },
+  "label_basis": "中文名稱是現行預設字典對照，不聲稱是11/16當時名稱快照。",
+  "scope": "歷史合成結果離線重算；現行程式與合成writer資料唯讀核對。未呼叫模型／DB或重跑應用測試。"
+}

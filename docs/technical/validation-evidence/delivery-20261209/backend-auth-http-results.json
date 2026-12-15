@@ -1,0 +1,126 @@
+{
+  "startedAtUtc": "2026-12-09T09:36:15.7459686+00:00",
+  "finishedAtUtc": "2026-12-09T09:36:30.5867967+00:00",
+  "databaseServerVersion": "18.6",
+  "schemaCreated": true,
+  "schemaDropped": true,
+  "scope": "real current auth controllers/store and actual ASP.NET Core HTTP middleware, in-process, synthetic PostgreSQL schema",
+  "tests": [
+    {
+      "id": "AUTH-HTTP-01",
+      "title": "Anonymous session and initial setup state",
+      "passed": true,
+      "durationMs": 126.278
+    },
+    {
+      "id": "AUTH-HTTP-02",
+      "title": "CSRF rejects missing or wrong token before account creation",
+      "passed": true,
+      "durationMs": 83.1677
+    },
+    {
+      "id": "AUTH-HTTP-03",
+      "title": "Setup token and first administrator creation with password hashing",
+      "passed": true,
+      "durationMs": 247.3639
+    },
+    {
+      "id": "AUTH-HTTP-04",
+      "title": "Repeated bootstrap conflicts and creates no second account",
+      "passed": true,
+      "durationMs": 276.1184
+    },
+    {
+      "id": "AUTH-HTTP-05",
+      "title": "Administrator account creation and unauthenticated access restriction",
+      "passed": true,
+      "durationMs": 514.9252
+    },
+    {
+      "id": "AUTH-HTTP-06",
+      "title": "Case-insensitive account uniqueness and input validation",
+      "passed": true,
+      "durationMs": 1096.3942
+    },
+    {
+      "id": "AUTH-HTTP-07",
+      "title": "Unknown, incorrect, disabled and locked login return same failure",
+      "passed": true,
+      "durationMs": 1831.2615
+    },
+    {
+      "id": "AUTH-HTTP-08",
+      "title": "Successful normalized login and member-only authorization",
+      "passed": true,
+      "durationMs": 908.5479
+    },
+    {
+      "id": "AUTH-HTTP-09",
+      "title": "Role change version conflict and administrator self-demotion restriction",
+      "passed": true,
+      "durationMs": 403.2852
+    },
+    {
+      "id": "AUTH-HTTP-10",
+      "title": "Password validation, old-password rejection and session sign-out",
+      "passed": true,
+      "durationMs": 1441.351
+    },
+    {
+      "id": "AUTH-HTTP-11",
+      "title": "Logout clears session and authentication cookie",
+      "passed": true,
+      "durationMs": 233.3897
+    },
+    {
+      "id": "AUTH-HTTP-12",
+      "title": "Current database account status invalidates existing cookie",
+      "passed": true,
+      "durationMs": 538.1663
+    },
+    {
+      "id": "AUTH-HTTP-13",
+      "title": "Login limiter permits 15 requests and rejects request 16 per IP",
+      "passed": true,
+      "durationMs": 1893.5241
+    },
+    {
+      "id": "AUTH-HTTP-14",
+      "title": "API no-store and unknown route rejection",
+      "passed": true,
+      "durationMs": 165.4806
+    },
+    {
+      "id": "AUTH-HTTP-15",
+      "title": "Authorized role update invalidates the old member cookie",
+      "passed": true,
+      "durationMs": 1082.8344
+    },
+    {
+      "id": "AUTH-HTTP-16",
+      "title": "Retired student-view header is rejected for anonymous and authenticated requests",
+      "passed": true,
+      "durationMs": 309.1671
+    },
+    {
+      "id": "AUTH-HTTP-17",
+      "title": "Case action limiter permits 20 requests then 429 per account without running the action",
+      "passed": true,
+      "durationMs": 1739.414
+    },
+    {
+      "id": "AUTH-HTTP-18",
+      "title": "Eight-hour authentication cookie expiry with a controlled clock",
+      "passed": true,
+      "durationMs": 325.8688
+    }
+  ],
+  "limitations": [
+    "In-process ASP.NET Core middleware and routing; no listening socket, deployed site, browser or TLS exercised.",
+    "Auth, session, antiforgery and rate-limit registration plus retired-header rejection mirrors current Program.cs; application entry point itself is not launched.",
+    "Case limiter uses the real routed controller action\u0027s case-chat policy metadata; admitted requests stop after middleware, before controller/DB/model execution. This tests rate limiting, not successful case submission.",
+    "Eight-hour cookie expiry uses a controlled TimeProvider, not eight hours of elapsed wall time. Production HTTPS/reverse proxy configuration, email delivery, SSO and MFA are not exercised.",
+    "Fresh generated schema and synthetic accounts only; all credentials and cookie/token values are omitted."
+  ],
+  "error": null
+}

@@ -1,0 +1,76 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using AiTeachingAssistant.Models;
+using AiTeachingAssistant.Services;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging.Abstractions;
+
+var root="D:/AI_TeachingAssistant";
+var output=Path.Combine(root,".codex-build/delivery-review-20261209/llm");
+if(args.FirstOrDefault()=="summarize"){
+ var options=new JsonSerializerOptions(JsonSerializerDefaults.Web){WriteIndented=true,Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping};
+ var all=new List<object>();
+ foreach(var file in Directory.GetFiles(output,"live-*.json").Order()){
+  using var source=JsonDocument.Parse(File.ReadAllText(file));
+  foreach(var row in source.RootElement.EnumerateArray()){
+   CaseClassificationCoverageDetails? coverage=null;
+   if(row.GetProperty("result").GetString()=="passed"){
+    var annotations=JsonSerializer.Deserialize<CaseTextAnnotation[]>(row.GetProperty("annotations").GetRawText(),options)!;
+    var stage=row.GetProperty("stage").GetString()!;stage=char.ToLowerInvariant(stage[0])+stage[1..];
+    coverage=CaseClassificationCoverage.Describe(row.GetProperty("input").GetString()!,annotations,CaseClassificationRules.ResolveDescriptions(CaseClassificationRules.Defaults),stage);
+   }
+   all.Add(new{source=Path.GetFileName(file),result=row.Clone(),coverage});
+  }
+ }
+ await File.WriteAllTextAsync(Path.Combine(output,"model-results-with-coverage.json"),JsonSerializer.Serialize(all,options));
+ return;
+}
+var profiles=args.Length>0?args:new[]{"qwen25-omni"};
+var runId=Environment.GetEnvironmentVariable("PROBE_RUN_ID")??"initial";
+var onlyStage=Environment.GetEnvironmentVariable("PROBE_STAGE");
+var results=new List<object>();
+var data=new[]{
+ (Id:"LIVE-A",Stage:AnalysisStage.Premorbid,Text:"合成案例：40歲女性，病前為行政人員，日常生活及家務可獨立完成，每週散步三次。"),
+ (Id:"LIVE-B",Stage:AnalysisStage.IllnessCourse,Text:"合成案例：1月3日自行車跌倒，影像記載右側硬腦膜下血腫，1月4日接受清除手術。1月8日GCS為E4V4M6，屬後期紀錄；初始完整GCS及意識喪失時長未記載，仍待確認。"),
+ (Id:"LIVE-C",Stage:AnalysisStage.FunctionalAssessment,Text:"合成案例：目前肌力3分，移位需最大協助；MMSE為18/30，施測時嗜睡，須待清醒度穩定後進一步評估，不能單憑篩檢分數確診。"),
+ (Id:"LIVE-D",Stage:AnalysisStage.Psychosocial,Text:"合成案例：已婚，與配偶及女兒同住，女兒為聯絡人；實際主要照顧者與可投入時間仍待確認。住家位於二樓且無電梯。")
+};
+using var services=new ServiceCollection().AddHttpClient().BuildServiceProvider();
+foreach(var profile in profiles){
+ using var models=new CaseChatModels(new ProbeEnvironment(root),services.GetRequiredService<IHttpClientFactory>(),NullLogger<OllamaClient>.Instance,new OllamaRequestInspection(new HttpContextAccessor()));
+ var runtime=models.Select(profile);
+ var rules=new CaseClassificationRuleSet(0,CaseClassificationRules.ResolveDescriptions(CaseClassificationRules.Defaults),null,null);
+ foreach(var input in data.Where(x=>onlyStage is null||x.Id==onlyStage)){
+  var started=DateTimeOffset.UtcNow;
+  var prompt=CaseModelPrompts.Compose(input.Stage,profile,rules);
+  var hash=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(prompt))).ToLowerInvariant();
+  try{
+   IReadOnlyList<OllamaMessage> messages=new[]{new OllamaMessage("system",prompt),new OllamaMessage("user",input.Text){CaseRules=rules.Definitions}};
+   CaseChatBudget.EnsureFits(messages,runtime.Choice.Limits,runtime.Choice.Options,runtime.Choice.Options.CaseFeedbackMaxTokens);
+   var reply=await runtime.Provider.CaseFeedbackAsync(messages,input.Stage,CancellationToken.None);
+   CaseAnnotationContract.EnsureComplete(reply.Metrics.DoneReason);
+   var parsed=CaseAnnotationContract.Parse(reply.Content,input.Text,rules.Definitions);
+   if(string.IsNullOrWhiteSpace(parsed.Feedback)||parsed.Feedback.Length>runtime.Choice.Limits.MaxResponseCharacters)throw new InvalidOperationException("Feedback contract");
+   using var json=JsonDocument.Parse(reply.Content);
+   var offered=json.RootElement.TryGetProperty("annotations",out var annotations)&&annotations.ValueKind==JsonValueKind.Array?annotations.GetArrayLength():-1;
+   var codes=parsed.Annotations.SelectMany(a=>a.Codes).Distinct().Order().ToArray();
+   results.Add(new{id=input.Id,profile,model=runtime.Choice.Options.Model,stage=input.Stage.ToString(),input=input.Text,started,finished=DateTimeOffset.UtcNow,promptVersion=CaseChatPrompts.VersionFor(input.Stage),promptSha256=hash,ruleVersion=rules.Version,definitionVersion=CaseClassificationRules.DefaultDefinitionVersion,result="passed",feedback=parsed.Feedback,annotations=parsed.Annotations,acceptedAnnotations=parsed.Annotations.Count,proposedAnnotations=offered,rejectedAnnotations=offered<0?(int?)null:offered-parsed.Annotations.Count,codes,metrics=ChatPerformanceMetrics.Clean(reply.Metrics),scope="Current production prompt composition and provider; synthetic input only; no HTTP application endpoint or database persistence; no teacher quality approval."});
+   Console.WriteLine($"{profile} {input.Id}: contract passed; accepted={parsed.Annotations.Count}; rejected={(offered<0?-1:offered-parsed.Annotations.Count)}; seconds={(DateTimeOffset.UtcNow-started).TotalSeconds:F1}");
+  }catch(Exception e){
+   results.Add(new{id=input.Id,profile,model=runtime.Choice.Options.Model,stage=input.Stage.ToString(),input=input.Text,started,finished=DateTimeOffset.UtcNow,promptVersion=CaseChatPrompts.VersionFor(input.Stage),promptSha256=hash,result="failed",errorType=e.GetType().Name,status=e is CaseChatException x?(int?)x.StatusCode:null,diagnostic=e is CaseChatException failure?failure.Diagnostic:null,scope="No raw exception or upstream body retained."});
+   Console.WriteLine($"{profile} {input.Id}: failed ({e.GetType().Name}, {(e as CaseChatException)?.Diagnostic?.Code}); seconds={(DateTimeOffset.UtcNow-started).TotalSeconds:F1}");
+  }
+  await File.WriteAllTextAsync(Path.Combine(output,$"live-{profiles[0]}-{runId}.json"),JsonSerializer.Serialize(results,new JsonSerializerOptions(JsonSerializerDefaults.Web){WriteIndented=true,Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping}));
+ }
+}
+
+sealed class ProbeEnvironment(string root):IHostEnvironment{
+ public string EnvironmentName{get;set;}="Development";
+ public string ApplicationName{get;set;}="AiTeachingAssistant";
+ public string ContentRootPath{get;set;}=root;
+ public IFileProvider ContentRootFileProvider{get;set;}=new PhysicalFileProvider(root);
+}

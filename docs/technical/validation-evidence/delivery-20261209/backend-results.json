@@ -1,0 +1,1031 @@
+{
+  "title": "2026-12-09 本次後端與隔離PostgreSQL交付功能驗證",
+  "time_basis": "Times are newly recorded for this run; no historical result is counted.",
+  "scope": "目前Markdown已完成平台功能之後端重驗；需求對照為支持證據，不宣稱51項全部完整驗收。未完成部署／未核定SLA不列為本次通過。",
+  "environment": {
+    "os": "Windows x64",
+    "dotnet_sdk": "10.0.403",
+    "test_runtime": "Microsoft.NETCore.App 8.0.33 / Microsoft.AspNetCore.App 8.0.33",
+    "build_engine": "Visual Studio MSBuild 18.11.1",
+    "target_framework": "net8.0",
+    "database_engine": "PostgreSQL 18.6",
+    "database_configuration": "Existing private configuration; values omitted. Random group_test_<32hex> search_path only. Existing pgcrypto prechecked; no shared extension changes."
+  },
+  "build": {
+    "exit_code": 0,
+    "warnings": 0,
+    "errors": 0,
+    "log": "docs/technical/validation-evidence/delivery-20261209/backend-build.log",
+    "output": ".codex-build/delivery-review-20261209/backend/build",
+    "command": "MSBuild.exe tests/AiTeachingAssistant.Tests/AiTeachingAssistant.Tests.csproj /t:Build /m /v:minimal /p:Configuration=Debug /p:SkipFrontendBuild=true /p:UseAppHost=false /p:OutputPath=D:/AI_TeachingAssistant/.codex-build/delivery-review-20261209/backend/build/ /fl",
+    "utf8_log": "docs/technical/validation-evidence/delivery-20261209/backend-build.log"
+  },
+  "backend_suite": {
+    "started_at_utc": "2026-12-09T09:22:19.5454095Z",
+    "finished_at_utc": "2026-12-09T09:29:14.2779956Z",
+    "total": 816,
+    "passed": 816,
+    "failed": 0,
+    "skipped": 0,
+    "database_opt_in_passed": 180,
+    "non_database_results_passed": 636,
+    "database_subset_is_included_in_total": true,
+    "isolated_schema_migrations": 49,
+    "isolated_schema_removed": true,
+    "command": "run-backend.ps1 -> dotnet vstest build/AiTeachingAssistant.Tests.dll --ResultsDirectory:results --logger:trx;LogFileName=backend-full.trx --logger:console;verbosity=normal",
+    "opt_in_environment_names": [
+      "FORMATIVE_TEST_CONNECTION",
+      "CASE_LEARNING_EXCEL_ARTIFACT=1",
+      "GRADEBOOK_EXCEL_ARTIFACT=1"
+    ],
+    "trx": "docs/technical/validation-evidence/delivery-20261209/backend-full.sanitized.trx",
+    "original_trx_sha256": "ea0b0f1a0d94c5c385ff3e6ac3e3bb1e3981a521d5d37967e1381463ecf4fb45",
+    "trx_sanitization": {
+      "local_identity_attributes_replaced": 818,
+      "test_names_outcomes_counts_durations_unchanged": true
+    }
+  },
+  "supplemental_auth_http": {
+    "groups": 18,
+    "passed": 18,
+    "failed": 0,
+    "started_at_utc": "2026-12-09T09:36:15.7459686+00:00",
+    "finished_at_utc": "2026-12-09T09:36:30.5867967+00:00",
+    "isolated_schema_removed": true,
+    "results": "docs/technical/validation-evidence/delivery-20261209/backend-auth-http-results.json",
+    "harness": "docs/technical/validation-evidence/delivery-20261209/backend-auth-http-harness.cs.txt",
+    "command": "dotnet build/AuthHttpProbe.dll",
+    "scope": "real current auth controllers/store and actual ASP.NET Core HTTP middleware, in-process, synthetic PostgreSQL schema",
+    "limitations": [
+      "In-process ASP.NET Core middleware and routing; no listening socket, deployed site, browser or TLS exercised.",
+      "Auth, session, antiforgery and rate-limit registration plus retired-header rejection mirrors current Program.cs; application entry point itself is not launched.",
+      "Case limiter uses the real routed controller action's case-chat policy metadata; admitted requests stop after middleware, before controller/DB/model execution. This tests rate limiting, not successful case submission.",
+      "Eight-hour cookie expiry uses a controlled TimeProvider, not eight hours of elapsed wall time. Production HTTPS/reverse proxy configuration, email delivery, SSO and MFA are not exercised.",
+      "Fresh generated schema and synthetic accounts only; all credentials and cookie/token values are omitted."
+    ],
+    "counting_note": "18 supplemental scenario groups are separate from the 816 xUnit results. Do not add internal assertions, previous runs or overlapping requirements to claim more independently validated features."
+  },
+  "exports": [
+    {
+      "path": ".codex-build/delivery-review-20261209/backend/exports/learning-export-synthetic.xlsx",
+      "bytes": 20123,
+      "generatedAtUtc": "2026-12-09T09:22:24.8476105Z",
+      "sha256": "93204109d08de85d48d5c51e6db645c0ff0aefd0bc076750ad789dceea9e4792",
+      "fixture": "synthetic writer fixture, not production data or model output"
+    },
+    {
+      "path": ".codex-build/delivery-review-20261209/backend/exports/gradebook-export-synthetic.xlsx",
+      "bytes": 7130,
+      "generatedAtUtc": "2026-12-09T09:22:24.6620723Z",
+      "sha256": "4fc6f528f2d240c21420b52014084534bd75309957a7286cf95366f5dc826f65",
+      "fixture": "synthetic writer fixture, not production data or model output"
+    }
+  ],
+  "requirement_mapping": [
+    {
+      "id": "AUTH-01",
+      "name": "登入",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 0,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [],
+      "auth_http_ids": [
+        "AUTH-HTTP-07",
+        "AUTH-HTTP-08",
+        "AUTH-HTTP-12"
+      ],
+      "source_implementation": [
+        "Controllers/AuthController.cs",
+        "Services/PortalAccountStore.cs"
+      ],
+      "limits": "程序內真HTTP及資料庫已驗登入成功、未知／錯誤／停用／鎖定一致訊息；未測正式站台與跨裝置體驗。"
+    },
+    {
+      "id": "AUTH-02",
+      "name": "首次初始化",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 0,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [],
+      "auth_http_ids": [
+        "AUTH-HTTP-01",
+        "AUTH-HTTP-02",
+        "AUTH-HTTP-03",
+        "AUTH-HTTP-04"
+      ],
+      "source_implementation": [
+        "Controllers/AuthController.cs",
+        "Services/PortalAccountStore.cs"
+      ],
+      "limits": "新schema內實際建立首位管理員、錯誤初始化碼及重複拒絕；本次沒有兩個初始化請求並行壓力測試。"
+    },
+    {
+      "id": "AUTH-03",
+      "name": "帳號維護",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 0,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [],
+      "auth_http_ids": [
+        "AUTH-HTTP-05",
+        "AUTH-HTTP-06"
+      ],
+      "source_implementation": [
+        "Controllers/AuthController.cs"
+      ],
+      "limits": "建立／列示／電子郵件與學號唯一已驗；修改學號端點尚無本次直接案例。"
+    },
+    {
+      "id": "AUTH-04",
+      "name": "平台權限",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 1,
+      "suite_database_results_matched": 1,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/AccountRoleTests.cs"
+      ],
+      "auth_http_ids": [
+        "AUTH-HTTP-08",
+        "AUTH-HTTP-09",
+        "AUTH-HTTP-15"
+      ],
+      "source_implementation": [
+        "Services/AccountRoleManager.cs"
+      ],
+      "limits": "現行AccountRoleManager與HTTP角色中介層已有證據；前端權限操作另由瀏覽器驗證。"
+    },
+    {
+      "id": "AUTH-05",
+      "name": "修改密碼",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 0,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [],
+      "auth_http_ids": [
+        "AUTH-HTTP-10"
+      ],
+      "source_implementation": [
+        "Controllers/AuthController.cs",
+        "Models/PortalModels.cs"
+      ],
+      "limits": "真密碼雜湊、舊密碼失效、新密碼成功、短密碼與錯誤現有密碼、目前session登出已驗；不聲稱全裝置既有Cookie撤銷。"
+    },
+    {
+      "id": "AUTH-06",
+      "name": "登出與過期",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 2,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/AccountSessionIsolationTests.cs"
+      ],
+      "auth_http_ids": [
+        "AUTH-HTTP-03",
+        "AUTH-HTTP-10",
+        "AUTH-HTTP-11",
+        "AUTH-HTTP-12",
+        "AUTH-HTTP-18"
+      ],
+      "source_implementation": [
+        "Controllers/AuthController.cs",
+        "ClientApp/src/api.js",
+        "ClientApp/src/main.js"
+      ],
+      "limits": "Cookie/session登出、停用帳號與角色改變失效已驗；8小時Cookie到期以受控TimeProvider推進驗證，非實候8小時，不涵蓋前端安全返回路徑。"
+    },
+    {
+      "id": "AUTH-07",
+      "name": "機構地址界線",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 6,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/StudentEmailPolicyTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/StudentEmailPolicy.cs",
+        "Services/PortalAccountStore.cs"
+      ],
+      "limits": "純政策測試證明保留機構地址邏輯；不修改現有帳號或機構政策。"
+    },
+    {
+      "id": "AUTH-08",
+      "name": "已退役入口",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 0,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [],
+      "auth_http_ids": [
+        "AUTH-HTTP-16"
+      ],
+      "source_implementation": [
+        "Program.cs"
+      ],
+      "limits": "程序內pipeline沿目前Program.cs拒絕分支驗匿名及登入者帶X-Portal-View均403；非啟動完整Program入口或部署站台。"
+    },
+    {
+      "id": "COURSE-01",
+      "name": "建立與清單",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 12,
+      "suite_database_results_matched": 1,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CourseUnitTests.cs",
+        "tests/AiTeachingAssistant.Tests/PortalFeedTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Controllers/CoursesController.cs"
+      ],
+      "limits": "成員範圍與草稿隱藏有資料庫證據；不等於每種建課表單欄位皆已HTTP驗收。"
+    },
+    {
+      "id": "COURSE-02",
+      "name": "生命週期",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 15,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CourseInteractionTests.cs",
+        "tests/AiTeachingAssistant.Tests/PortalFeedTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Controllers/CoursesController.cs"
+      ],
+      "limits": "只讀／封存／有資料不可刪等已有測試；未逐一走完全部管理UI。"
+    },
+    {
+      "id": "COURSE-03",
+      "name": "成員及小組",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 7,
+      "suite_database_results_matched": 6,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/GroupManagementTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Controllers/CoursesController.cs",
+        "Controllers/CourseToolsController.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "COURSE-04",
+      "name": "單元管理",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 10,
+      "suite_database_results_matched": 1,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CourseUnitActivityOrderTests.cs",
+        "tests/AiTeachingAssistant.Tests/CourseUnitTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Controllers/CourseUnitsController.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "COURSE-05",
+      "name": "教材上傳查閱",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 43,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/FilePreviewPolicyTests.cs",
+        "tests/AiTeachingAssistant.Tests/ResourceMaterialPolicyTests.cs",
+        "tests/AiTeachingAssistant.Tests/ResourceMetadataPolicyTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Controllers/CourseToolsController.cs"
+      ],
+      "limits": "檔案與預覽政策有測試；本次後端範圍不含瀏覽器實際下載及所有媒體播放器。"
+    },
+    {
+      "id": "COURSE-06",
+      "name": "影片學習",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 16,
+      "suite_database_results_matched": 11,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/LearningWorkflowTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Controllers/YouTubeResourcesController.cs",
+        "Controllers/ResourceTranscriptController.cs",
+        "Services/LearningTime.cs"
+      ],
+      "limits": "合成播放證據驗計時、跳轉、倍速與門檻；未連線播放外部YouTube。"
+    },
+    {
+      "id": "COURSE-07",
+      "name": "教材互動",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 11,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CourseInteractionTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Controllers/CourseInteractionsController.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "COURSE-08",
+      "name": "討論問答",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 11,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CourseInteractionTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Controllers/CourseInteractionsController.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "COURSE-09",
+      "name": "公告",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 4,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/PortalFeedTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Controllers/CourseAnnouncementsController.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "COURSE-10",
+      "name": "站內通知",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 15,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CourseInteractionTests.cs",
+        "tests/AiTeachingAssistant.Tests/PortalFeedTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Controllers/NotificationsController.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "AI-01",
+      "name": "功能與作業範圍",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 31,
+      "suite_database_results_matched": 30,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseAnalysisChatTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseAssignmentScopeTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/CaseAnalysisChat.cs",
+        "Services/CaseAnalysisChat.Scope.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "AI-02",
+      "name": "四階段作答",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 51,
+      "suite_database_results_matched": 23,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseAnalysisChatTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseAnnotationContractTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseClassificationRuleTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Models/AnalysisStages.cs",
+        "Services/CaseAnalysisChat.Turns.cs"
+      ],
+      "limits": "四階段與分類為合成／fake provider規則驗證；真模型回覆由另一項工作紀錄。"
+    },
+    {
+      "id": "AI-03",
+      "name": "分析與錯誤",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 69,
+      "suite_database_results_matched": 23,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseAnalysisChatTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseAnnotationCompletenessTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseAnnotationContractTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseClauseEvidenceTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/CaseAnalysisChat.Turns.cs",
+        "Services/OllamaClient.cs",
+        "Services/CaseAnnotationContract.cs"
+      ],
+      "limits": "失敗、截斷、原文引用、分類契約與保存已有測試；不以通過數推論模型臨床／教學品質。"
+    },
+    {
+      "id": "AI-04",
+      "name": "重試與修訂",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 31,
+      "suite_database_results_matched": 30,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseAnalysisChatCapacityTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseAnalysisChatTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseChatHistoryPageTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseChatTimeoutLeaseTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/CaseAnalysisChat.Turns.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "AI-05",
+      "name": "版本整理",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 37,
+      "suite_database_results_matched": 36,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseAnalysisChatTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseAnalysisChatTrashTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseChatHistoryPageTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/CaseAnalysisChat.Attempts.cs",
+        "ClientApp/src/components/AnswerRevisionDiff.vue"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "AI-06",
+      "name": "教學及分類設定",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 56,
+      "suite_database_results_matched": 19,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseAnalysisChatRuleTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseAnalysisTeachingGuidanceTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseClassificationCoverageTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseModelPromptTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseWritingGuideTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/CaseAnalysisChat.Rules.cs",
+        "Services/CaseAnalysisChat.ModelPrompts.cs",
+        "Services/CaseModelPrompts.cs"
+      ],
+      "limits": "可支持權限、樂觀版本、快照／重試、分類規則；hover與展開清單等UI另驗。"
+    },
+    {
+      "id": "AI-07",
+      "name": "模型與Raw試用",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 21,
+      "suite_database_results_matched": 6,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseChatModelSelectionTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseChatModelsTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseRawChatTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/CaseChatModels.cs",
+        "Services/RawChatSessions.cs",
+        "Controllers/CaseAnalysisChatController.cs"
+      ],
+      "limits": "四profile封包、路由與本人Raw隔離有測試；此suite沒有呼叫真LLM。"
+    },
+    {
+      "id": "AI-08",
+      "name": "工程檢視",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 22,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseEngineeringAuthorizationTests.cs",
+        "tests/AiTeachingAssistant.Tests/OllamaRequestInspectionTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Controllers/CaseAnalysisChatController.cs",
+        "Services/OllamaRequestInspection.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "CASE-01",
+      "name": "交件預覽",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 11,
+      "suite_database_results_matched": 11,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CasePackageLatestAndDraftTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/CaseAnalysisChat.Packages.cs",
+        "Services/CaseAnalysisChat.Packages.Write.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "CASE-02",
+      "name": "不可變交件",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 5,
+      "suite_database_results_matched": 5,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseFormalPackageTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/CaseAnalysisChat.Packages.Write.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "CASE-03",
+      "name": "防重複與重交",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 16,
+      "suite_database_results_matched": 16,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseFormalPackageTests.cs",
+        "tests/AiTeachingAssistant.Tests/CasePackageLatestAndDraftTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/CaseAnalysisChat.Packages.Write.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "CASE-04",
+      "name": "正式評閱",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 14,
+      "suite_database_results_matched": 14,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseFormalReviewTests.cs",
+        "tests/AiTeachingAssistant.Tests/CasePackageLatestAndDraftTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/CaseAnalysisChat.Submissions.cs",
+        "Services/CaseAnalysisChat.Packages.Write.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "CASE-05",
+      "name": "評語草稿",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 11,
+      "suite_database_results_matched": 11,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CasePackageLatestAndDraftTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/CaseAnalysisChat.Packages.Drafts.cs",
+        "Services/CaseAnalysisChat.Packages.Write.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "CASE-06",
+      "name": "歷程與統計",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 21,
+      "suite_database_results_matched": 21,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseLearningStatisticsTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseLearningTimelineCoverageTests.cs",
+        "tests/AiTeachingAssistant.Tests/CasePackageDashboardTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/CaseAnalysisChat.LearningStatistics.cs",
+        "Services/CaseAnalysisChat.LearningHistory.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "CASE-07",
+      "name": "七表匯出",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 48,
+      "suite_database_results_matched": 13,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseLearningAssessmentExportTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseLearningExcelWriterTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseLearningExportTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/CaseAnalysisChat.LearningExport.cs",
+        "Services/CaseAnalysisChat.LearningExport.Assessments.cs",
+        "Services/CaseLearningExcelWriter.cs"
+      ],
+      "limits": "隔離DB匯出流程與7表writer分別驗證；新XLSX為固定合成writer資料，不是真學生或模型分析成果。"
+    },
+    {
+      "id": "CASE-08",
+      "name": "歷史相容",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 16,
+      "suite_database_results_matched": 16,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseAssignmentScopeTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseDashboardTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseFormalSubmissionTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/CaseAnalysisChat.Submissions.cs",
+        "Services/CaseAnalysisChat.Scope.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "ASSESS-01",
+      "name": "線上評量建立",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 24,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/AssignmentPolicyTests.cs",
+        "tests/AiTeachingAssistant.Tests/QuestionPolicyTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Models/AssignmentModels.cs",
+        "Services/AssignmentWorkflow.cs"
+      ],
+      "limits": "題目與作業政策／約束有測試，非全部題庫編輯介面端到端驗收。"
+    },
+    {
+      "id": "ASSESS-02",
+      "name": "題型及配分",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 20,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/QuestionPolicyTests.cs",
+        "tests/AiTeachingAssistant.Tests/QuizGradingTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/QuestionPolicy.cs",
+        "Services/QuizGrading.cs"
+      ],
+      "limits": "客觀題規則／配分有測試；不聲稱AI自動評分申論。"
+    },
+    {
+      "id": "ASSESS-03",
+      "name": "作答提交",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 31,
+      "suite_database_results_matched": 19,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/FormativeWorkflowTests.cs",
+        "tests/AiTeachingAssistant.Tests/LearningWorkflowTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/AssignmentPolicy.cs",
+        "Services/AssignmentWorkflow.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "ASSESS-04",
+      "name": "教材門檻與限時",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 16,
+      "suite_database_results_matched": 11,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/LearningWorkflowTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/LearningTime.cs",
+        "Services/QuizLearningStart.cs",
+        "Models/AssignmentModels.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "ASSESS-05",
+      "name": "PDF作業",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 12,
+      "suite_database_results_matched": 11,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/GroupManagementTests.cs",
+        "tests/AiTeachingAssistant.Tests/ReportPublicationTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Controllers/LearningAssessmentsController.cs",
+        "Controllers/LearningAssessmentsController.Groups.cs",
+        "Database/029_group_reports.sql"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "ASSESS-06",
+      "name": "獨立考試",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 14,
+      "suite_database_results_matched": 4,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/OfflineExamGradeIntegrationTests.cs",
+        "tests/AiTeachingAssistant.Tests/OfflineExamGradeTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Controllers/ExamsController.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "ASSESS-07",
+      "name": "成績保存公布",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 20,
+      "suite_database_results_matched": 9,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/GradebookPolicyTests.cs",
+        "tests/AiTeachingAssistant.Tests/OfflineExamGradeIntegrationTests.cs",
+        "tests/AiTeachingAssistant.Tests/ReportPublicationTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Controllers/GradebookController.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "ASSESS-08",
+      "name": "總分與調分",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 11,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/GradebookPolicyTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/GradebookPolicy.cs",
+        "Controllers/GradebookController.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "ASSESS-09",
+      "name": "成績Excel",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 20,
+      "suite_database_results_matched": 5,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/GradebookExcelWriterTests.cs",
+        "tests/AiTeachingAssistant.Tests/GradebookExportTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Controllers/GradebookController.Export.cs",
+        "Services/GradebookExcelWriter.cs"
+      ],
+      "limits": "真DB查詢授權與writer新產XLSX有證據；瀏覽器下載另由主工作驗證。"
+    },
+    {
+      "id": "OPS-01",
+      "name": "應用架構",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 31,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseChatModelsDeploymentTests.cs",
+        "tests/AiTeachingAssistant.Tests/DeploymentRuntimeTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Program.cs",
+        "AiTeachingAssistant.csproj",
+        "ClientApp/package.json"
+      ],
+      "limits": "實際.NET後端build、PostgreSQL及程式內HTTP已驗；不代表目標環境部署已完成。"
+    },
+    {
+      "id": "OPS-02",
+      "name": "認證防護",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 27,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/DeploymentRuntimeTests.cs"
+      ],
+      "auth_http_ids": [
+        "AUTH-HTTP-02",
+        "AUTH-HTTP-03",
+        "AUTH-HTTP-06",
+        "AUTH-HTTP-10"
+      ],
+      "source_implementation": [
+        "Program.cs",
+        "Services/ApiAntiforgeryFilter.cs",
+        "Services/PortalAccountStore.cs"
+      ],
+      "limits": "密碼、Cookie HttpOnly、CSRF及設定政策已驗；本次未驗目標環境HTTPS/TLS、Secure實際傳輸與反向代理。"
+    },
+    {
+      "id": "OPS-03",
+      "name": "存取重驗",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 37,
+      "suite_database_results_matched": 36,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseAnalysisChatTests.cs",
+        "tests/AiTeachingAssistant.Tests/CaseLearningExportTests.cs",
+        "tests/AiTeachingAssistant.Tests/GradebookExportTests.cs"
+      ],
+      "auth_http_ids": [
+        "AUTH-HTTP-12",
+        "AUTH-HTTP-15"
+      ],
+      "source_implementation": [
+        "Services/CaseAnalysisChat.Turns.cs",
+        "Services/CaseAnalysisChat.LearningExport.cs"
+      ],
+      "limits": "涵蓋所列後端規則與合成資料庫案例；對應UI、正式環境及未列的邊界不由此直接推論。"
+    },
+    {
+      "id": "OPS-04",
+      "name": "限流與輸出",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 9,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseChatCapacityTests.cs",
+        "tests/AiTeachingAssistant.Tests/MarkdownRendererTests.cs"
+      ],
+      "auth_http_ids": [
+        "AUTH-HTTP-13",
+        "AUTH-HTTP-14",
+        "AUTH-HTTP-17"
+      ],
+      "source_implementation": [
+        "Program.cs",
+        "Services/MarkdownRenderer.cs"
+      ],
+      "limits": "登入15次／第16次429、no-store、案例同帳號20次／第21次429與不同帳號隔離已真middleware驗；案例沿真action路由及policy metadata，通過限流後終止於harness，未執行action或模型。"
+    },
+    {
+      "id": "OPS-05",
+      "name": "資料遷移",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 11,
+      "suite_database_results_matched": 1,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/MigrationChecksumTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/DatabaseMigrator.cs",
+        "Services/MigrationChecksum.cs"
+      ],
+      "limits": "49 SQL只套於新隔離schema；額外真DB checksum/rollback案例通過，未對正式資料遷移或重啟網站。"
+    },
+    {
+      "id": "OPS-06",
+      "name": "部署準備",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 31,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseChatModelsDeploymentTests.cs",
+        "tests/AiTeachingAssistant.Tests/DeploymentRuntimeTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Dockerfile",
+        "compose.yaml",
+        "compose.external-db.yaml",
+        ".dockerignore"
+      ],
+      "limits": "僅支援現行runtime配置／資料保護／模型端點政策；沒有Docker build、啟容器或正式主機驗收。"
+    },
+    {
+      "id": "OPS-07",
+      "name": "健康與持久化",
+      "backend_evidence": "partial_support",
+      "suite_results_matched": 40,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [
+        "tests/AiTeachingAssistant.Tests/CaseRawChatTests.cs",
+        "tests/AiTeachingAssistant.Tests/DeploymentRuntimeTests.cs"
+      ],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "Services/DeploymentHealthChecks.cs",
+        "Services/RawChatSessions.cs",
+        "docs/docker-deployment.md"
+      ],
+      "limits": "readiness/checksum與探針中介層測試通過；不代表運行中站台探針與備援演練已驗收。"
+    },
+    {
+      "id": "OPS-08",
+      "name": "備份及驗收",
+      "backend_evidence": "not_directly_exercised",
+      "suite_results_matched": 0,
+      "suite_database_results_matched": 0,
+      "suite_test_sources": [],
+      "auth_http_ids": [],
+      "source_implementation": [
+        "deploy/docker/backup.sh",
+        "deploy/docker/restore.sh",
+        "deploy/docker/smoke.sh"
+      ],
+      "limits": "本次未執行目標環境備份、還原、Docker smoke或未核定SLA；不在此次已完成平台功能交付驗證範圍。"
+    }
+  ],
+  "counting_and_limitations": [
+    "180 PostgreSQL results are a subset of 816, not an additional 180.",
+    "The requirement mappings overlap test files and must not be summed.",
+    "Theory rows are input combinations, not independent UI workflows.",
+    "All suite model/provider responses are controlled synthetic test fixtures; genuine current-model evidence is recorded separately by the main task.",
+    "The auth harness uses real ASP.NET Core middleware and controllers with mirrored current registration; it neither listens on a socket nor starts the existing application.",
+    "Production data, deployment, TLS, real browser-to-server end-to-end and human teaching-quality acceptance are not inferred from these results."
+  ],
+  "product_changes": "None in this backend verification task. Only scratch harnesses/results/artifacts were created.",
+  "product_failures_observed": [],
+  "harness_notes": [
+    "First PowerShell migrator-host attempt could not resolve an ASP.NET Core assembly. Both empty generated schemas were cleaned; no test results were counted from those attempts. Runner then initialized only the guarded fresh schema from the existing 49 SQL scripts.",
+    "Initial scratch C# compiler response-file formatting was corrected before execution; no product code change."
+  ],
+  "credential_scan": {
+    "checkedAtUtc": "2026-12-09T09:37:34.7249544Z",
+    "filesChecked": 19,
+    "actualConnectionStringOrPasswordDetected": false,
+    "matchingFileNames": [],
+    "secretValuesWritten": false
+  },
+  "artifact_sha256": {
+    ".codex-build/delivery-review-20261209/backend/results/backend-full.trx": "ea0b0f1a0d94c5c385ff3e6ac3e3bb1e3981a521d5d37967e1381463ecf4fb45",
+    ".codex-build/delivery-review-20261209/backend/AuthHttpProbe.cs": "fecc7358939e0965ddcb09a7debb778515ab08c4b5d333bd27f07d72f2c45904",
+    ".codex-build/delivery-review-20261209/backend/auth-http-results.json": "91d3e63c202e8de37d4f28e76946b0a4be4695bbb04605a40585ce85b2d2b41d",
+    ".codex-build/delivery-review-20261209/backend/run-backend.ps1": "8980aadc3650fcbf4f64531439078396357e228ae3f72c506b1b71e6651f9208",
+    ".codex-build/delivery-review-20261209/backend/build/AiTeachingAssistant.dll": "df04b1cd5cbf09d63fae4cd8c8db3b7f9878787c95755193018ad247c6751b10",
+    ".codex-build/delivery-review-20261209/backend/build/AiTeachingAssistant.Tests.dll": "a770d0ed54ac4c9d9ce51f242c52bf65368d34f8f31a50e8e3e57705b1e9141a"
+  },
+  "published_evidence": {
+    "backend-auth-http-harness.cs.txt": {
+      "path": "docs/technical/validation-evidence/delivery-20261209/backend-auth-http-harness.cs.txt",
+      "sha256": "fecc7358939e0965ddcb09a7debb778515ab08c4b5d333bd27f07d72f2c45904"
+    },
+    "backend-auth-http-results.json": {
+      "path": "docs/technical/validation-evidence/delivery-20261209/backend-auth-http-results.json",
+      "sha256": "91d3e63c202e8de37d4f28e76946b0a4be4695bbb04605a40585ce85b2d2b41d"
+    },
+    "backend-build.log": {
+      "path": "docs/technical/validation-evidence/delivery-20261209/backend-build.log",
+      "sha256": "0dcbf6a52d46d6ac780e854ba3e7cf2e2a4c10ff0d9f1753699535fdd69e225a"
+    },
+    "backend-credential-scan.json": {
+      "path": "docs/technical/validation-evidence/delivery-20261209/backend-credential-scan.json",
+      "sha256": "d464a7539959be38e0013051c1b95fc30993d1d0b5910bff17222ea6c8479f42"
+    },
+    "backend-full.sanitized.trx": {
+      "path": "docs/technical/validation-evidence/delivery-20261209/backend-full.sanitized.trx",
+      "sha256": "be469932d7bbb5b3f214c8a505fbe6ec1032fb6a89356fc790d6490a69f70b90"
+    },
+    "backend-runner.ps1.txt": {
+      "path": "docs/technical/validation-evidence/delivery-20261209/backend-runner.ps1.txt",
+      "sha256": "8980aadc3650fcbf4f64531439078396357e228ae3f72c506b1b71e6651f9208"
+    },
+    "backend-test-results-index.json": {
+      "path": "docs/technical/validation-evidence/delivery-20261209/backend-test-results-index.json",
+      "sha256": "f650b38d4a3b0150e0d2f241a6e81fb69b9a39d4675d19a2f9eef445a84fe955"
+    }
+  }
+}

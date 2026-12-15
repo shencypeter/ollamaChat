@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-10",
+  "scope": "Standalone delivery document edit; no application testing or acceptance status change.",
+  "documents": [
+    {
+      "document": "需求規格書",
+      "file": "docs/technical/delivery/AI虛擬助理技術案例分析系統_需求規格書.docx",
+      "pages": 36,
+      "sha256": "a3953444fc1e0bb7016eca58527a616516c0e9690ee15ed037b37dc00fbe85ca",
+      "tables": 56,
+      "images": 3,
+      "images_preserved": true,
+      "no_previous_document_references": true,
+      "forbidden_hits": [],
+      "body_xml_sha256": "1cc263e7550a6a21f3f51f76c21cfa06ce9c09663c4bf718928b81932b601174",
+      "source_preserved": true,
+      "rendered_pdf_sha256": "cd6692e1819ba681022247be215f37c14b4653e5237e1731120bf392e178d177",
+      "tracked_changes": 0,
+      "comments": [],
+      "explicit_requirement_ids": 51,
+      "requirement_references_unchanged": true,
+      "openxml_errors": 0
+    },
+    {
+      "document": "雛形驗證報告書",
+      "file": "docs/technical/delivery/AI虛擬助理技術案例分析系統_雛形驗證報告書.docx",
+      "pages": 25,
+      "sha256": "eb2478aa494dbc4eff647fde3a074c655cb042c2aa9ce5551fc56dac0404e87d",
+      "tables": 19,
+      "images": 4,
+      "images_preserved": true,
+      "no_previous_document_references": true,
+      "forbidden_hits": [],
+      "body_xml_sha256": "4df45c16875508332c16f4f13773a3e71627cc3fce28e659044b7fa0a23d25e5",
+      "source_preserved": true,
+      "rendered_pdf_sha256": "e62c2c7bc837c4fa5b7f10e7f18fdf21d4227aa4b0f0479807fc6889ef43e00c",
+      "tracked_changes": 0,
+      "comments": [],
+      "explicit_requirement_ids": 51,
+      "requirement_references_unchanged": true,
+      "openxml_errors": 0
+    },
+    {
+      "document": "使用說明書",
+      "file": "docs/technical/delivery/AI虛擬助理技術案例分析系統_使用說明書.docx",
+      "pages": 26,
+      "sha256": "12b9455604ecdd42ba5feb2d38b0c76c06a0eff6f1bda7fced60e1431a840015",
+      "tables": 2,
+      "images": 22,
+      "images_preserved": true,
+      "no_previous_document_references": true,
+      "forbidden_hits": [],
+      "body_xml_sha256": "09fd75cb73d9de703f9af828fc886fb3f5dc85f0e5a41a0d7017c9e742a3bcad",
+      "source_preserved": true,
+      "rendered_pdf_sha256": "d5cd061a25618cb1868af2e722d8669950aa6d88c5dd848bb33c3487b92c9e58",
+      "tracked_changes": 0,
+      "comments": [],
+      "explicit_requirement_ids": 11,
+      "requirement_references_unchanged": true,
+      "openxml_errors": 0
+    }
+  ]
+}

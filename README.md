@@ -1,3 +1,13 @@
+# AI虛擬助理技術案例分析系統
+
+以 Vue 3、ASP.NET Core、PostgreSQL 與 Ollama 建置的案例分析系統，整合 AI 文字回饋、作答版本、正式繳交、教師評閱、學習歷程及課程評量。
+
+本分支 `codex/generic-ai-case-analysis` 從 `3dc11bd` checkpoint 開始通用品牌與技術文件整理。完整名稱為「AI虛擬助理技術案例分析系統」，介面短名為「AI虛擬助理」。這次改名沿用原功能；既有 ABCD 領域規則與特定機構的帳號政策仍需另外評估，不能視為已完成跨領域通用化。
+
+請由[技術文件索引](docs/technical/README.md)開始閱讀，包含[系統概觀](docs/technical/01-system-overview.md)、[架構與資料流程](docs/technical/02-architecture.md)、[部署與驗證基線](docs/technical/03-operations-and-validation.md)。文件為初稿，區分原始碼現況、歷史測試與待驗收事項。
+
+下方保留原平台開發沿革；其中舊品牌、服務程序、網址、角色及測試數須依日期與現行技術文件判讀，並於操作前重新核對。
+
 > 2026-12-03 課程成績原「匯出篩選成績 CSV」改為直接下載真正 Excel，保留目前篩選欄位、全部學生及全課程總分，學號保留前導零。詳見[課程成績匯出](docs/gradebook.md)。
 
 > 2026-12-03 教師學習歷程 Excel 匯出：全班依已套用篩選匯出全部分頁，個別匯出完整 ABCD 保存版本；同一份檔案另含同課、同批學生的測驗與一般作業紀錄，共七張繁體中文工作表。沿現有保存紀錄，不含作答／AI 回饋全文。入口、欄位、權限、限制及驗證見[Excel 匯出說明](docs/case-learning-excel-export.md)。
@@ -65,7 +75,7 @@ Development API documentation is available at `/swagger` after restarting the re
 
 > 2026-10-29 現行站台：S1–S3a 學生案例學習、T1–T4 教師歷程／統計／匯出、A1–A6 管理；教授兼任管理者。新案例提供純文字 AI 回饋、不給分，舊資料保留但舊導覽不再顯示。另有線上／課後命題測驗與 PDF 報告作業，人工成績連動到加權成績管理。請先讀 [案例站台](docs/case-studio.md) 與 [測驗／PDF／成績管理](docs/learning-assessments.md)，下方原課程平台說明保留其歷史範圍。資料庫需明確套用 001–009；目前本機預覽仍為 http://127.0.0.1:5097 。
 
-# CSMU Learn — Vue + ASP.NET Core Web API
+## 原平台開發說明（歷史沿革）
 
 2026-11-13 grading update: course grade items now contribute equally after normalization to a percentage. Missing scores are excluded and zero scores count. Quiz question points remain configurable in the question editor. Existing published course totals remain snapshots until a teacher explicitly republishes them; historical item weight columns are retained for compatibility but ignored by current calculations.
 

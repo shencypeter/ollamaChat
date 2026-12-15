@@ -1,0 +1,310 @@
+{
+  "title": "展開分類、滑鼠高亮與教師編輯畫面",
+  "captured_date": "2026-12-09",
+  "evidence_type": "current_frontend_with_synthetic_mock_api",
+  "figures": [
+    {
+      "file": "01-student-writing.png",
+      "width": 928,
+      "height": 495,
+      "sha256": "e050a3b5f7edbdf1c834935c47882b60271ef042cfcbb2985d4fda034f81d6b4",
+      "embedded_in_report": true,
+      "capture_origin": "V0.4 retained"
+    },
+    {
+      "file": "02-feedback-and-categories.png",
+      "width": 734,
+      "height": 708,
+      "sha256": "bf431a7e63db80636de2cf475e23b1dae98a90765ea722e99b76e14236b5fb05",
+      "embedded_in_report": true,
+      "capture_origin": "V0.5"
+    },
+    {
+      "file": "02b-ai-feedback.png",
+      "width": 668,
+      "height": 222,
+      "sha256": "3030f4f7d00ffb9744eb66b9891261ca5a5826f3925ad817d16053573792eb3d",
+      "embedded_in_report": true,
+      "capture_origin": "V0.4 retained"
+    },
+    {
+      "file": "03-answer-version-comparison.png",
+      "width": 1076,
+      "height": 524,
+      "sha256": "0d17c887eb3ce53ec26576d94a2178aa2cd2bd5c431bc9ec560f560ad9af37ac",
+      "embedded_in_report": true,
+      "capture_origin": "V0.4 retained"
+    },
+    {
+      "file": "04-formal-preview.png",
+      "width": 1068,
+      "height": 557,
+      "sha256": "aac96eef629092e3a795121f64d2e30ccd68bd92b3194e1b349cacdcbde55e99",
+      "embedded_in_report": true,
+      "capture_origin": "V0.4 retained"
+    },
+    {
+      "file": "05-teacher-statistics.png",
+      "width": 1308,
+      "height": 945,
+      "sha256": "70178e2935f1985c4252c22971e0a19d23abd9e3c627f94e503b49c1f8fa268d",
+      "embedded_in_report": true,
+      "capture_origin": "V0.4 retained"
+    },
+    {
+      "file": "06-learning-timeline.png",
+      "width": 1308,
+      "height": 1204,
+      "sha256": "eff56ab138909b0b6ec80d508c3c1e2ceb5f816a2e97d52af3e5ce76e28bbde0",
+      "embedded_in_report": true,
+      "capture_origin": "V0.4 retained"
+    },
+    {
+      "file": "07-expanded-category-definitions.png",
+      "width": 1068,
+      "height": 610,
+      "sha256": "11175cecb149fc56318ea72577c506635820d1f629c29694d53d3390de9dad8d",
+      "embedded_in_report": true,
+      "capture_origin": "V0.5"
+    },
+    {
+      "file": "08-hover-highlighting.png",
+      "width": 743,
+      "height": 653,
+      "sha256": "f060dee6915baee3508e6aff7342a0b9d44b833fdbe7f5cea1f5c1515996b17b",
+      "embedded_in_report": true,
+      "capture_origin": "V0.5"
+    },
+    {
+      "file": "08b-classification-detail.png",
+      "width": 352,
+      "height": 288,
+      "sha256": "ec9396df56251aa4a8aae203938385d1429420b2fdbcff2ac361874ddaef9b8d",
+      "embedded_in_report": true,
+      "capture_origin": "V0.5"
+    },
+    {
+      "file": "09-category-rule-list.png",
+      "width": 463,
+      "height": 1028,
+      "sha256": "70a8787b39b89faa95a782c248c86f8ee4c284eded66bb33c70373bfd9021df3",
+      "embedded_in_report": false,
+      "capture_origin": "V0.5"
+    },
+    {
+      "file": "09b-category-rule-editor.png",
+      "width": 988,
+      "height": 778,
+      "sha256": "d3976ab06b30e11f7a6d2981cf7e82b55984ab9251dacf88440c7ea957c653de",
+      "embedded_in_report": true,
+      "capture_origin": "V0.5"
+    }
+  ],
+  "student_interactions": {
+    "capturedAt": "2026-12-09T05:34:37.340Z",
+    "type": "current-ui-synthetic-mocked-api",
+    "role": "student",
+    "assetRoot": "D:/AI_TeachingAssistant/.codex-build/prototype-report-v04/ui",
+    "files": [
+      "02-feedback-and-categories.png",
+      "07-expanded-category-definitions.png",
+      "08-hover-highlighting.png",
+      "08b-classification-detail.png"
+    ],
+    "readOnlyMockRequests": 9,
+    "nonGetRequests": 0,
+    "pageErrors": [],
+    "fullCatalogCodes": 43,
+    "phaseCatalogCounts": {
+      "A": 14,
+      "B": 16,
+      "C": 6,
+      "D": 7
+    },
+    "mentionedCodes": [
+      "B1b",
+      "B1c",
+      "B3",
+      "B5"
+    ],
+    "visibleParentCode": "B1",
+    "hoveredCode": "B5",
+    "hoveredText": "1/4接受清除手術",
+    "hoverUnderlineCount": 1,
+    "selectedCodesWhileHovering": 0,
+    "mouseLeaveClearsUnderline": true,
+    "clickShowsEvidence": true,
+    "modelCalls": 0,
+    "databaseCalls": 0
+  },
+  "teacher_editor": {
+    "when": "2026-12-09T05:33:40.560Z",
+    "role": "合成老師，合成個案分析課程，courseRole=teacher，canMaintainRules=true",
+    "actions": [
+      "開啟教師個人試用及 B 疾病病程撰寫區",
+      "展開分類定義，點設定→編輯分類定義",
+      "擷取原生編輯對話框 B 階段完整清單",
+      "點 B1c 編輯，保留原始值",
+      "擷取完整對話框後取消返回清單"
+    ],
+    "syntheticInputs": "Mock course and endpoints, labels and descriptions supplied by repository defaults. No student records, keyword fixture empty, not clinical validation.",
+    "definitionsVersion": 0,
+    "bCodes": [
+      "B1",
+      "B1a",
+      "B1b",
+      "B1c",
+      "B1d",
+      "B2",
+      "B2a",
+      "B2b",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7",
+      "B7a",
+      "B7b",
+      "B7c"
+    ],
+    "selected": {
+      "code": "B1c",
+      "label": "受傷機制",
+      "description": "原始資料記載的受傷方式或事故經過。"
+    },
+    "requestCount": 13,
+    "GET": 13,
+    "nonGET": 0,
+    "unexpectedOrErrorHTTP": [],
+    "pageErrors": [],
+    "hosts": [
+      "capture.invalid"
+    ],
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/session"
+      },
+      {
+        "method": "GET",
+        "path": "/api/notifications"
+      },
+      {
+        "method": "GET",
+        "path": "/api/notifications"
+      },
+      {
+        "method": "GET",
+        "path": "/api/courses/chat-course"
+      },
+      {
+        "method": "GET",
+        "path": "/api/courses/chat-course"
+      },
+      {
+        "method": "GET",
+        "path": "/api/courses/chat-course/case-analysis"
+      },
+      {
+        "method": "GET",
+        "path": "/api/courses/chat-course/case-analysis/assignments"
+      },
+      {
+        "method": "GET",
+        "path": "/api/courses/chat-course/case-analysis/records"
+      },
+      {
+        "method": "GET",
+        "path": "/api/courses/chat-course/case-analysis/packages"
+      },
+      {
+        "method": "GET",
+        "path": "/api/courses/chat-course/case-analysis/packages"
+      },
+      {
+        "method": "GET",
+        "path": "/api/courses/chat-course/case-analysis/stages/premorbid"
+      },
+      {
+        "method": "GET",
+        "path": "/api/courses/chat-course/case-analysis/stages/illnessCourse"
+      },
+      {
+        "method": "GET",
+        "path": "/api/courses/chat-course/case-analysis/rules"
+      }
+    ],
+    "webServer": false,
+    "serviceWorkers": "block",
+    "browserVersion": "158.0.8127.108",
+    "viewport": {
+      "width": 1020,
+      "height": 1550
+    },
+    "images": [
+      {
+        "file": "09-category-rule-list.png",
+        "width": 463,
+        "height": 1028,
+        "sha256": "70a8787b39b89faa95a782c248c86f8ee4c284eded66bb33c70373bfd9021df3",
+        "caption": "原生清單的 B 疾病病程欄，共 16 項，每項均有編輯按鈕。"
+      },
+      {
+        "file": "09b-category-rule-editor.png",
+        "width": 988,
+        "height": 778,
+        "sha256": "d3976ab06b30e11f7a6d2981cf7e82b55984ab9251dacf88440c7ea957c653de",
+        "caption": "選擇 B1c 受傷機制，名稱、原始說明、關鍵詞與啟用狀態可見；未編輯或儲存。"
+      }
+    ],
+    "sources": {
+      ".codex-build/prototype-report-v04/capture-chat.spec.mjs": {
+        "sha256": "f04432a9db1b27f6936bc27739680ba1ffa2938b93d80ffaf4b517963d05f996",
+        "lastWriteUtc": "2026-12-09T04:54:37.365Z"
+      },
+      "ClientApp/tests/e2e/studio-case-chat.spec.js": {
+        "sha256": "aaf9351b050070efa2cedb6cfb2bcce44aa9ad20b3d3504641d01e6cdd11c291",
+        "lastWriteUtc": "2026-12-03T05:29:39.057Z"
+      },
+      "ClientApp/src/components/CaseAnalysisChat.vue": {
+        "sha256": "09d61b956b0ef2954e69d880bed1b6036828e52dfa5361a3fe6fd690dda1d657",
+        "lastWriteUtc": "2026-12-03T05:26:54.021Z"
+      },
+      "ClientApp/src/components/CaseClassificationRules.vue": {
+        "sha256": "6af9c7c044df7703f31afb9735d617dfce80e9fd61c52d77ca63b4bab1fadbf9",
+        "lastWriteUtc": "2026-12-02T07:14:44.439Z"
+      },
+      "ClientApp/src/components/CaseClassificationDefinitions.vue": {
+        "sha256": "864d89f3aa6d21fc23658d6b39578f7d3a7968d6e301d9eda858b54576db725b",
+        "lastWriteUtc": "2026-12-01T03:12:28.870Z"
+      },
+      "Services/CaseCodingCatalog.cs": {
+        "sha256": "123fb5a85438d52be90f8f60e27dc1ac4f41b64c4f77de969b67fd7d222c7929",
+        "lastWriteUtc": "2026-11-17T02:56:13.701Z"
+      },
+      "Configuration/CaseAnalysis/category-definitions.json": {
+        "sha256": "3703317d1709d05eeeeb4df948cdd4997bf995444664b25f167321b9f4241ca6",
+        "lastWriteUtc": "2026-12-01T02:35:16.354Z"
+      },
+      ".codex-build/prototype-report-v04/ui/assets/index-C60bWHbC.js": {
+        "sha256": "97fa52e30062ba6c8b32519a02183d2e6712f2965454326a646475ae99257df5",
+        "lastWriteUtc": "2026-12-09T04:47:56.739Z"
+      },
+      ".codex-build/prototype-report-v04/ui/assets/index-Yr64bWa9.css": {
+        "sha256": "d5824fd138e35bc45a8669c7630f474e951b5a2a2bba6f6e267157e757b4eec4",
+        "lastWriteUtc": "2026-12-09T04:47:56.737Z"
+      }
+    }
+  },
+  "prior_capture_manifest": "../prototype-v04/capture-manifest.json",
+  "scope": "沿用V0.4同一前端成品，本輪原始碼未變；新增學生分類互動與教師編輯兩組mock擷取。無真實API／DB／LLM、無保存規則或作答。既有歷史模型測試與合成畫面分開。",
+  "sources": [
+    "ClientApp/src/components/CaseClassificationDefinitions.vue",
+    "ClientApp/src/components/CaseCategoryReference.vue",
+    "ClientApp/src/components/PhaseAnnotatedAnswer.vue",
+    "ClientApp/src/components/CaseClassificationRules.vue",
+    "Services/CaseAnalysisChat.Rules.cs",
+    "Services/CaseAnalysisChat.Turns.cs",
+    "Services/CaseAnalysisChat.Packages.Write.cs"
+  ]
+}

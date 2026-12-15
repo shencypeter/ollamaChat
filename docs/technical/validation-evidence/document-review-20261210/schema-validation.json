@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-10",
+  "validator": "DocumentFormat.OpenXml Office2021",
+  "documents": [
+    {
+      "document": "需求規格書",
+      "errors": 0,
+      "exit_code": 0,
+      "validator_output": "Count: 0"
+    },
+    {
+      "document": "雛形驗證報告書",
+      "errors": 0,
+      "exit_code": 0,
+      "validator_output": "Count: 0"
+    },
+    {
+      "document": "使用說明書",
+      "errors": 0,
+      "exit_code": 0,
+      "validator_output": "Count: 0"
+    }
+  ]
+}
