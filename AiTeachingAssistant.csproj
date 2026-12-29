@@ -8,9 +8,14 @@
     <VisualStudioNpmExecutable Condition="'$(VisualStudioNpmExecutable)' == ''">$(MSBuildExtensionsPath)\Microsoft\VisualStudio\NodeJs\npm.cmd</VisualStudioNpmExecutable>
     <NpmExecutable Condition="'$(NpmExecutable)' == '' And Exists('$(VisualStudioNpmExecutable)')">$(VisualStudioNpmExecutable)</NpmExecutable>
     <NpmExecutable Condition="'$(NpmExecutable)' == ''">npm</NpmExecutable>
+    <!-- Bare PATH-resolved npm.cmd must not be quoted on Windows: otherwise its
+         %~dp0 can resolve to ClientApp instead of the wrapper's own directory. -->
+    <NpmCommand>&quot;$(NpmExecutable)&quot;</NpmCommand>
+    <NpmCommand Condition="'$(NpmExecutable)' == 'npm' Or '$(NpmExecutable)' == 'npm.cmd'">$(NpmExecutable)</NpmCommand>
     <NpmNodeDirectory Condition="'$(NpmNodeDirectory)' == '' And '$(NpmExecutable)' == '$(VisualStudioNpmExecutable)'">$([System.IO.Path]::GetDirectoryName('$(VisualStudioNpmExecutable)'))</NpmNodeDirectory>
     <NpmEnvironmentVariables Condition="'$(NpmNodeDirectory)' != ''">PATH=$([MSBuild]::Escape('$(NpmNodeDirectory);$(PATH)'))</NpmEnvironmentVariables>
     <DefaultItemExcludes>$(DefaultItemExcludes);.codex-build/**;ClientApp/node_modules/**;artifacts/**</DefaultItemExcludes>
+    <IncludePortalConnectionString Condition="'$(IncludePortalConnectionString)' == ''">false</IncludePortalConnectionString>
   </PropertyGroup>
 
   <ItemGroup>
@@ -39,25 +44,49 @@
           Inputs="$(MSBuildProjectDirectory)\ClientApp\package-lock.json"
           Outputs="$(MSBuildProjectDirectory)\ClientApp\node_modules\.package-lock.json"
           Condition="'$(SkipFrontendBuild)' != 'true'">
-    <Exec WorkingDirectory="$(MSBuildProjectDirectory)\ClientApp" Command="&quot;$(NpmExecutable)&quot; ci --no-audit --no-fund" EnvironmentVariables="$(NpmEnvironmentVariables)" Condition="'$(SkipFrontendBuild)' != 'true'" />
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)\ClientApp" Command="$(NpmCommand) ci --no-audit --no-fund" EnvironmentVariables="$(NpmEnvironmentVariables)" Condition="'$(SkipFrontendBuild)' != 'true'" />
   </Target>
 
   <Target Name="BuildVue"
           BeforeTargets="Build"
           DependsOnTargets="RestoreVueDependencies"
           Condition="'$(SkipFrontendBuild)' != 'true'">
-    <Exec WorkingDirectory="$(MSBuildProjectDirectory)\ClientApp" Command="&quot;$(NpmExecutable)&quot; run build" EnvironmentVariables="$(NpmEnvironmentVariables)" />
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)\ClientApp" Command="$(NpmCommand) run build" EnvironmentVariables="$(NpmEnvironmentVariables)" />
   </Target>
 
   <Target Name="BuildVueForPublish"
           BeforeTargets="_HandleFileConflictsForPublish"
           DependsOnTargets="BuildVue">
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)/wwwroot/portal/index.html')"
+           Text="Vue publish assets are missing. Build the frontend before using SkipFrontendBuild=true." />
     <ItemGroup>
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('wwwroot/portal/')) Or $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('wwwroot\portal\'))" />
       <VuePublishFiles Include="wwwroot/portal/**/*" />
       <ResolvedFileToPublish Include="@(VuePublishFiles->'%(FullPath)')">
         <RelativePath>wwwroot/portal/%(RecursiveDir)%(Filename)%(Extension)</RelativePath>
         <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
+  <!-- Explicit opt-in for the local/Visual Studio folder profile; container and CI
+       publishing continue to receive secrets at runtime by default. -->
+  <Target Name="IncludePortalPublishSettings"
+          BeforeTargets="_HandleFileConflictsForPublish"
+          Condition="'$(IncludePortalConnectionString)' == 'true'">
+    <PropertyGroup>
+      <PortalPublishSettingsSource Condition="'$(PortalPublishSettingsSource)' == ''">$(MSBuildProjectDirectory)\appsettings.Local.json</PortalPublishSettingsSource>
+      <PortalPublishSettingsFile Condition="'$(PortalPublishSettingsFile)' == ''">$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'portal-publish/appsettings.Local.json'))</PortalPublishSettingsFile>
+      <PortalPublishPowerShellExecutable Condition="'$(PortalPublishPowerShellExecutable)' == '' And '$(OS)' == 'Windows_NT'">$(SystemRoot)\System32\WindowsPowerShell\v1.0\powershell.exe</PortalPublishPowerShellExecutable>
+      <PortalPublishPowerShellExecutable Condition="'$(PortalPublishPowerShellExecutable)' == ''">pwsh</PortalPublishPowerShellExecutable>
+    </PropertyGroup>
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)"
+          Command="&quot;$(PortalPublishPowerShellExecutable)&quot; -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\deploy\publish\Write-PortalSettings.ps1&quot; -Source &quot;$(PortalPublishSettingsSource)&quot; -Destination &quot;$(PortalPublishSettingsFile)&quot;" />
+    <ItemGroup>
+      <ResolvedFileToPublish Include="$(PortalPublishSettingsFile)">
+        <RelativePath>appsettings.Local.json</RelativePath>
+        <CopyToPublishDirectory>Always</CopyToPublishDirectory>
         <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
       </ResolvedFileToPublish>
     </ItemGroup>

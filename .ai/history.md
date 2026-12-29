@@ -1,3 +1,19 @@
+## 2026-12-29 恢復中山醫學大學識別並整合主分支
+
+使用者澄清通用「AI虛擬助理技術案例分析系統」名稱只供採購文件，現行產品恢復中山醫學大學／CSMU e-Learning。已核對main原識別，恢復共用branding常數、HTML／路由標題、登入機構名與csmu信箱範例、Razor頁面、學習歷程／成績Excel作者與平台欄位；保留共用品牌引用及新增手機登入檢查。採購Word、截圖、合成驗證證據與文件檔名原樣保留，README及目前技術文件明確區分文件用途，不回溯改寫舊決策。
+
+整合範圍包含原generic分支的技術文件／驗證內容及本次Visual Studio／CLI發佈修正，不變更DB、模型profile、提示詞或帳號政策。main是分支祖先，fetch核對origin/main未比本機main更新；採保留歷史的merge回本機main，保留來源分支，不推送／刪除分支。
+
+恢復識別的登入測試先紅，再重跑89檔710項Vue全過，後端636過／180項DB opt-in略過／0失敗，兩項Chrome的CSMU登入、分享登入返回、桌面／手機及歷史學期檢查全過，Vite build通過，既有bundle大小與Vue警告保留。DB測試本輪未啟用，不把略過當通過；沒有真實DB／LLM操作或網站啟停。發佈pipeline兩份script另依本日發佈紀錄通過。
+
+## 2026-12-29 發佈Portal設定與Windows npm解析
+
+盤點時working tree只有未追蹤PublishProfiles，分支為codex/generic-ai-case-analysis。基線VS資料夾發佈雖成功，但輸出缺appsettings.Local.json，來源Portal僅存在該被排除檔案，故不能以發佈成功推定可啟站。新增FolderProfile明確opt-in產生最小部署JSON，deploy/publish/Write-PortalSettings.ps1只取Portal，環境變數優先，缺值／解析錯誤一律通用訊息失敗，不輸出原文或複製初始化密鑰。
+
+tests/PublishPipeline.Tests.ps1先紅（缺目標），後驗證預設不輸出、opt-in填值／只含Portal、環境優先、缺檔／空值／壞JSON拒絕。初次dotnet red另有telemetry registry限制，使用DOTNET_CLI_TELEMETRY_OPTOUT解決；不將環境失敗當產品測試證據。實際CLI publish又重現Windows引號中npm使%~dp0誤指ClientApp、npm-cli模組不存在；fixture新增wrapper相鄰marker先紅，再讓裸npm／npm.cmd不加引號、完整路徑仍加引號而通過。BuildPipeline亦涵蓋VS含空白路徑與adjacent Node、鎖檔還原、故意npm失敗、skip及缺入口失敗。兩份script最後完整通過。
+
+VS18 MSBuild Build+DeployOnBuild與CLI dotnet publish Release+FolderProfile均實際通過，目標bin/Release/net8.0/publish。另在ignored獨立目錄驗證預設runtime-managed發佈無Local檔。核對成品Portal等於來源且只有該節／鍵、來源Local git diff為空、JS/CSS/entry/DLL位元相等、IIS web.config、49份SQL與4模型profile均存在，logs未含完整連線值。成品以--inspect-database且無Portal環境覆寫成功唯讀連線，不啟站／不改DB。既有Vite>500kB提示保留；未測IIS GUI／容器／遠端站台，不宣稱正式上線。README與維運文件同步更新，三份.ai保留舊歷史；未提交／推送。
+
 ## 2026-12-10 唯一交付文件與固定入口
 
 使用者確認交出去的文件只會有唯一版，不需參考過去的產出版本。對外交付固定使用 `docs/technical/delivery/` 的三份無版號檔案；後續文件修訂直接維護此入口，不再以 V0.x 產製版本或文件沿革要求讀者查閱其他舊產出。內部歷程仍保留原日期與決策，這項規則不刪除產品的作答版本、規則快照或真實重測紀錄。

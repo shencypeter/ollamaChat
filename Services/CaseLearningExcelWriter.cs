@@ -34,8 +34,8 @@ public static class CaseLearningExcelWriter
         workbook.Style.Font.FontName="Arial";
         workbook.Style.Font.FontSize=11;
         workbook.Style.Alignment.Vertical=XLAlignmentVerticalValues.Top;
-        workbook.Properties.Author="AI虛擬助理技術案例分析系統";
-        workbook.Properties.LastModifiedBy="AI虛擬助理技術案例分析系統";
+        workbook.Properties.Author="CSMU e-Learning";
+        workbook.Properties.LastModifiedBy="CSMU e-Learning";
         workbook.Properties.Title="個案分析學習歷程";
         workbook.Properties.Created=report.GeneratedAt.UtcDateTime;
         workbook.Properties.Modified=report.GeneratedAt.UtcDateTime;
@@ -150,7 +150,7 @@ public static class CaseLearningExcelWriter
     {
         string[] headers=["項目","內容","說明"];var sheet=Sheet(workbook,"報表資訊及欄位說明",headers);var row=2;
         void Add(string label,object? value,string? explanation=null)=>Row(sheet,row++,[label,value,explanation],ct);
-        Add("平台","AI虛擬助理技術案例分析系統");Add("課程ID",report.CourseId);Add("課程名稱",report.CourseTitle);
+        Add("平台","CSMU e-Learning");Add("課程ID",report.CourseId);Add("課程名稱",report.CourseTitle);
         Add("作業ID",report.AssignmentId,"個案分析範圍；空白表示舊版／未指定作業，並非所有個案作業。新兩表的評量範圍另見下方說明。");Add("作業名稱",report.AssignmentTitle);
         Add("匯出範圍",report.StudentId.HasValue?"指定學生的全部 A／B／C／D 階段與版本":"目前課程及作業的所有符合條件學生，不限畫面分頁");
         Add("指定學生ID",report.StudentId);Add("姓名或學號篩選",report.Search);Add("作業狀態篩選",FilterStatus(report.Status));

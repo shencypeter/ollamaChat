@@ -1,8 +1,8 @@
-# AI虛擬助理技術案例分析系統
+# 中山醫學大學個案分析 AI 助教系統
 
 以 Vue 3、ASP.NET Core、PostgreSQL 與 Ollama 建置的案例分析系統，整合 AI 文字回饋、作答版本、正式繳交、教師評閱、學習歷程及課程評量。
 
-本分支 `codex/generic-ai-case-analysis` 從 `3dc11bd` checkpoint 開始通用品牌與技術文件整理。完整名稱為「AI虛擬助理技術案例分析系統」，介面短名為「AI虛擬助理」。這次改名沿用原功能；既有 ABCD 領域規則與特定機構的帳號政策仍需另外評估，不能視為已完成跨領域通用化。
+系統使用「中山醫學大學個案分析 AI 助教系統」及 `CSMU e-Learning` 識別。先前通用名稱「AI虛擬助理技術案例分析系統」僅供採購文件使用；採購交付文件及其驗證證據保留原名稱與日期，不能當作目前執行畫面的品牌。ABCD 教學規則、帳號政策及模型設定沿用原有架構。
 
 請由[技術文件索引](docs/technical/README.md)開始閱讀，包含[系統概觀](docs/technical/01-system-overview.md)、[架構與資料流程](docs/technical/02-architecture.md)、[部署與驗證基線](docs/technical/03-operations-and-validation.md)。文件為初稿，區分原始碼現況、歷史測試與待驗收事項。
 
@@ -85,7 +85,7 @@ An e-learning POC with a Teams-inspired collaboration workspace, light/dark them
 
 Requirements: .NET 8 SDK, Node 22.22+ LTS (or a supported newer LTS), PostgreSQL 16+, and the configured on-prem Ollama service for AI requests. Vue assets are bundled locally; the UI does not require a CDN.
 
-As explicitly requested on 2026-11-09, `appsettings.Local.json` is tracked and includes the shared development database connection string and setup secret. Cloning either repository provides these local settings. Environment variables still override configuration (`ConnectionStrings__Portal`, `Portal__BootstrapToken`). Keep actual values out of Markdown, browser code, and command output. The redacted template remains in `docs/portal-config.example.json`. Publish still excludes this local file; configure the deployed application separately.
+As explicitly requested on 2026-11-09, `appsettings.Local.json` is tracked and includes the shared development database connection string and setup secret. Cloning either repository provides these local settings. Environment variables still override configuration (`ConnectionStrings__Portal`, `Portal__BootstrapToken`). Keep actual values out of Markdown, browser code, and command output. The redacted template remains in `docs/portal-config.example.json`. Default publishing excludes this source file; the opt-in FolderProfile exports only its Portal connection as described under Publish.
 
 ```powershell
 # Visual Studio Build/F5 and normal dotnet build automatically restore
@@ -170,7 +170,19 @@ Browser tests use a real local API and the PostgreSQL database. They create clea
 dotnet publish -c Release -o artifacts/portal
 ```
 
-Publish runs `npm ci` and `npm run build`, and includes generated Vue assets. `appsettings.Local.json`, frontend source/dependencies and synthetic test data are excluded from publish. Configure the connection string and bootstrap token at the destination via environment variables or managed secrets. `-p:SkipFrontendBuild=true` can reuse already built assets. Authentication cookies require HTTPS outside Development. The current in-process session/cache setup targets a single-instance POC.
+Publish restores Vue dependencies when needed, builds the frontend, and includes the generated assets. Publishing with `SkipFrontendBuild=true` requires an existing `wwwroot/portal/index.html`; missing assets fail the publish. Frontend source/dependencies and synthetic test data are excluded.
+
+For this machine's configured folder deployment, select **FolderProfile** in Visual Studio's Publish page, or run:
+
+```powershell
+dotnet publish AiTeachingAssistant.csproj -c Release -p:PublishProfile=FolderProfile
+```
+
+Both use `bin/Release/net8.0/publish/`. The shared profile opts into `IncludePortalConnectionString=true`: the pipeline writes a minimal published `appsettings.Local.json` containing **only `ConnectionStrings:Portal`**, taking `ConnectionStrings__Portal` from the build environment first, otherwise the local JSON file. Missing, blank or invalid configuration fails publishing without printing credentials. It does not copy `Portal:BootstrapToken` or other local settings, modify the source configuration, start a website, or apply database migrations. Runtime environment variables and managed secrets retain their existing precedence.
+
+Plain `dotnet publish` without this profile keeps the default `IncludePortalConnectionString=false`; container/CI deployments should continue to provide their own runtime secrets. Use a separate output directory for that mode: it does not remove an existing settings file from a previously configured deployment. A bootstrap token, when required for an empty account database, must be provided separately. Authentication cookies require HTTPS outside Development. The current in-process session/cache setup targets a single-instance POC.
+
+Pipeline regression checks: `tests/BuildPipeline.Tests.ps1` and `tests/PublishPipeline.Tests.ps1` (Windows/PowerShell; synthetic settings only).
 
 ## Independent LLM calibration evaluation
 

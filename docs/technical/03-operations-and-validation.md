@@ -42,7 +42,8 @@ dotnet test tests/AiTeachingAssistant.Tests/AiTeachingAssistant.Tests.csproj
 
 當未提供 KeyPath 時，程式保留原開發機金鑰儲存方式；有 KeyPath 時，ApplicationName 預設仍為 `CSMU.eLearning`。
 此值不是畫面品牌，本輪保持相容；不可只因更名就替換現行部署的金鑰或驗證識別。
-現有 Local 設定不屬公開文件，且被排除 publish／Docker context；不要將其值複製到 README、命令列或測試報告。
+現有 Local 設定不屬公開文件，原檔仍被排除預設 publish／Docker context；不要將其值複製到 README、命令列或測試報告。
+Windows 的 Visual Studio／CLI `FolderProfile` 明確啟用 `IncludePortalConnectionString=true`，在 `bin/Release/net8.0/publish/appsettings.Local.json` 產生僅含 `ConnectionStrings:Portal` 的部署設定（建置環境變數優先，其次來源 Local JSON）；缺值／格式錯誤使發佈失敗，不輸出內容。其餘本機設定與初始化密鑰不複製。未選 profile 的容器／CI 預設仍由部署端提供秘密；此模式不清除既有目的地設定，應使用不同輸出目錄。詳 [README 發佈操作](../../README.md#publish)。發佈不自動啟站或套用 Migration。
 模型切換或封包修改另讀 [Ollama 手冊](../ollama/README.md)；本次文件起稿沒有呼叫真實模型。
 
 ## SQL 遷移與資料保存

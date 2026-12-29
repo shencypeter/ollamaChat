@@ -1,3 +1,17 @@
+## 2026-12-29 恢復中山醫學大學識別並整合主分支
+
+使用者澄清通用「AI虛擬助理技術案例分析系統」名稱只供採購文件，現行產品恢復中山醫學大學／CSMU e-Learning。已核對main原識別，恢復共用branding常數、HTML／路由標題、登入機構名與csmu信箱範例、Razor頁面、學習歷程／成績Excel作者與平台欄位；保留共用品牌引用及新增手機登入檢查。採購Word、截圖、合成驗證證據與文件檔名原樣保留，README及目前技術文件明確區分文件用途，不回溯改寫舊決策。
+
+整合範圍包含原generic分支的技術文件／驗證內容及本次Visual Studio／CLI發佈修正，不變更DB、模型profile、提示詞或帳號政策。main是分支祖先，fetch核對origin/main未比本機main更新；採保留歷史的merge回本機main，保留來源分支，不推送／刪除分支。
+
+恢復識別的登入測試先紅，再重跑89檔710項Vue全過，後端636過／180項DB opt-in略過／0失敗，兩項Chrome的CSMU登入、分享登入返回、桌面／手機及歷史學期檢查全過，Vite build通過，既有bundle大小與Vue警告保留。DB測試本輪未啟用，不把略過當通過；沒有真實DB／LLM操作或網站啟停。發佈pipeline兩份script另依本日發佈紀錄通過。
+
+## 2026-12-29 Visual Studio／CLI 資料夾發佈（現行）
+
+依使用者要求完成本分支 e-learning Web 專案發佈，目的地為 `bin/Release/net8.0/publish/`。`Properties/PublishProfiles/FolderProfile.pubxml` 是可共用的 profile（不含憑證），對齊 PublishDir／PublishUrl 並明確啟用 IncludePortalConnectionString。發佈只產生含 ConnectionStrings:Portal 的 appsettings.Local.json，環境變數優先，其次現有 Local；不複製初始化密鑰，不修改來源設定。預設非profile／Docker發佈仍由runtime secrets管理，不自動移除既有目的地設定。
+
+已用 VS18完整MSBuild DeployOnBuild+FolderProfile及dotnet publish+同profile實際發佈通過；另以獨立ignored目錄驗證預設發佈沒有Local設定。修正Windows對引號中裸npm的PATH／wrapper目錄解析，保留VS完整路徑及adjacent Node處理。沒有Vue入口時不可藉SkipFrontendBuild產出不完整站台。兩份PowerShell pipeline測試全過，包含故意失敗情境；成品DLL／Vue檔案位元比對、IIS web.config、49份SQL及4組profile檢查通過，發佈logs不含連線字串。從成品目錄移除Portal環境覆寫，以--inspect-database唯讀連線成功。未啟動／停止7173或其他網站、未改DB／模型／UI、未提交／推送。既有Vite bundle大小提示仍在；未執行IIS管理介面或遠端部署。
+
 ## 2026-12-10 唯一交付文件與固定入口
 
 使用者確認交出去的文件只會有唯一版，不需參考過去的產出版本。對外交付固定使用 `docs/technical/delivery/` 的三份無版號檔案；後續文件修訂直接維護此入口，不再以 V0.x 產製版本或文件沿革要求讀者查閱其他舊產出。內部歷程仍保留原日期與決策，這項規則不刪除產品的作答版本、規則快照或真實重測紀錄。
