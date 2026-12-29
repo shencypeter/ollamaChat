@@ -17,6 +17,9 @@ $fakeBin = Join-Path $fixtureRoot 'bin'
 $commandLog = Join-Path $fixtureRoot 'npm-commands.log'
 $originalPath = $env:PATH
 $dotnetCommand = (Get-Command dotnet -ErrorAction Stop).Source
+if (-not ([IO.Path]::GetFullPath($fixtureRoot)).StartsWith(($repositoryRoot + [IO.Path]::DirectorySeparatorChar), [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Test directory must stay inside the repository.'
+}
 
 try {
     if (Test-Path -LiteralPath $fixtureRoot) {
@@ -29,6 +32,7 @@ try {
 
     $fakeNpm = @'
 @echo off
+if not exist "%~dp0npm-anchor" exit /b 19
 echo %*>>"%NPM_TEST_LOG%"
 if "%1"=="ci" (
   if not exist node_modules mkdir node_modules
@@ -42,6 +46,7 @@ if "%1"=="run" if "%2"=="build" (
 exit /b 0
 '@
     Set-Content -LiteralPath (Join-Path $fakeBin 'npm.cmd') -Value $fakeNpm -Encoding ASCII
+    Set-Content -LiteralPath (Join-Path $fakeBin 'npm-anchor') -Value 'synthetic wrapper location check' -Encoding ASCII
     $env:PATH = "$fakeBin;$originalPath"
     $env:NPM_TEST_LOG = $commandLog
 
@@ -106,6 +111,11 @@ exit /b 0
     Clear-Commands
     Invoke-Target 'BuildVueForPublish'
     Assert-Sequence (Read-Commands) @('run build') 'The publish collection target must reuse BuildVue and invoke the Vue build once.'
+
+    Clear-Commands
+    Remove-Item -LiteralPath (Join-Path $projectRoot 'wwwroot\portal\index.html')
+    Invoke-Target 'BuildVueForPublish' $true $true
+    Assert-Equal (Read-Commands).Count 0 'Skipped frontend publishing must fail if no built entry exists.'
 
     Clear-Commands
     New-Item -ItemType File -Path (Join-Path $projectRoot 'ClientApp\fail-build') -Force | Out-Null

@@ -1,0 +1,540 @@
+{
+  "document": "docs/technical/delivery/AI虛擬助理技術案例分析系統_使用說明書.docx",
+  "docx_sha256": "b1636996420f7de4ad8812b3e5251fe4b68877c8eb3d4eef11db6da7ba3a65ef",
+  "pdf_sha256": "d5cd061a25618cb1868af2e722d8669950aa6d88c5dd848bb33c3487b92c9e58",
+  "render_directory": ".codex-build/standalone-delivery-20261210/manual/render-v1",
+  "review_date": "2026-12-10",
+  "method": "逐一開啟26張完整頁圖，核對封面、表格、中文字形、圖說與頁面邊界，再以Word匯出頁面文字逐項比對原生目錄。",
+  "result": "通過",
+  "limits": "此為文件版面及目錄覆核。授課教師與學生代表人工審閱待執行。",
+  "physical_pages": 26,
+  "numbered_pages": 23,
+  "heading1_count": 8,
+  "sop_count": 22,
+  "embedded_figures": 22,
+  "figure_captions": 22,
+  "checks": {
+    "revision_table_removed": true,
+    "cover_and_headers_without_version": true,
+    "last_chapter_title": "功能索引",
+    "old_document_reference_section_removed": true,
+    "table_headers": [
+      "使用者",
+      "規格範圍"
+    ],
+    "native_toc_verified": 30
+  },
+  "toc": [
+    {
+      "title": "1 登入、選課與個人帳號",
+      "printed_page": 1,
+      "physical_page": 4
+    },
+    {
+      "title": "1.1 登入平台與安全離開",
+      "printed_page": 1,
+      "physical_page": 4
+    },
+    {
+      "title": "1.2 找到指定課程及作業",
+      "printed_page": 2,
+      "physical_page": 5
+    },
+    {
+      "title": "2 學生上課、一般評量與附件",
+      "printed_page": 3,
+      "physical_page": 6
+    },
+    {
+      "title": "2.1 閱讀教材、觀看影片與參與討論",
+      "printed_page": 3,
+      "physical_page": 6
+    },
+    {
+      "title": "2.2 線上作答、保存草稿與交卷",
+      "printed_page": 4,
+      "physical_page": 7
+    },
+    {
+      "title": "2.3 繳交個人或小組 PDF",
+      "printed_page": 5,
+      "physical_page": 8
+    },
+    {
+      "title": "3 學生四階段個案作答",
+      "printed_page": 6,
+      "physical_page": 9
+    },
+    {
+      "title": "3.1 撰寫一個階段並取得 AI 回饋",
+      "printed_page": 6,
+      "physical_page": 9
+    },
+    {
+      "title": "3.2 查分類定義及核對回饋",
+      "printed_page": 7,
+      "physical_page": 10
+    },
+    {
+      "title": "3.3 檢視單段標註與辨識狀態",
+      "printed_page": 8,
+      "physical_page": 11
+    },
+    {
+      "title": "3.4 修訂、比較與整理版本",
+      "printed_page": 9,
+      "physical_page": 12
+    },
+    {
+      "title": "3.5 正式繳交四階段與退回後重交",
+      "printed_page": 10,
+      "physical_page": 13
+    },
+    {
+      "title": "4 教師開課、成員與教材",
+      "printed_page": 11,
+      "physical_page": 14
+    },
+    {
+      "title": "4.1 建立、公開與封存課程",
+      "printed_page": 11,
+      "physical_page": 14
+    },
+    {
+      "title": "4.2 加成員、設助教限制及編組",
+      "printed_page": 12,
+      "physical_page": 15
+    },
+    {
+      "title": "4.3 安排單元、上傳文件與回放",
+      "printed_page": 13,
+      "physical_page": 16
+    },
+    {
+      "title": "4.4 安排評量、公告與課程討論",
+      "printed_page": 14,
+      "physical_page": 17
+    },
+    {
+      "title": "5 教師檢視個案、評閱與追蹤",
+      "printed_page": 15,
+      "physical_page": 18
+    },
+    {
+      "title": "5.1 讀取正式交件、暫存評語及退回",
+      "printed_page": 15,
+      "physical_page": 18
+    },
+    {
+      "title": "5.2 維護分類、階段指引與教師試用",
+      "printed_page": 16,
+      "physical_page": 19
+    },
+    {
+      "title": "5.3 按作業檢視全班並匯出歷程",
+      "printed_page": 17,
+      "physical_page": 20
+    },
+    {
+      "title": "5.4 追蹤一名學生的版本、事件及修訂",
+      "printed_page": 18,
+      "physical_page": 21
+    },
+    {
+      "title": "6 成績、公布與報表",
+      "printed_page": 19,
+      "physical_page": 22
+    },
+    {
+      "title": "6.1 保存評分、公布成績與匯出 Excel",
+      "printed_page": 19,
+      "physical_page": 22
+    },
+    {
+      "title": "6.2 區分紙本登分、獨立考試與檔案作業批改",
+      "printed_page": 20,
+      "physical_page": 23
+    },
+    {
+      "title": "7 平台帳號與日常問題",
+      "printed_page": 21,
+      "physical_page": 24
+    },
+    {
+      "title": "7.1 建立帳號與維護平台權限",
+      "printed_page": 21,
+      "physical_page": 24
+    },
+    {
+      "title": "7.2 按現象重新操作或回報",
+      "printed_page": 22,
+      "physical_page": 25
+    },
+    {
+      "title": "8 功能索引",
+      "printed_page": 23,
+      "physical_page": 26
+    }
+  ],
+  "pages": [
+    {
+      "physical_page": 1,
+      "printed_page": null,
+      "content": "封面及編製日期",
+      "figure_captions": [],
+      "image": "page-01.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 2,
+      "printed_page": null,
+      "content": "按角色選章、合成截圖及人工審閱說明",
+      "figure_captions": [],
+      "image": "page-02.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 3,
+      "printed_page": null,
+      "content": "原生目錄",
+      "figure_captions": [],
+      "image": "page-03.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 4,
+      "printed_page": 1,
+      "content": "1 登入、選課與個人帳號、1.1 登入平台與安全離開",
+      "figure_captions": [
+        "圖 1-1 登入時依序填寫電子郵件與密碼，再按「登入系統」。"
+      ],
+      "image": "page-04.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 5,
+      "printed_page": 2,
+      "content": "1.2 找到指定課程及作業",
+      "figure_captions": [
+        "圖 1-2 在合成示例中，先核對 DEMO01 與學期 115-1，再進入課程。"
+      ],
+      "image": "page-05.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 6,
+      "printed_page": 3,
+      "content": "2 學生上課、一般評量與附件、2.1 閱讀教材、觀看影片與參與討論",
+      "figure_captions": [
+        "圖 2-1 由單元活動名稱進入教材、測驗或檔案作業。圖中的新增與排序控制只在有管理權限時出現。"
+      ],
+      "image": "page-06.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 7,
+      "printed_page": 4,
+      "content": "2.2 線上作答、保存草稿與交卷",
+      "figure_captions": [
+        "圖 2-2 單選勾選後仍顯示「有尚未儲存的修改」。下方兩個按鈕分別用於保留草稿與繳交。"
+      ],
+      "image": "page-07.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 8,
+      "printed_page": 5,
+      "content": "2.3 繳交個人或小組 PDF",
+      "figure_captions": [
+        "圖 2-3 所選檔名為「合成練習反思.pdf」。此畫面位於按鈕確認之前。"
+      ],
+      "image": "page-08.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 9,
+      "printed_page": 6,
+      "content": "3 學生四階段個案作答、3.1 撰寫一個階段並取得 AI 回饋",
+      "figure_captions": [
+        "圖 3-1 B 疾病病程作答區提供字數提示與「取得 AI 回饋」按鈕。"
+      ],
+      "image": "page-09.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 10,
+      "printed_page": 7,
+      "content": "3.2 查分類定義及核對回饋",
+      "figure_captions": [
+        "圖 3-2 B1b、B1c、B3、B5 已選取，四段對應原文加底線。"
+      ],
+      "image": "page-10.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 11,
+      "printed_page": 8,
+      "content": "3.3 檢視單段標註與辨識狀態",
+      "figure_captions": [
+        "圖 3-3a 原文徽章移入時提示可點選，下方分類尚未選取。",
+        "圖 3-3b 點選後可核對原文、B5 手術資訊與未驗證狀態。"
+      ],
+      "image": "page-11.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 12,
+      "printed_page": 9,
+      "content": "3.4 修訂、比較與整理版本",
+      "figure_captions": [
+        "圖 3-4 比較介面保留兩版時間與全文，可逐段核對推論如何修改。"
+      ],
+      "image": "page-12.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 13,
+      "printed_page": 10,
+      "content": "3.5 正式繳交四階段與退回後重交",
+      "figure_captions": [
+        "圖 3-5 四張卡下方是「確認繳交」。例中各階段取自不同版次。"
+      ],
+      "image": "page-13.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 14,
+      "printed_page": 11,
+      "content": "4 教師開課、成員與教材、4.1 建立、公開與封存課程",
+      "figure_captions": [
+        "圖 4-1 建立課程時輸入名稱、代碼及學年度，另選學期。"
+      ],
+      "image": "page-14.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 15,
+      "printed_page": 12,
+      "content": "4.2 加成員、設助教限制及編組",
+      "figure_captions": [
+        "圖 4-2 選擇合成帳號與課程角色，按加入／更新，再到名單確認。"
+      ],
+      "image": "page-15.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 16,
+      "printed_page": 13,
+      "content": "4.3 安排單元、上傳文件與回放",
+      "figure_captions": [
+        "圖 4-3 已選合成講義 PDF；授課日期、摘要與通知可依教學需要填寫。"
+      ],
+      "image": "page-16.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 17,
+      "printed_page": 14,
+      "content": "4.4 安排評量、公告與課程討論",
+      "figure_captions": [
+        "圖 4-4 教師建立測驗時填入名稱及說明，可指定開放、截止及滿分；題型與選項在下方編輯。"
+      ],
+      "image": "page-17.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 18,
+      "printed_page": 15,
+      "content": "5 教師檢視個案、評閱與追蹤、5.1 讀取正式交件、暫存評語及退回",
+      "figure_captions": [
+        "圖 5-1 合成評語示範指出 B 階段應補日期；三個按鈕分別暫存、確認與退回。"
+      ],
+      "image": "page-18.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 19,
+      "printed_page": 16,
+      "content": "5.2 維護分類、階段指引與教師試用",
+      "figure_captions": [
+        "圖 5-2 B1c 的分類名稱、說明、關鍵詞和啟用狀態在同一對話框。"
+      ],
+      "image": "page-19.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 20,
+      "printed_page": 17,
+      "content": "5.3 按作業檢視全班並匯出歷程",
+      "figure_captions": [
+        "圖 5-3 示例中有 3 名學生，曾正式繳交 2 人，目前已繳交 1 人。"
+      ],
+      "image": "page-20.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 21,
+      "printed_page": 18,
+      "content": "5.4 追蹤一名學生的版本、事件及修訂",
+      "figure_captions": [
+        "圖 5-4 點選 A 階段第 2 版後可見辨識數 6，較前一版多 3。"
+      ],
+      "image": "page-21.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 22,
+      "printed_page": 19,
+      "content": "6 成績、公布與報表、6.1 保存評分、公布成績與匯出 Excel",
+      "figure_captions": [
+        "圖 6-1 示例中一項 20 分仍為草稿，另一項已公布 0 分；兩者均有明確狀態。"
+      ],
+      "image": "page-22.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 23,
+      "printed_page": 20,
+      "content": "6.2 區分紙本登分、獨立考試與檔案作業批改",
+      "figure_captions": [
+        "圖 6-2 紙本登分先建立考試名稱、類型、滿分與日期，再回名冊輸入各生分數。"
+      ],
+      "image": "page-23.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 24,
+      "printed_page": 21,
+      "content": "7 平台帳號與日常問題、7.1 建立帳號與維護平台權限",
+      "figure_captions": [
+        "圖 7-1 一般成員、平台管理權及「可建立課程」是不同設定；圖中未填初始密碼。"
+      ],
+      "image": "page-24.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 25,
+      "printed_page": 22,
+      "content": "7.2 按現象重新操作或回報",
+      "figure_captions": [],
+      "image": "page-25.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    },
+    {
+      "physical_page": 26,
+      "printed_page": 23,
+      "content": "8 功能索引",
+      "figure_captions": [],
+      "image": "page-26.png",
+      "pixels": [
+        910,
+        1287
+      ],
+      "full_page_visual_check": "通過"
+    }
+  ],
+  "rendered_docx_sha256_before_metadata_cleanup": "b1636996420f7de4ad8812b3e5251fe4b68877c8eb3d4eef11db6da7ba3a65ef",
+  "delivered_docx_sha256": "12b9455604ecdd42ba5feb2d38b0c76c06a0eff6f1bda7fced60e1431a840015",
+  "nonvisual_metadata_cleanup_after_render": true,
+  "document_xml_unchanged_during_metadata_cleanup": true
+}

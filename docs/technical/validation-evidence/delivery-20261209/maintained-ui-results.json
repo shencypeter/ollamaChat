@@ -1,0 +1,2841 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-09T09:44:26.439Z",
+  "scope": "現行維護中的前端合成資料回歸；非整個 repository suite、正式環境、真實資料庫或模型品質驗收。",
+  "startTime": "2026-12-09T09:40:08.943Z",
+  "durationMs": 77173.45,
+  "counts": {
+    "total": 78,
+    "passed": 78,
+    "failed": 0,
+    "timedOut": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "retried": 0
+  },
+  "moduleCounts": [
+    {
+      "id": "learning",
+      "label": "學習統計、歷程與歷程 Excel",
+      "total": 19,
+      "passed": 19,
+      "failed": 0
+    },
+    {
+      "id": "packages",
+      "label": "ABCD 繳交、審閱與退回修訂",
+      "total": 3,
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "id": "classification",
+      "label": "分類辨識數與版本快照",
+      "total": 8,
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "id": "brand",
+      "label": "通用品牌、登入返回與課程導覽",
+      "total": 2,
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "id": "grade-export",
+      "label": "成績 Excel 下載、限制與權限",
+      "total": 4,
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "id": "no-student-preview",
+      "label": "教師與學生導覽及舊預覽網址相容",
+      "total": 2,
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "id": "engineering-and-teaching",
+      "label": "工程模式隔離、教師設定與審閱",
+      "total": 38,
+      "passed": 38,
+      "failed": 0
+    },
+    {
+      "id": "classification-editor",
+      "label": "教師分類清單與編輯欄位回填",
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "id": "classification-interactions",
+      "label": "分類展開、滑入高亮與點選說明",
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "isolation": {
+    "attachedTests": 78,
+    "requestCount": 1827,
+    "apiRequestCount": 1461,
+    "foreignHostRequests": 0,
+    "unhandledBlockedRequests": 0,
+    "blockedWebSockets": 0,
+    "secureContextTests": 78,
+    "realDatabaseConnections": 0,
+    "liveModelCalls": 0,
+    "apiMethods": {
+      "GET": 1408,
+      "POST": 35,
+      "PUT": 16,
+      "DELETE": 2
+    }
+  },
+  "browserVersions": [
+    "158.0.8127.108"
+  ],
+  "assetInventory": [
+    {
+      "label": "ui/index.html",
+      "sha256": "ff0d79022fd9c7d4f154cfea64677518fadf17cc4189f4700829bd401810d20a",
+      "bytes": 647
+    },
+    {
+      "label": "ui/application.js",
+      "sha256": "97fa52e30062ba6c8b32519a02183d2e6712f2965454326a646475ae99257df5",
+      "bytes": 728023
+    },
+    {
+      "label": "ui/application.css",
+      "sha256": "d5824fd138e35bc45a8669c7630f474e951b5a2a2bba6f6e267157e757b4eec4",
+      "bytes": 178055
+    },
+    {
+      "label": "learning-export-synthetic.xlsx",
+      "sha256": "93204109d08de85d48d5c51e6db645c0ff0aefd0bc076750ad789dceea9e4792",
+      "bytes": 20123
+    },
+    {
+      "label": "gradebook-export-synthetic.xlsx",
+      "sha256": "4fc6f528f2d240c21420b52014084534bd75309957a7286cf95366f5dc826f65",
+      "bytes": 7130
+    }
+  ],
+  "classificationChecks": {
+    "catalogCount": 43,
+    "phaseCounts": {
+      "A": 14,
+      "B": 16,
+      "C": 6,
+      "D": 7
+    },
+    "mentionedLeafCodes": [
+      "B1b",
+      "B1c",
+      "B3",
+      "B5"
+    ],
+    "hoveredCode": "B5",
+    "hoverUnderlineCount": 1,
+    "hoverDoesNotSelect": true,
+    "mouseLeaveClearsUnderline": true,
+    "clickOpensEvidenceDialog": true,
+    "teacherEdit": {
+      "code": "B1c",
+      "label": "受傷機制",
+      "description": "原始資料記載的受傷方式或事故經過。",
+      "prefilledAndEditable": true,
+      "saveNotInvokedInCapture": true
+    }
+  },
+  "initialHttpRun": {
+    "passed": 74,
+    "failed": 4,
+    "skipped": 0,
+    "durationMs": 92216.06400000001
+  },
+  "legacyObserved": {
+    "planned": 167,
+    "passed": 28,
+    "failed": 19,
+    "completed": false,
+    "note": "中止的舊批次；日誌與失敗內容保留，未納入本次 78 項結果。",
+    "completedInLog": 47,
+    "withoutCompletedResult": 120
+  },
+  "failureAssessment": [
+    {
+      "run": "initial-isolated-http",
+      "count": 4,
+      "classification": "測試執行環境不符 HTTPS 前提",
+      "detail": "非 localhost 的 HTTP 假域名不提供 crypto.randomUUID；ABCD 繳交與教師失敗效能情境各 2 項未到達預期分支。保留初輪結果，改用 HTTPS 假域名後完整重跑，未修改產品或降低斷言。"
+    },
+    {
+      "run": "legacy-interrupted",
+      "count": 4,
+      "classification": "退役單階段繳交斷言",
+      "detail": "仍查找 submit-formal；現行流程使用 ABCD 整份繳交。"
+    },
+    {
+      "run": "legacy-interrupted",
+      "count": 4,
+      "classification": "舊版撰寫引導版面斷言",
+      "detail": "期待四階段並列與內嵌比較；現行為單階段導引及獨立的 A–D 分類定義。"
+    },
+    {
+      "run": "legacy-interrupted",
+      "count": 4,
+      "classification": "舊頁籤文案與工程診斷權限假設",
+      "detail": "使用舊頁籤文字，並假設普通教師可看完整 request；現行權限與工程入口分開驗證。"
+    },
+    {
+      "run": "legacy-interrupted",
+      "count": 2,
+      "classification": "退役學生預覽入口",
+      "detail": "現行 preview 網址返回 teaching；另以教師、學生各一項驗證。"
+    },
+    {
+      "run": "legacy-interrupted",
+      "count": 2,
+      "classification": "缺漏正式整份繳交 fixture",
+      "detail": "舊 fixture 未提供 packages，學生刪除按鈕依 packageReady 保護而隱藏；未指定 assignment 本身仍可寫，不能將此失敗歸因為缺少已發布作業。"
+    },
+    {
+      "run": "legacy-interrupted",
+      "count": 1,
+      "classification": "舊正式快照選取流程",
+      "detail": "仍使用舊單階段正式快照與學生選單；現行整份與草稿審閱由新測試檢查。"
+    },
+    {
+      "run": "legacy-interrupted",
+      "count": 1,
+      "classification": "舊教師頁籤名稱",
+      "detail": "期待教師／助教 AI 試用；目前頁面使用教師／助教 AI 助教設定。"
+    },
+    {
+      "run": "legacy-interrupted",
+      "count": 1,
+      "classification": "舊下一階段按鈕",
+      "detail": "期待下一階段按鈕；現行使用階段導覽頁籤。"
+    }
+  ],
+  "limitations": [
+    "瀏覽器 API 回應由記憶體 fixture 提供；POST、PUT、DELETE 僅改變合成測試狀態。",
+    "Excel 下載比對使用本次後端 writer 產生的合成工作簿；此瀏覽器測試不呼叫正式匯出 API。",
+    "分類互動使用合成回覆，不代表臨床內容正確性或模型分類準確率。",
+    "舊批次已中止，不宣稱未完成的項目已通過；舊斷言與 fixture 缺漏的判讀不取代個別現行功能驗證。",
+    "尚未完成的正式部署、服務數值核定與使用者驗收不在此結果內。"
+  ],
+  "screenshots": [
+    {
+      "file": "ui-screenshots/login-desktop.png",
+      "sha256": "36d0f4901247b1c1dc2c5a4ac4fa91e94838ccc5cd8b57566b851e3b01a4b10f",
+      "bytes": 82130,
+      "source": "complete-maintained-run"
+    },
+    {
+      "file": "ui-screenshots/login-mobile.png",
+      "sha256": "23b36cd7c80da1b225fa4dfd6474dd828a0391a2f24eed0a06e0e368a340f20e",
+      "bytes": 29665,
+      "source": "complete-maintained-run"
+    },
+    {
+      "file": "ui-screenshots/classification-editor-list.png",
+      "sha256": "70a8787b39b89faa95a782c248c86f8ee4c284eded66bb33c70373bfd9021df3",
+      "bytes": 71395,
+      "source": "supplemental-tall-viewport-capture"
+    },
+    {
+      "file": "ui-screenshots/classification-editor-prefill.png",
+      "sha256": "d3976ab06b30e11f7a6d2981cf7e82b55984ab9251dacf88440c7ea957c653de",
+      "bytes": 58222,
+      "source": "supplemental-tall-viewport-capture"
+    },
+    {
+      "file": "ui-screenshots/classification-expanded.png",
+      "sha256": "11175cecb149fc56318ea72577c506635820d1f629c29694d53d3390de9dad8d",
+      "bytes": 110503,
+      "source": "complete-maintained-run"
+    },
+    {
+      "file": "ui-screenshots/classification-hover.png",
+      "sha256": "f060dee6915baee3508e6aff7342a0b9d44b833fdbe7f5cea1f5c1515996b17b",
+      "bytes": 93528,
+      "source": "complete-maintained-run"
+    },
+    {
+      "file": "ui-screenshots/classification-detail.png",
+      "sha256": "ec9396df56251aa4a8aae203938385d1429420b2fdbcff2ac361874ddaef9b8d",
+      "bytes": 24608,
+      "source": "complete-maintained-run"
+    }
+  ],
+  "results": [
+    {
+      "group": "learning",
+      "scenario": "timeline classification counts and changes follow exact versions at 1440px",
+      "status": "passed",
+      "durationMs": 1734,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 12,
+        "apiRequestCount": 9,
+        "methods": {
+          "GET": 12
+        },
+        "apiMethods": {
+          "GET": 9
+        },
+        "httpStatuses": {
+          "200": 12
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "timeline classification counts and changes follow exact versions at 390px",
+      "status": "passed",
+      "durationMs": 1479,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 12,
+        "apiRequestCount": 9,
+        "methods": {
+          "GET": 12
+        },
+        "apiMethods": {
+          "GET": 9
+        },
+        "httpStatuses": {
+          "200": 12
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "Excel downloads preserve applied scope and full individual history at 1440px",
+      "status": "passed",
+      "durationMs": 1188,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 26,
+        "apiRequestCount": 20,
+        "methods": {
+          "GET": 26
+        },
+        "apiMethods": {
+          "GET": 20
+        },
+        "httpStatuses": {
+          "200": 26
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "Excel downloads preserve applied scope and full individual history at 390px",
+      "status": "passed",
+      "durationMs": 828,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 26,
+        "apiRequestCount": 20,
+        "methods": {
+          "GET": 26
+        },
+        "apiMethods": {
+          "GET": 20
+        },
+        "httpStatuses": {
+          "200": 26
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "Excel export reports a limit error and permits retry",
+      "status": "passed",
+      "durationMs": 440,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 13,
+        "apiRequestCount": 10,
+        "methods": {
+          "GET": 13
+        },
+        "apiMethods": {
+          "GET": 10
+        },
+        "httpStatuses": {
+          "200": 12,
+          "413": 1
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "busy timeline dates reserve space for separate attempt and formal icons at 1440px",
+      "status": "passed",
+      "durationMs": 479,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 11,
+        "apiRequestCount": 8,
+        "methods": {
+          "GET": 11
+        },
+        "apiMethods": {
+          "GET": 8
+        },
+        "httpStatuses": {
+          "200": 11
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "busy timeline dates reserve space for separate attempt and formal icons at 390px",
+      "status": "passed",
+      "durationMs": 439,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 11,
+        "apiRequestCount": 8,
+        "methods": {
+          "GET": 11
+        },
+        "apiMethods": {
+          "GET": 8
+        },
+        "httpStatuses": {
+          "200": 11
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "teacher class and individual learning history remains scoped at 1440px",
+      "status": "passed",
+      "durationMs": 1330,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 55,
+        "apiRequestCount": 49,
+        "methods": {
+          "GET": 55
+        },
+        "apiMethods": {
+          "GET": 49
+        },
+        "httpStatuses": {
+          "200": 55
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "teacher class and individual learning history remains scoped at 390px",
+      "status": "passed",
+      "durationMs": 1263,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 55,
+        "apiRequestCount": 49,
+        "methods": {
+          "GET": 55
+        },
+        "apiMethods": {
+          "GET": 49
+        },
+        "httpStatuses": {
+          "200": 55
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "teacher separates formal submissions from draft-only students at 1440px",
+      "status": "passed",
+      "durationMs": 936,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 21,
+        "apiRequestCount": 18,
+        "methods": {
+          "GET": 21
+        },
+        "apiMethods": {
+          "GET": 18
+        },
+        "httpStatuses": {
+          "200": 21
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "teacher separates formal submissions from draft-only students at 390px",
+      "status": "passed",
+      "durationMs": 888,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 21,
+        "apiRequestCount": 18,
+        "methods": {
+          "GET": 21
+        },
+        "apiMethods": {
+          "GET": 18
+        },
+        "httpStatuses": {
+          "200": 21
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "student assignment switch confirms unsent answers at 1440px",
+      "status": "passed",
+      "durationMs": 405,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 17,
+        "apiRequestCount": 14,
+        "methods": {
+          "GET": 17
+        },
+        "apiMethods": {
+          "GET": 14
+        },
+        "httpStatuses": {
+          "200": 17
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "student assignment switch confirms unsent answers at 390px",
+      "status": "passed",
+      "durationMs": 382,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 17,
+        "apiRequestCount": 14,
+        "methods": {
+          "GET": 17
+        },
+        "apiMethods": {
+          "GET": 14
+        },
+        "httpStatuses": {
+          "200": 17
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "student cannot open teacher learning statistics from a deep link",
+      "status": "passed",
+      "durationMs": 339,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 11,
+        "apiRequestCount": 8,
+        "methods": {
+          "GET": 11
+        },
+        "apiMethods": {
+          "GET": 8
+        },
+        "httpStatuses": {
+          "200": 10
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "ta cannot open teacher learning statistics from a deep link",
+      "status": "passed",
+      "durationMs": 325,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 10,
+        "apiRequestCount": 7,
+        "methods": {
+          "GET": 10
+        },
+        "apiMethods": {
+          "GET": 7
+        },
+        "httpStatuses": {
+          "200": 10
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "individual timeline and in-place stages preserve the viewport at 1440px",
+      "status": "passed",
+      "durationMs": 3230,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 14,
+        "apiRequestCount": 11,
+        "methods": {
+          "GET": 14
+        },
+        "apiMethods": {
+          "GET": 11
+        },
+        "httpStatuses": {
+          "200": 14
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "individual timeline and in-place stages preserve the viewport at 390px",
+      "status": "passed",
+      "durationMs": 3739,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 14,
+        "apiRequestCount": 11,
+        "methods": {
+          "GET": 14
+        },
+        "apiMethods": {
+          "GET": 11
+        },
+        "httpStatuses": {
+          "200": 14
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "same-day formal events align to the shared timeline and keep their details while stages change at 1440px",
+      "status": "passed",
+      "durationMs": 1728,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 12,
+        "apiRequestCount": 9,
+        "methods": {
+          "GET": 12
+        },
+        "apiMethods": {
+          "GET": 9
+        },
+        "httpStatuses": {
+          "200": 12
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "learning",
+      "scenario": "same-day formal events align to the shared timeline and keep their details while stages change at 390px",
+      "status": "passed",
+      "durationMs": 1686,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 12,
+        "apiRequestCount": 9,
+        "methods": {
+          "GET": 12
+        },
+        "apiMethods": {
+          "GET": 9
+        },
+        "httpStatuses": {
+          "200": 12
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "packages",
+      "scenario": "Latest ABCD preview private review draft return revise and direct publish at 1440px",
+      "status": "passed",
+      "durationMs": 3606,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 230,
+        "apiRequestCount": 185,
+        "methods": {
+          "GET": 223,
+          "POST": 5,
+          "PUT": 2
+        },
+        "apiMethods": {
+          "GET": 178,
+          "POST": 5,
+          "PUT": 2
+        },
+        "httpStatuses": {
+          "200": 228
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "packages",
+      "scenario": "Latest ABCD preview private review draft return revise and direct publish at 390px",
+      "status": "passed",
+      "durationMs": 3299,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 230,
+        "apiRequestCount": 185,
+        "methods": {
+          "GET": 223,
+          "POST": 5,
+          "PUT": 2
+        },
+        "apiMethods": {
+          "GET": 178,
+          "POST": 5,
+          "PUT": 2
+        },
+        "httpStatuses": {
+          "200": 228
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "packages",
+      "scenario": "Latest preview retains responsive four two one layout without version selection",
+      "status": "passed",
+      "durationMs": 461,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 13,
+        "apiRequestCount": 10,
+        "methods": {
+          "GET": 13
+        },
+        "apiMethods": {
+          "GET": 10
+        },
+        "httpStatuses": {
+          "200": 13
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "classification",
+      "scenario": "classification coverage follows teacher answer versions at 1440px",
+      "status": "passed",
+      "durationMs": 1118,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 14,
+        "apiRequestCount": 11,
+        "methods": {
+          "GET": 14
+        },
+        "apiMethods": {
+          "GET": 11
+        },
+        "httpStatuses": {
+          "200": 14
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "classification",
+      "scenario": "classification coverage follows student answer versions at 1440px",
+      "status": "passed",
+      "durationMs": 923,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 12,
+        "apiRequestCount": 9,
+        "methods": {
+          "GET": 12
+        },
+        "apiMethods": {
+          "GET": 9
+        },
+        "httpStatuses": {
+          "200": 12
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "classification",
+      "scenario": "classification coverage follows teacher answer versions at 390px",
+      "status": "passed",
+      "durationMs": 873,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 14,
+        "apiRequestCount": 11,
+        "methods": {
+          "GET": 14
+        },
+        "apiMethods": {
+          "GET": 11
+        },
+        "httpStatuses": {
+          "200": 14
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "classification",
+      "scenario": "classification coverage follows student answer versions at 390px",
+      "status": "passed",
+      "durationMs": 909,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 12,
+        "apiRequestCount": 9,
+        "methods": {
+          "GET": 12
+        },
+        "apiMethods": {
+          "GET": 9
+        },
+        "httpStatuses": {
+          "200": 12
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "classification",
+      "scenario": "classification coverage follows teacher formal snapshots at 1440px",
+      "status": "passed",
+      "durationMs": 830,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 13,
+        "apiRequestCount": 10,
+        "methods": {
+          "GET": 13
+        },
+        "apiMethods": {
+          "GET": 10
+        },
+        "httpStatuses": {
+          "200": 13
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "classification",
+      "scenario": "classification coverage follows student formal snapshots at 1440px",
+      "status": "passed",
+      "durationMs": 840,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 11,
+        "apiRequestCount": 8,
+        "methods": {
+          "GET": 11
+        },
+        "apiMethods": {
+          "GET": 8
+        },
+        "httpStatuses": {
+          "200": 11
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "classification",
+      "scenario": "classification coverage follows teacher formal snapshots at 390px",
+      "status": "passed",
+      "durationMs": 904,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 13,
+        "apiRequestCount": 10,
+        "methods": {
+          "GET": 13
+        },
+        "apiMethods": {
+          "GET": 10
+        },
+        "httpStatuses": {
+          "200": 13
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "classification",
+      "scenario": "classification coverage follows student formal snapshots at 390px",
+      "status": "passed",
+      "durationMs": 851,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 11,
+        "apiRequestCount": 8,
+        "methods": {
+          "GET": 11
+        },
+        "apiMethods": {
+          "GET": 8
+        },
+        "httpStatuses": {
+          "200": 11
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "brand",
+      "scenario": "shared static attachment returns after login with safe filename, download and no timer",
+      "status": "passed",
+      "durationMs": 590,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 15,
+        "apiRequestCount": 12,
+        "methods": {
+          "GET": 13,
+          "POST": 2
+        },
+        "apiMethods": {
+          "GET": 10,
+          "POST": 2
+        },
+        "httpStatuses": {
+          "200": 14,
+          "415": 1
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "brand",
+      "scenario": "student current-term course list hides management states and keeps historical terms accessible",
+      "status": "passed",
+      "durationMs": 313,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 8,
+        "apiRequestCount": 5,
+        "methods": {
+          "GET": 8
+        },
+        "apiMethods": {
+          "GET": 5
+        },
+        "httpStatuses": {
+          "200": 8
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "grade-export",
+      "scenario": "gradebook Excel downloads preserve filters, saved data and full pages at 1440px",
+      "status": "passed",
+      "durationMs": 1334,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 14,
+        "apiRequestCount": 11,
+        "methods": {
+          "GET": 11,
+          "POST": 3
+        },
+        "apiMethods": {
+          "GET": 8,
+          "POST": 3
+        },
+        "httpStatuses": {
+          "200": 14
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "grade-export",
+      "scenario": "gradebook Excel downloads preserve filters, saved data and full pages at 390px",
+      "status": "passed",
+      "durationMs": 934,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 14,
+        "apiRequestCount": 11,
+        "methods": {
+          "GET": 11,
+          "POST": 3
+        },
+        "apiMethods": {
+          "GET": 8,
+          "POST": 3
+        },
+        "httpStatuses": {
+          "200": 14
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "grade-export",
+      "scenario": "restricted TA can download filtered grades from an archived course without write controls",
+      "status": "passed",
+      "durationMs": 595,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 12,
+        "apiRequestCount": 9,
+        "methods": {
+          "GET": 11,
+          "POST": 1
+        },
+        "apiMethods": {
+          "GET": 8,
+          "POST": 1
+        },
+        "httpStatuses": {
+          "200": 12
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "grade-export",
+      "scenario": "gradebook Excel failures can be retried and lost authorization removes loaded grades",
+      "status": "passed",
+      "durationMs": 698,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 15,
+        "apiRequestCount": 12,
+        "methods": {
+          "GET": 11,
+          "POST": 4
+        },
+        "apiMethods": {
+          "GET": 8,
+          "POST": 4
+        },
+        "httpStatuses": {
+          "200": 13,
+          "403": 1,
+          "413": 1
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "no-student-preview",
+      "scenario": "teacher navigation after retiring student preview",
+      "status": "passed",
+      "durationMs": 395,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 18,
+        "apiRequestCount": 12,
+        "methods": {
+          "GET": 18
+        },
+        "apiMethods": {
+          "GET": 12
+        },
+        "httpStatuses": {
+          "200": 18
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "no-student-preview",
+      "scenario": "student navigation after retiring student preview",
+      "status": "passed",
+      "durationMs": 407,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 18,
+        "apiRequestCount": 12,
+        "methods": {
+          "GET": 18
+        },
+        "apiMethods": {
+          "GET": 12
+        },
+        "httpStatuses": {
+          "200": 18
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Ordinary teacher keeps failed Omni performance at 1440px",
+      "status": "passed",
+      "durationMs": 801,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 18,
+        "apiRequestCount": 15,
+        "methods": {
+          "GET": 17,
+          "POST": 1
+        },
+        "apiMethods": {
+          "GET": 14,
+          "POST": 1
+        },
+        "httpStatuses": {
+          "200": 17,
+          "502": 1
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Ordinary teacher keeps failed Omni performance at 390px",
+      "status": "passed",
+      "durationMs": 736,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 18,
+        "apiRequestCount": 15,
+        "methods": {
+          "GET": 17,
+          "POST": 1
+        },
+        "apiMethods": {
+          "GET": 14,
+          "POST": 1
+        },
+        "httpStatuses": {
+          "200": 17,
+          "502": 1
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Engineering mode engineering route rejects ordinary teacher",
+      "status": "passed",
+      "durationMs": 281,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 8,
+        "apiRequestCount": 5,
+        "methods": {
+          "GET": 8
+        },
+        "apiMethods": {
+          "GET": 5
+        },
+        "httpStatuses": {
+          "200": 8
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Engineering mode engineering route rejects ordinary student",
+      "status": "passed",
+      "durationMs": 298,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 8,
+        "apiRequestCount": 5,
+        "methods": {
+          "GET": 8
+        },
+        "apiMethods": {
+          "GET": 5
+        },
+        "httpStatuses": {
+          "200": 8
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Engineering mode normal course hides engineering tools for teacher",
+      "status": "passed",
+      "durationMs": 582,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 17,
+        "apiRequestCount": 14,
+        "methods": {
+          "GET": 15,
+          "POST": 2
+        },
+        "apiMethods": {
+          "GET": 12,
+          "POST": 2
+        },
+        "httpStatuses": {
+          "200": 17
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Engineering mode normal course hides engineering tools for student",
+      "status": "passed",
+      "durationMs": 380,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 12,
+        "apiRequestCount": 9,
+        "methods": {
+          "GET": 12
+        },
+        "apiMethods": {
+          "GET": 9
+        },
+        "httpStatuses": {
+          "200": 12
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Engineering mode normal course hides engineering tools for administrator",
+      "status": "passed",
+      "durationMs": 653,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 17,
+        "apiRequestCount": 14,
+        "methods": {
+          "GET": 15,
+          "POST": 2
+        },
+        "apiMethods": {
+          "GET": 12,
+          "POST": 2
+        },
+        "httpStatuses": {
+          "200": 17
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Engineering mode administrator explicitly selects own course for Raw and request tools at 1440px",
+      "status": "passed",
+      "durationMs": 639,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 20,
+        "apiRequestCount": 17,
+        "methods": {
+          "GET": 16,
+          "POST": 3,
+          "DELETE": 1
+        },
+        "apiMethods": {
+          "GET": 13,
+          "POST": 3,
+          "DELETE": 1
+        },
+        "httpStatuses": {
+          "200": 20
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Engineering mode administrator explicitly selects own course for Raw and request tools at 390px",
+      "status": "passed",
+      "durationMs": 617,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 20,
+        "apiRequestCount": 17,
+        "methods": {
+          "GET": 16,
+          "POST": 3,
+          "DELETE": 1
+        },
+        "apiMethods": {
+          "GET": 13,
+          "POST": 3,
+          "DELETE": 1
+        },
+        "httpStatuses": {
+          "200": 20
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Engineering mode Administrator role alone cannot enter another course through the engineering URL",
+      "status": "passed",
+      "durationMs": 311,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 7,
+        "apiRequestCount": 4,
+        "methods": {
+          "GET": 7
+        },
+        "apiMethods": {
+          "GET": 4
+        },
+        "httpStatuses": {
+          "200": 7
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Engineering mode chosen student survives whole and ABCD drafts at 1440px",
+      "status": "passed",
+      "durationMs": 1098,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 18,
+        "apiRequestCount": 15,
+        "methods": {
+          "GET": 18
+        },
+        "apiMethods": {
+          "GET": 15
+        },
+        "httpStatuses": {
+          "200": 18
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Engineering mode chosen student survives whole and ABCD drafts at 390px",
+      "status": "passed",
+      "durationMs": 1062,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 18,
+        "apiRequestCount": 15,
+        "methods": {
+          "GET": 18
+        },
+        "apiMethods": {
+          "GET": 15
+        },
+        "httpStatuses": {
+          "200": 18
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Engineering mode historical package remains exact after draft phase navigation at 1440px",
+      "status": "passed",
+      "durationMs": 952,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 18,
+        "apiRequestCount": 15,
+        "methods": {
+          "GET": 18
+        },
+        "apiMethods": {
+          "GET": 15
+        },
+        "httpStatuses": {
+          "200": 18
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Engineering mode historical package remains exact after draft phase navigation at 390px",
+      "status": "passed",
+      "durationMs": 869,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 18,
+        "apiRequestCount": 15,
+        "methods": {
+          "GET": 18
+        },
+        "apiMethods": {
+          "GET": 15
+        },
+        "httpStatuses": {
+          "200": 18
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Engineering mode legacy deep link explicitly opens whole or drafts without stale snapshots at 1440px",
+      "status": "passed",
+      "durationMs": 615,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 29,
+        "apiRequestCount": 23,
+        "methods": {
+          "GET": 29
+        },
+        "apiMethods": {
+          "GET": 23
+        },
+        "httpStatuses": {
+          "200": 29
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Engineering mode legacy deep link explicitly opens whole or drafts without stale snapshots at 390px",
+      "status": "passed",
+      "durationMs": 700,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 29,
+        "apiRequestCount": 23,
+        "methods": {
+          "GET": 29
+        },
+        "apiMethods": {
+          "GET": 23
+        },
+        "httpStatuses": {
+          "200": 29
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Engineering mode teacher saves separate phase feedback and classification guidance at 1440px",
+      "status": "passed",
+      "durationMs": 1475,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 22,
+        "apiRequestCount": 19,
+        "methods": {
+          "GET": 21,
+          "PUT": 1
+        },
+        "apiMethods": {
+          "GET": 18,
+          "PUT": 1
+        },
+        "httpStatuses": {
+          "200": 22
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Engineering mode teacher saves separate phase feedback and classification guidance at 390px",
+      "status": "passed",
+      "durationMs": 1415,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 22,
+        "apiRequestCount": 19,
+        "methods": {
+          "GET": 21,
+          "PUT": 1
+        },
+        "apiMethods": {
+          "GET": 18,
+          "PUT": 1
+        },
+        "httpStatuses": {
+          "200": 22
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Formal roster colors distinguish workflow and missing entries remain disabled at 1440px",
+      "status": "passed",
+      "durationMs": 571,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 15,
+        "apiRequestCount": 12,
+        "methods": {
+          "GET": 15
+        },
+        "apiMethods": {
+          "GET": 12
+        },
+        "httpStatuses": {
+          "200": 15
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Formal roster colors distinguish workflow and missing entries remain disabled at 390px",
+      "status": "passed",
+      "durationMs": 518,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 15,
+        "apiRequestCount": 12,
+        "methods": {
+          "GET": 15
+        },
+        "apiMethods": {
+          "GET": 12
+        },
+        "httpStatuses": {
+          "200": 15
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Teacher edits full phase prompts independently by model and resets only one override at 1440px",
+      "status": "passed",
+      "durationMs": 1139,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 25,
+        "apiRequestCount": 22,
+        "methods": {
+          "GET": 22,
+          "PUT": 3
+        },
+        "apiMethods": {
+          "GET": 19,
+          "PUT": 3
+        },
+        "httpStatuses": {
+          "200": 25
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Teacher edits full phase prompts independently by model and resets only one override at 390px",
+      "status": "passed",
+      "durationMs": 1083,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 25,
+        "apiRequestCount": 22,
+        "methods": {
+          "GET": 22,
+          "PUT": 3
+        },
+        "apiMethods": {
+          "GET": 19,
+          "PUT": 3
+        },
+        "httpStatuses": {
+          "200": 25
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Compose guide order and all-phase definitions for student at 1440px",
+      "status": "passed",
+      "durationMs": 824,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 13,
+        "apiRequestCount": 10,
+        "methods": {
+          "GET": 13
+        },
+        "apiMethods": {
+          "GET": 10
+        },
+        "httpStatuses": {
+          "200": 13
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Compose guide order and all-phase definitions for student at 390px",
+      "status": "passed",
+      "durationMs": 752,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 13,
+        "apiRequestCount": 10,
+        "methods": {
+          "GET": 13
+        },
+        "apiMethods": {
+          "GET": 10
+        },
+        "httpStatuses": {
+          "200": 13
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Compose guide order and all-phase definitions for teacher at 1440px",
+      "status": "passed",
+      "durationMs": 900,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 15,
+        "apiRequestCount": 12,
+        "methods": {
+          "GET": 15
+        },
+        "apiMethods": {
+          "GET": 12
+        },
+        "httpStatuses": {
+          "200": 15
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Compose guide order and all-phase definitions for teacher at 390px",
+      "status": "passed",
+      "durationMs": 805,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 15,
+        "apiRequestCount": 12,
+        "methods": {
+          "GET": 15
+        },
+        "apiMethods": {
+          "GET": 12
+        },
+        "httpStatuses": {
+          "200": 15
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Professor edits configured terminology and reading aids use the saved description at 1440px",
+      "status": "passed",
+      "durationMs": 806,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 17,
+        "apiRequestCount": 14,
+        "methods": {
+          "GET": 16,
+          "PUT": 1
+        },
+        "apiMethods": {
+          "GET": 13,
+          "PUT": 1
+        },
+        "httpStatuses": {
+          "200": 17
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Professor edits configured terminology and reading aids use the saved description at 390px",
+      "status": "passed",
+      "durationMs": 733,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 17,
+        "apiRequestCount": 14,
+        "methods": {
+          "GET": 16,
+          "PUT": 1
+        },
+        "apiMethods": {
+          "GET": 13,
+          "PUT": 1
+        },
+        "httpStatuses": {
+          "200": 17
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "AI settings menus navigate to stage guides while keeping model edits separate at 1440px",
+      "status": "passed",
+      "durationMs": 1905,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 24,
+        "apiRequestCount": 21,
+        "methods": {
+          "GET": 24
+        },
+        "apiMethods": {
+          "GET": 21
+        },
+        "httpStatuses": {
+          "200": 24
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "AI settings menus navigate to stage guides while keeping model edits separate at 390px",
+      "status": "passed",
+      "durationMs": 1862,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 24,
+        "apiRequestCount": 21,
+        "methods": {
+          "GET": 24
+        },
+        "apiMethods": {
+          "GET": 21
+        },
+        "httpStatuses": {
+          "200": 24
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Teacher edits visible stage guide without losing draft and reloads saved wording at 1440px",
+      "status": "passed",
+      "durationMs": 1234,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 34,
+        "apiRequestCount": 28,
+        "methods": {
+          "GET": 33,
+          "PUT": 1
+        },
+        "apiMethods": {
+          "GET": 27,
+          "PUT": 1
+        },
+        "httpStatuses": {
+          "200": 33
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Teacher edits visible stage guide without losing draft and reloads saved wording at 390px",
+      "status": "passed",
+      "durationMs": 1121,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 34,
+        "apiRequestCount": 28,
+        "methods": {
+          "GET": 33,
+          "PUT": 1
+        },
+        "apiMethods": {
+          "GET": 27,
+          "PUT": 1
+        },
+        "httpStatuses": {
+          "200": 33
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Student reads course-specific writing guide without editing controls at 1440px",
+      "status": "passed",
+      "durationMs": 494,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 13,
+        "apiRequestCount": 10,
+        "methods": {
+          "GET": 13
+        },
+        "apiMethods": {
+          "GET": 10
+        },
+        "httpStatuses": {
+          "200": 13
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Student reads course-specific writing guide without editing controls at 390px",
+      "status": "passed",
+      "durationMs": 508,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 13,
+        "apiRequestCount": 10,
+        "methods": {
+          "GET": 13
+        },
+        "apiMethods": {
+          "GET": 10
+        },
+        "httpStatuses": {
+          "200": 13
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Course entry defaults to AI tutor and explicit contents remain available for teacher at 1440px",
+      "status": "passed",
+      "durationMs": 573,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 33,
+        "apiRequestCount": 24,
+        "methods": {
+          "GET": 33
+        },
+        "apiMethods": {
+          "GET": 24
+        },
+        "httpStatuses": {
+          "200": 33
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Course entry defaults to AI tutor and explicit contents remain available for teacher at 390px",
+      "status": "passed",
+      "durationMs": 485,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 33,
+        "apiRequestCount": 24,
+        "methods": {
+          "GET": 33
+        },
+        "apiMethods": {
+          "GET": 24
+        },
+        "httpStatuses": {
+          "200": 33
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Course entry defaults to AI tutor and explicit contents remain available for student at 1440px",
+      "status": "passed",
+      "durationMs": 480,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 22,
+        "apiRequestCount": 16,
+        "methods": {
+          "GET": 22
+        },
+        "apiMethods": {
+          "GET": 16
+        },
+        "httpStatuses": {
+          "200": 22
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "engineering-and-teaching",
+      "scenario": "Course entry defaults to AI tutor and explicit contents remain available for student at 390px",
+      "status": "passed",
+      "durationMs": 428,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 22,
+        "apiRequestCount": 16,
+        "methods": {
+          "GET": 22
+        },
+        "apiMethods": {
+          "GET": 16
+        },
+        "httpStatuses": {
+          "200": 22
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "classification-editor",
+      "scenario": "教師查看 B 疾病病程規則並開啟 B1c 編輯器",
+      "status": "passed",
+      "durationMs": 961,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 16,
+        "apiRequestCount": 13,
+        "methods": {
+          "GET": 16
+        },
+        "apiMethods": {
+          "GET": 13
+        },
+        "httpStatuses": {
+          "200": 16
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    },
+    {
+      "group": "classification-interactions",
+      "scenario": "report capture expanded categories hover and details",
+      "status": "passed",
+      "durationMs": 1317,
+      "attempts": 1,
+      "network": {
+        "syntheticOnly": true,
+        "apiData": "in-memory fixtures",
+        "browserVersion": "158.0.8127.108",
+        "browserCapabilities": {
+          "secureContext": true,
+          "randomUUID": true
+        },
+        "requestCount": 13,
+        "apiRequestCount": 10,
+        "methods": {
+          "GET": 13
+        },
+        "apiMethods": {
+          "GET": 10
+        },
+        "httpStatuses": {
+          "200": 13
+        },
+        "foreignHostRequests": 0,
+        "unhandledBlockedRequests": 0,
+        "blockedWebSockets": 0,
+        "realDatabaseConnections": 0,
+        "liveModelCalls": 0
+      }
+    }
+  ],
+  "supplementalCapture": {
+    "total": 1,
+    "passed": 1,
+    "durationMs": 2451.262,
+    "viewport": {
+      "width": 1020,
+      "height": 1550
+    },
+    "reason": "教師 16 項清單在一般 viewport 的截圖受到捲動容器限制；以較高 viewport 另行補擷取清單及編輯器。此額外情境不合併計入 78 項。"
+  }
+}

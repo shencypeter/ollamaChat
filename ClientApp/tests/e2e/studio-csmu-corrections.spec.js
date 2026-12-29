@@ -14,7 +14,7 @@ test.beforeEach(async({page})=>{
 const student={id:'student',displayName:'林同學',role:'Member',canTeach:false,hasStudentCourses:true}
 const courses=[['current','115-1'],['history','114-S']].map(([id,termCode])=>({id,termCode,title:id==='current'?'英文文法':'歷史課程',code:id,courseRole:'student',status:'active',studentCount:3,resourceCount:1,quizCount:1,reportCount:1}))
 
-test('shared static attachment returns after login with safe filename, download and no timer',async({page})=>{
+test('shared static attachment returns after login with safe filename, download and no timer',async({page},testInfo)=>{
  let signedIn=false;const requests=[]
  await page.route('**/api/**',async route=>{
   const path=new URL(route.request().url()).pathname.replace('/api','');requests.push(path)
@@ -32,9 +32,17 @@ test('shared static attachment returns after login with safe filename, download 
  })
  await page.goto('/courses/current/materials/file')
  await expect(page).toHaveURL(/\/login\?next=/)
- await expect(page.getByText('CSMU e-Learning · 中山醫學大學',{exact:true})).toBeVisible()
+ await expect(page.locator('.login-story>small')).toHaveText('CSMU e-Learning · 中山醫學大學')
+ await expect(page.locator('.login-story>small')).toBeVisible()
  await expect(page.locator('.login-footer')).toHaveText('CSMU e-Learning · 教學平台')
  await expect(page).toHaveTitle(/CSMU e-Learning/)
+ await page.screenshot({path:testInfo.outputPath('csmu-brand-login-desktop.png'),fullPage:true})
+ await page.setViewportSize({width:390,height:844})
+ await expect(page.locator('.login-footer')).toHaveText('CSMU e-Learning · 教學平台')
+ await expect(page.locator('.login-footer')).toBeVisible()
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+ await page.screenshot({path:testInfo.outputPath('csmu-brand-login-mobile.png'),fullPage:true})
+ await page.setViewportSize({width:1440,height:1050})
  await page.getByLabel('電子郵件',{exact:true}).fill('student@csmu.edu.tw')
  await page.getByLabel('密碼',{exact:true}).fill('fixture-password')
  await page.getByRole('button',{name:'登入系統'}).click()

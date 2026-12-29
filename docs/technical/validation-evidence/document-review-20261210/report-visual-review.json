@@ -1,0 +1,749 @@
+{
+  "reviewed_at_utc": "2026-12-10T04:05:34.022487+00:00",
+  "document": "docs/technical/delivery/AI虛擬助理技術案例分析系統_雛形驗證報告書.docx",
+  "document_sha256": "cd7f21854a28713c915a2e09e6281249ace739b2401c8a6279bdd34ef39f6f66",
+  "review_method": "Every complete page image opened through view_image, then TOC entries checked against rendered PDF page text. No Word launch, DOCX edit or application tests.",
+  "status": "passed",
+  "page_count": 25,
+  "full_page_images_viewed": 25,
+  "page_numbering": {
+    "unnumbered_front_matter_physical_pages": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "body_physical_pages": [
+      5,
+      25
+    ],
+    "printed_body_pages": [
+      1,
+      21
+    ],
+    "mapping": "printed = physical - 4"
+  },
+  "toc": {
+    "entries": 39,
+    "all_match": true,
+    "entries_checked": [
+      {
+        "number": "1",
+        "title": "驗證目的與交付範圍",
+        "logical_page": 1,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "驗證目的與交付範圍",
+          "physical_page": 5,
+          "logical_page": 1
+        },
+        "matches": true
+      },
+      {
+        "number": "1.1",
+        "title": "目的與範圍依據",
+        "logical_page": 1,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "目的與範圍依據",
+          "physical_page": 5,
+          "logical_page": 1
+        },
+        "matches": true
+      },
+      {
+        "number": "1.2",
+        "title": "結果標記",
+        "logical_page": 1,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "結果標記",
+          "physical_page": 5,
+          "logical_page": 1
+        },
+        "matches": true
+      },
+      {
+        "number": "2",
+        "title": "測試環境與方法",
+        "logical_page": 2,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "測試環境與方法",
+          "physical_page": 6,
+          "logical_page": 2
+        },
+        "matches": true
+      },
+      {
+        "number": "2.1",
+        "title": "環境與資料",
+        "logical_page": 2,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "環境與資料",
+          "physical_page": 6,
+          "logical_page": 2
+        },
+        "matches": true
+      },
+      {
+        "number": "2.2",
+        "title": "方法與判讀界線",
+        "logical_page": 2,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "方法與判讀界線",
+          "physical_page": 6,
+          "logical_page": 2
+        },
+        "matches": true
+      },
+      {
+        "number": "3",
+        "title": "系統功能測試結果",
+        "logical_page": 3,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "系統功能測試結果",
+          "physical_page": 7,
+          "logical_page": 3
+        },
+        "matches": true
+      },
+      {
+        "number": "3.1",
+        "title": "本次執行摘要",
+        "logical_page": 3,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "本次執行摘要",
+          "physical_page": 7,
+          "logical_page": 3
+        },
+        "matches": true
+      },
+      {
+        "number": "3.2",
+        "title": "帳號、角色與課程",
+        "logical_page": 3,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "帳號、角色與課程",
+          "physical_page": 7,
+          "logical_page": 3
+        },
+        "matches": true
+      },
+      {
+        "number": "3.3",
+        "title": "作答、交件與評閱",
+        "logical_page": 3,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "作答、交件與評閱",
+          "physical_page": 7,
+          "logical_page": 3
+        },
+        "matches": true
+      },
+      {
+        "number": "3.4",
+        "title": "評量、成績與匯出",
+        "logical_page": 3,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "評量、成績與匯出",
+          "physical_page": 7,
+          "logical_page": 3
+        },
+        "matches": true
+      },
+      {
+        "number": "4",
+        "title": "PostgreSQL 資料驗證",
+        "logical_page": 4,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "PostgreSQL 資料驗證",
+          "physical_page": 8,
+          "logical_page": 4
+        },
+        "matches": true
+      },
+      {
+        "number": "4.1",
+        "title": "隔離執行與結果",
+        "logical_page": 4,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "隔離執行與結果",
+          "physical_page": 8,
+          "logical_page": 4
+        },
+        "matches": true
+      },
+      {
+        "number": "4.2",
+        "title": "本次未涵蓋事項",
+        "logical_page": 4,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "本次未涵蓋事項",
+          "physical_page": 8,
+          "logical_page": 4
+        },
+        "matches": true
+      },
+      {
+        "number": "5",
+        "title": "AI 教學回饋驗證",
+        "logical_page": 5,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "AI 教學回饋驗證",
+          "physical_page": 9,
+          "logical_page": 5
+        },
+        "matches": true
+      },
+      {
+        "number": "5.1",
+        "title": "教學目的與合成輸入",
+        "logical_page": 5,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "教學目的與合成輸入",
+          "physical_page": 9,
+          "logical_page": 5
+        },
+        "matches": true
+      },
+      {
+        "number": "5.2",
+        "title": "真實模型執行結果",
+        "logical_page": 6,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "真實模型執行結果",
+          "physical_page": 10,
+          "logical_page": 6
+        },
+        "matches": true
+      },
+      {
+        "number": "5.3",
+        "title": "模型呼叫重測",
+        "logical_page": 7,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "模型呼叫重測",
+          "physical_page": 11,
+          "logical_page": 7
+        },
+        "matches": true
+      },
+      {
+        "number": "5.4",
+        "title": "實際回饋與內容判讀",
+        "logical_page": 8,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "實際回饋與內容判讀",
+          "physical_page": 12,
+          "logical_page": 8
+        },
+        "matches": true
+      },
+      {
+        "number": "6",
+        "title": "類別計數與教學統計",
+        "logical_page": 9,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "類別計數與教學統計",
+          "physical_page": 13,
+          "logical_page": 9
+        },
+        "matches": true
+      },
+      {
+        "number": "6.1",
+        "title": "計數規則",
+        "logical_page": 9,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "計數規則",
+          "physical_page": 13,
+          "logical_page": 9
+        },
+        "matches": true
+      },
+      {
+        "number": "6.2",
+        "title": "本次真實模型分類統計",
+        "logical_page": 9,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "本次真實模型分類統計",
+          "physical_page": 13,
+          "logical_page": 9
+        },
+        "matches": true
+      },
+      {
+        "number": "6.3",
+        "title": "教師使用方式",
+        "logical_page": 10,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "教師使用方式",
+          "physical_page": 14,
+          "logical_page": 10
+        },
+        "matches": true
+      },
+      {
+        "number": "7",
+        "title": "操作畫面驗證",
+        "logical_page": 11,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "操作畫面驗證",
+          "physical_page": 15,
+          "logical_page": 11
+        },
+        "matches": true
+      },
+      {
+        "number": "7.1",
+        "title": "分類清單、移入高亮與編輯",
+        "logical_page": 11,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "分類清單、移入高亮與編輯",
+          "physical_page": 15,
+          "logical_page": 11
+        },
+        "matches": true
+      },
+      {
+        "number": "7.2",
+        "title": "教師編輯與教學統計",
+        "logical_page": 13,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "教師編輯與教學統計",
+          "physical_page": 17,
+          "logical_page": 13
+        },
+        "matches": true
+      },
+      {
+        "number": "8",
+        "title": "需求與驗證對照",
+        "logical_page": 15,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "需求與驗證對照",
+          "physical_page": 19,
+          "logical_page": 15
+        },
+        "matches": true
+      },
+      {
+        "number": "8.1",
+        "title": "帳號與權限",
+        "logical_page": 15,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "帳號與權限",
+          "physical_page": 19,
+          "logical_page": 15
+        },
+        "matches": true
+      },
+      {
+        "number": "8.2",
+        "title": "課程與教材",
+        "logical_page": 15,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "課程與教材",
+          "physical_page": 19,
+          "logical_page": 15
+        },
+        "matches": true
+      },
+      {
+        "number": "8.3",
+        "title": "AI 案例分析",
+        "logical_page": 16,
+        "toc_physical_page": 3,
+        "observed": {
+          "title": "AI 案例分析",
+          "physical_page": 20,
+          "logical_page": 16
+        },
+        "matches": true
+      },
+      {
+        "number": "8.4",
+        "title": "交件、評閱及歷程",
+        "logical_page": 17,
+        "toc_physical_page": 4,
+        "observed": {
+          "title": "交件、評閱及歷程",
+          "physical_page": 21,
+          "logical_page": 17
+        },
+        "matches": true
+      },
+      {
+        "number": "8.5",
+        "title": "評量與成績",
+        "logical_page": 18,
+        "toc_physical_page": 4,
+        "observed": {
+          "title": "評量與成績",
+          "physical_page": 22,
+          "logical_page": 18
+        },
+        "matches": true
+      },
+      {
+        "number": "8.6",
+        "title": "技術與維運",
+        "logical_page": 18,
+        "toc_physical_page": 4,
+        "observed": {
+          "title": "技術與維運",
+          "physical_page": 22,
+          "logical_page": 18
+        },
+        "matches": true
+      },
+      {
+        "number": "9",
+        "title": "問題處理與完成條件",
+        "logical_page": 20,
+        "toc_physical_page": 4,
+        "observed": {
+          "title": "問題處理與完成條件",
+          "physical_page": 24,
+          "logical_page": 20
+        },
+        "matches": true
+      },
+      {
+        "number": "9.1",
+        "title": "本次發現與處理狀態",
+        "logical_page": 20,
+        "toc_physical_page": 4,
+        "observed": {
+          "title": "本次發現與處理狀態",
+          "physical_page": 24,
+          "logical_page": 20
+        },
+        "matches": true
+      },
+      {
+        "number": "9.2",
+        "title": "完成交付前應滿足的條件",
+        "logical_page": 20,
+        "toc_physical_page": 4,
+        "observed": {
+          "title": "完成交付前應滿足的條件",
+          "physical_page": 24,
+          "logical_page": 20
+        },
+        "matches": true
+      },
+      {
+        "number": "10",
+        "title": "結論與證據索引",
+        "logical_page": 21,
+        "toc_physical_page": 4,
+        "observed": {
+          "title": "結論與證據索引",
+          "physical_page": 25,
+          "logical_page": 21
+        },
+        "matches": true
+      },
+      {
+        "number": "10.1",
+        "title": "本次結論",
+        "logical_page": 21,
+        "toc_physical_page": 4,
+        "observed": {
+          "title": "本次結論",
+          "physical_page": 25,
+          "logical_page": 21
+        },
+        "matches": true
+      },
+      {
+        "number": "10.2",
+        "title": "證據索引",
+        "logical_page": 21,
+        "toc_physical_page": 4,
+        "observed": {
+          "title": "證據索引",
+          "physical_page": 25,
+          "logical_page": 21
+        },
+        "matches": true
+      }
+    ]
+  },
+  "checks": {
+    "no_unintended_blank_pages": true,
+    "no_clipped_or_overlapping_text": true,
+    "no_missing_glyphs_or_font_substitutions_observed": true,
+    "headers_and_page_numbers_consistent": true,
+    "no_isolated_headings": true,
+    "continuation_tables_repeat_headers": true,
+    "table_rows_not_cut_between_pages": true,
+    "figures_and_captions_together": true,
+    "document_version_labels_absent_in_visible_pages": true,
+    "failed_model_results_and_acceptance_limits_preserved": true
+  },
+  "pages": [
+    {
+      "physical_page": 1,
+      "printed_body_page": null,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-01.png",
+      "sha256": "78c602d9835425af2dfa8dea6b2c5a3bd1bacde687d91b664dd07e5fbe3a7a15",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "封面名稱與編製日期完整，無文件版本標記。"
+    },
+    {
+      "physical_page": 2,
+      "printed_body_page": null,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-02.png",
+      "sha256": "7b2cdf96dc33a1117937d0385623e8385c1c2267af6a13ae96876a338e52663d",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "摘要與配套文件表完整，無版本記錄殘留或額外空白頁。"
+    },
+    {
+      "physical_page": 3,
+      "printed_body_page": null,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-03.png",
+      "sha256": "db4ca24bb7c738f51fcfd0e18015520ab83333d32d16dce96238b50f572b74ae",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "目錄第一頁完整，各項目與引導線清晰。"
+    },
+    {
+      "physical_page": 4,
+      "printed_body_page": null,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-04.png",
+      "sha256": "ea6ea3c2838703ad43c8291eeb701048acedc9f3ddce205d37feb345643dbfde",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "目錄第二頁延續完整，非空白頁。"
+    },
+    {
+      "physical_page": 5,
+      "printed_body_page": 1,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-05.png",
+      "sha256": "0038bd679075c4080440a3dcd833b52169146b9d541288e9abd7e92c20777c5d",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "正文頁碼1；範圍與結果標記兩表完整。"
+    },
+    {
+      "physical_page": 6,
+      "printed_body_page": 2,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-06.png",
+      "sha256": "f57060ea5792fea7562fe2abd5de0681d45245cc8078cc06aff8403cd2a3a642",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "方法表與HTTP界線註記完整，未碰觸頁尾。"
+    },
+    {
+      "physical_page": 7,
+      "printed_body_page": 3,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-07.png",
+      "sha256": "2aa24f670be78ab4332cd36fccd4d184fac52768f2085c4cd6891cdbaf50cda1",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "816/180與HTTP18等摘要表完整；3.2–3.4標題皆有正文。"
+    },
+    {
+      "physical_page": 8,
+      "printed_body_page": 4,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-08.png",
+      "sha256": "4babcf2e2222189f3da41219039051717f5fc21f8b570ff47f303018b21c9e1c",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "PostgreSQL表與未涵蓋條件完整。"
+    },
+    {
+      "physical_page": 9,
+      "printed_body_page": 5,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-09.png",
+      "sha256": "466ad96bd426782df8d75264fff017de557a9affbc9443375c12e6a221f70222",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "四則合成輸入及目的完整，無孤立標題。"
+    },
+    {
+      "physical_page": 10,
+      "printed_body_page": 6,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-10.png",
+      "sha256": "2d8b11205f641a7b4e1b019e98a02604bf98b1c244dbde97d5501336180f5def",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "初輪16列結果完整同頁，9通過/7未通過說明清楚。"
+    },
+    {
+      "physical_page": 11,
+      "printed_body_page": 7,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-11.png",
+      "sha256": "26c7256c9f85b1064939cb5dd748a9af5e9b101eda4d90f1163a2f5dff4fb946",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "整輪8列與單例診斷1列清楚區分；180秒逾時仍可讀。"
+    },
+    {
+      "physical_page": 12,
+      "printed_body_page": 8,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-12.png",
+      "sha256": "757135ec640c62b45377b69f466e6730182740df2c70352db3b9d74f088b49a1",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "四組模型摘錄與觀察完整；未簽核、未結案結論保留。"
+    },
+    {
+      "physical_page": 13,
+      "printed_body_page": 9,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-13.png",
+      "sha256": "ab511e9def7f6bcacf0ed634940a39bf45eb1619bafc1036f01bbff68fcca61b",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "分類規則與9列初輪類別表完整，無裁切。"
+    },
+    {
+      "physical_page": 14,
+      "printed_body_page": 10,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-14.png",
+      "sha256": "96316fb5dcdc688aec384dc89bd2662848194277a6f1604d3a1d46f9a9a9d20e",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "6.2表後說明及6.3正文完整；章節末留白正常。"
+    },
+    {
+      "physical_page": 15,
+      "printed_body_page": 11,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-15.png",
+      "sha256": "5aa11cb65830130370e4b41a01ed28573e3f5cab085da861981132ca399f40f0",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "圖7-1完整A–D分類與圖說同頁，未裁切。"
+    },
+    {
+      "physical_page": 16,
+      "printed_body_page": 12,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-16.png",
+      "sha256": "683a590b19a1f20ef9e154e79a06704ee005e511575f2de48a6d646088d2500d",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "圖7-2原文、B5移入提示與圖說完整同頁。"
+    },
+    {
+      "physical_page": 17,
+      "printed_body_page": 13,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-17.png",
+      "sha256": "86cac8883fa2223a00654283390a0c7608389b150bc8bb20aeb3528ca44012b1",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "圖7-3分類編輯欄位與圖說完整同頁。"
+    },
+    {
+      "physical_page": 18,
+      "printed_body_page": 14,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-18.png",
+      "sha256": "ba13aeb53bc5a78b56a30e9c4c934aac14a2225890f2b7bb1abf1d2030972a09",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "圖7-4統計畫面與圖說、權限/版本說明完整。"
+    },
+    {
+      "physical_page": 19,
+      "printed_body_page": 15,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-19.png",
+      "sha256": "75c9e67dca694686737a5d9a2a8691d7f246470d9a98443e91df27ccd732ec3a",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "AUTH表完整；8.2標題與表頭及首列同頁。"
+    },
+    {
+      "physical_page": 20,
+      "printed_body_page": 16,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-20.png",
+      "sha256": "b0b70bf57714ad7260a5ee886c9e1138e90c1b91b7cd8b95e8657933c7a15047",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "COURSE續表重複表頭；AI表開始，列內容未跨頁截斷。"
+    },
+    {
+      "physical_page": 21,
+      "printed_body_page": 17,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-21.png",
+      "sha256": "cb9e11704cd2d9e7a2fe04d5e2940429c38076521d0b439f62f219f1c685e1af",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "AI續表重複表頭；CASE八列完整。"
+    },
+    {
+      "physical_page": 22,
+      "printed_body_page": 18,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-22.png",
+      "sha256": "0be14dd63e88dfa240df877adf5312c9536a800899369fad52a7980b2f97416a",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "ASSESS九列完整；OPS表開始，標題未孤立。"
+    },
+    {
+      "physical_page": 23,
+      "printed_body_page": 19,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-23.png",
+      "sha256": "4c771388c337cf82bde2b1542eacbcf7ed51d8ba7acceaf21c09e4dc401c72e3",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "OPS續表重複表頭，OPS04–08內容完整。"
+    },
+    {
+      "physical_page": 24,
+      "printed_body_page": 20,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-24.png",
+      "sha256": "599bbe97d57c56ffd98cfda2335ce905e6d0d7af48e8d7edb1ca4ef6409590ff",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "第9.1與9.2表完整，未結案與完成條件清楚；底段未碰頁碼。"
+    },
+    {
+      "physical_page": 25,
+      "printed_body_page": 21,
+      "image": ".codex-build/standalone-delivery-20261210/report/render-v1/page-25.png",
+      "sha256": "a461509e4118fbb501d09716f9dfbdf946a53ba9fb096decf96b8ffc87275817",
+      "full_page_viewed_with_view_image": true,
+      "status": "passed",
+      "notes": "結論與E01–E06證據表完整，正文頁碼21；無文件版本字樣。"
+    }
+  ],
+  "findings": [],
+  "notes": [
+    "第4頁是目錄續頁；第14、23頁的章節末留白正常，非空白頁。",
+    "操作畫面沿既有圖像，完整呈現；密集介面文字可於電子文件放大閱覽。",
+    "本紀錄僅證明本次圖像與目錄視檢，未將版面通過轉為功能或教學品質驗收。"
+  ],
+  "rendered_docx_sha256_before_metadata_cleanup": "cd7f21854a28713c915a2e09e6281249ace739b2401c8a6279bdd34ef39f6f66",
+  "delivered_docx_sha256": "eb2478aa494dbc4eff647fde3a074c655cb042c2aa9ce5551fc56dac0404e87d",
+  "nonvisual_metadata_cleanup_after_render": true,
+  "document_xml_unchanged_during_metadata_cleanup": true
+}

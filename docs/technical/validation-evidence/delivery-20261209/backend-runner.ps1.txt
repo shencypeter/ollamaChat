@@ -1,0 +1,100 @@
+$ErrorActionPreference = 'Stop'
+$repo = 'D:\AI_TeachingAssistant'
+Set-Location -LiteralPath $repo
+$reviewRoot = Join-Path $repo '.codex-build/delivery-review-20261209/backend'
+$resultsDir = Join-Path $reviewRoot 'results'
+$privateSettings = $null
+$privateBuilder = $null
+$schema = 'group_test_' + [Guid]::NewGuid().ToString('N')
+if ($schema -notmatch '^group_test_[a-f0-9]{32}$') { throw 'Invalid isolated schema name.' }
+$state = [ordered]@{startedAtUtc=[DateTime]::UtcNow.ToString('o'); finishedAtUtc=$null; databaseServerVersion=$null; schema=$schema; schemaCreated=$false; schemaDropped=$false; migrationCount=0; testRunnerExitCode=$null; errorType=$null; credentialSource='existing private configuration; omitted'; exportArtifacts=@()}
+Add-Type -Path 'C:\Program Files\dotnet\shared\Microsoft.AspNetCore.App\8.0.33\Microsoft.Extensions.Logging.Abstractions.dll'
+Add-Type -Path (Join-Path $reviewRoot 'build/Npgsql.dll')
+try {
+    $privateSettings = Get-Content -LiteralPath (Join-Path $repo 'appsettings.Local.json') -Raw | ConvertFrom-Json
+    $privateBuilder = [Npgsql.NpgsqlConnectionStringBuilder]::new($privateSettings.ConnectionStrings.Portal)
+    $privateBuilder.Timeout = 10
+    $privateBuilder.CommandTimeout = 90
+    $privateBuilder.ApplicationName = 'delivery-review-isolated-20261209'
+    $privateBuilder.SearchPath = $schema
+    $privateBuilder.Pooling = $false
+    $connection = [Npgsql.NpgsqlConnection]::new($privateBuilder.ConnectionString)
+    try {
+        $connection.Open()
+        $command = $connection.CreateCommand()
+        $command.CommandText = "SELECT current_setting('server_version'), EXISTS(SELECT 1 FROM pg_extension WHERE extname='pgcrypto')"
+        $reader = $command.ExecuteReader()
+        if (-not $reader.Read() -or -not $reader.GetBoolean(1)) { throw 'Existing pgcrypto required; no shared extension changes allowed.' }
+        $state.databaseServerVersion = $reader.GetString(0)
+        $reader.Dispose()
+        $command.CommandText = 'CREATE SCHEMA "' + $schema + '"'
+        [void]$command.ExecuteNonQuery(); $state.schemaCreated=$true
+        $command.CommandText = 'SELECT current_schema()'
+        if ($command.ExecuteScalar() -ne $schema) { throw 'Schema isolation failed.' }
+        $command.Dispose()
+    } finally { $connection.Dispose() }
+    $setupConnection = [Npgsql.NpgsqlConnection]::new($privateBuilder.ConnectionString)
+    try {
+        $setupConnection.Open()
+        $setupTransaction=$setupConnection.BeginTransaction()
+        try {
+            $setupCommand=$setupConnection.CreateCommand()
+            $setupCommand.Transaction=$setupTransaction
+            $setupCommand.CommandText='CREATE TABLE portal_schema_migrations (version text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())'
+            [void]$setupCommand.ExecuteNonQuery()
+            foreach ($sqlFile in (Get-ChildItem -LiteralPath (Join-Path $repo 'Database') -Filter '*.sql' | Sort-Object Name)) {
+                $sql=[System.IO.File]::ReadAllText($sqlFile.FullName)
+                if ($sql -match '(?im)\bpublic\.|\b(?:CREATE|DROP|ALTER)\s+(?:DATABASE|ROLE|SCHEMA)\b|\bSET\s+search_path') { throw 'Non-isolated SQL rejected.' }
+                $setupCommand.CommandText=$sql
+                [void]$setupCommand.ExecuteNonQuery()
+                $setupCommand.CommandText='INSERT INTO portal_schema_migrations(version,checksum) VALUES($1,$2)'
+                $checksum=[Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData([System.Text.Encoding]::UTF8.GetBytes($sql.Replace("`r`n","`n"))))
+                [void]$setupCommand.Parameters.AddWithValue($sqlFile.Name)
+                [void]$setupCommand.Parameters.AddWithValue($checksum)
+                [void]$setupCommand.ExecuteNonQuery()
+                $setupCommand.Parameters.Clear()
+            }
+            $setupCommand.Dispose()
+            $setupTransaction.Commit()
+        } finally { $setupTransaction.Dispose() }
+    } finally { $setupConnection.Dispose() }
+    $state.migrationCount = @(Get-ChildItem -LiteralPath (Join-Path $repo 'Database') -Filter '*.sql').Count
+    Write-Output ('Prepared isolated PostgreSQL ' + $state.databaseServerVersion + ' schema with ' + $state.migrationCount + ' migrations.')
+    $env:FORMATIVE_TEST_CONNECTION = $privateBuilder.ConnectionString
+    $env:CASE_LEARNING_EXCEL_ARTIFACT = '1'
+    $env:GRADEBOOK_EXCEL_ARTIFACT = '1'
+    $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+    $env:VSTEST_CONNECTION_TIMEOUT = '60'
+    & dotnet vstest (Join-Path $reviewRoot 'build/AiTeachingAssistant.Tests.dll') ('--ResultsDirectory:' + $resultsDir) '--logger:trx;LogFileName=backend-full.trx' '--logger:console;verbosity=normal' *> (Join-Path $reviewRoot 'test-console.log')
+    $state.testRunnerExitCode = $LASTEXITCODE
+    foreach ($filename in @('learning-export-synthetic.xlsx','gradebook-export-synthetic.xlsx')) {
+        $artifact = Get-Item -LiteralPath (Join-Path $repo ('.codex-build/' + $filename)) -ErrorAction SilentlyContinue
+        if ($null -ne $artifact -and $artifact.LastWriteTimeUtc -ge [DateTime]::Parse($state.startedAtUtc).ToUniversalTime()) {
+            $destination = Join-Path $reviewRoot ('exports/' + $filename)
+            Copy-Item -LiteralPath $artifact.FullName -Destination $destination
+            $state.exportArtifacts += [ordered]@{path=('.codex-build/delivery-review-20261209/backend/exports/' + $filename); bytes=$artifact.Length; generatedAtUtc=$artifact.LastWriteTimeUtc.ToString('o'); sha256=(Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLowerInvariant(); fixture='synthetic writer fixture, not production data or model output'}
+        }
+    }
+} catch { $state.errorType=$_.Exception.GetBaseException().GetType().FullName; if ($_.Exception.GetBaseException() -is [System.IO.FileNotFoundException]) { $state['missingAssembly']=$_.Exception.GetBaseException().FileName }; Write-Output ('Runner error type: ' + $state.errorType) }
+finally {
+    Remove-Item Env:FORMATIVE_TEST_CONNECTION,Env:CASE_LEARNING_EXCEL_ARTIFACT,Env:GRADEBOOK_EXCEL_ARTIFACT -ErrorAction SilentlyContinue
+    if ($state.schemaCreated -and $null -ne $privateBuilder) {
+        $cleanupConnection = [Npgsql.NpgsqlConnection]::new($privateBuilder.ConnectionString)
+        try {
+            $cleanupConnection.Open()
+            $cleanupCommand=$cleanupConnection.CreateCommand()
+            if ($schema -notmatch '^group_test_[a-f0-9]{32}$') { throw 'Cleanup schema guard failed.' }
+            $cleanupCommand.CommandText='DROP SCHEMA "' + $schema + '" CASCADE'
+            [void]$cleanupCommand.ExecuteNonQuery()
+            $cleanupCommand.CommandText='SELECT COUNT(*) FROM pg_namespace WHERE nspname=$1'
+            [void]$cleanupCommand.Parameters.AddWithValue($schema)
+            $state.schemaDropped=($cleanupCommand.ExecuteScalar() -eq 0)
+            $cleanupCommand.Dispose()
+        } finally { $cleanupConnection.Dispose() }
+    }
+    $state.finishedAtUtc=[DateTime]::UtcNow.ToString('o')
+    $state | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $reviewRoot 'run-state.json') -Encoding utf8
+    $privateBuilder=$null; $privateSettings=$null
+}
+$state | ConvertTo-Json -Depth 6
+if ($null -ne $state.errorType -or $state.testRunnerExitCode -ne 0 -or -not $state.schemaDropped) { exit 1 }

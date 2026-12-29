@@ -1,0 +1,3561 @@
+{
+  "date": "2026-12-09",
+  "source_sha256": "8e4c34a552fc4b151040834f2da501fa4e3ddbf46877b3f091821f745ce00694",
+  "files": 89,
+  "total": 710,
+  "passed": 710,
+  "failed": 0,
+  "pending": 0,
+  "results": [
+    {
+      "file": "/ClientApp/src/api.download.test.js",
+      "name": "reads UTF-8 attachment names safely without changing ordinary blob downloads",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/api.download.test.js",
+      "name": "keeps JSON authorization errors for failed downloads",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/api.test.js",
+      "name": "same-origin API client gets an antiforgery token before writes and sends credentials",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/api.test.js",
+      "name": "same-origin API client reports forbidden operations without treating them as success",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/api.test.js",
+      "name": "same-origin API client handles a successful empty response",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/AiReplyWaiting.test.js",
+      "name": "keeps an interrupted reply in the card, stops progress and can restart cleanly",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/AiReplyWaiting.test.js",
+      "name": "finishes inside the carousel with a result action, stops timers and can start another request",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/AiReplyWaiting.test.js",
+      "name": "types and rotates request requirements with a disclosure, and supports pause, next and cleanup",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/AiReplyWaiting.test.js",
+      "name": "respects reduced motion by revealing the whole hint without autoplay, and responds to preference changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/AiReplyWaiting.test.js",
+      "name": "resets on new requirements and never interprets hint text as HTML",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/AnswerRevisionDiff.test.js",
+      "name": "answer revision comparison disables comparison until two revisions exist",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/AnswerRevisionDiff.test.js",
+      "name": "answer revision comparison allows any two nonadjacent revisions and reversing direction",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/AnswerRevisionDiff.test.js",
+      "name": "answer revision comparison shows unchanged, HTML safely, missing whitespace and bounded fallback",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/AnswerRevisionDiff.test.js",
+      "name": "answer revision comparison supports Escape, focus return and backdrop close without closing on panel clicks",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/AssessmentResult.test.js",
+      "name": "structured assessment feedback renders findings as text, never executable model HTML",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/AssessmentResult.test.js",
+      "name": "structured assessment feedback marks absent case facts as provisional",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/AssessmentResult.test.js",
+      "name": "structured assessment feedback labels comparison versions independently",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/AssignmentEditor.test.js",
+      "name": "AssignmentEditor question ordering uses accessible icon buttons and preserves move ordering",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/AssignmentReviewWorkspace.test.js",
+      "name": "lists submitted students before unsubmitted students and opens a real submission",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/AssignmentReviewWorkspace.test.js",
+      "name": "renders an unsubmitted student as a read-only blank paper without grading controls",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "uses the selected round classification coverage and completion state for teacher without new analysis",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "uses the selected round classification coverage and completion state for student without new analysis",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "keeps one student selection across packages and phase drafts including missing students",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "honors an explicitly disabled Raw capability while retaining stage trials and model choices",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "preserves an exact historical package target when inspecting drafts in another phase",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "labels legacy deep links correctly and switches exclusively to formal while retaining the student",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "labels legacy deep links correctly and switches exclusively to drafts while retaining the student",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "opens explicit engineering in Raw without roster reads and tags root requests",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "keeps student feedback and annotations while hiding supplementary system alignment",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "shows the supplied common question above every student stage composer without changing drafts",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "offers ordinary teachers AI chat in the right-side trial workspace without granting engineering inspection",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "keeps saved reply performance and model details visible to ordinary teacher in psychosocial without request access",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "keeps saved reply performance and model details visible to ordinary teacher in raw without request access",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "keeps saved reply performance and model details visible to ordinary ta in psychosocial without request access",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "keeps saved reply performance and model details visible to ordinary ta in raw without request access",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "exposes safe failed-reply metrics only to the course teacher (teacher)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "exposes safe failed-reply metrics only to the course teacher (student)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "lets the server retry the saved profile when configured profiles share a model tag",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "starts a new comparison with the retained draft after selecting another profile with the same model tag",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "orders overview, phase tabs, current guide, all definitions and compose field for teacher",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "orders overview, phase tabs, current guide, all definitions and compose field for student",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "switches the composer for writing guides while other phase settings preserve the active answer",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "keeps the current draft and guide closed when departure for another stage writing guide is cancelled",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "waits for the target stage and shows its composer before opening a writing guide from feedback view",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "keeps the writing guide closed and shows the stage error when the target history cannot load",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "leaves the current stage trash view to show its composer when opening that stage writing guide",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "hides editable settings menus from student",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "hides editable settings menus from ta",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "hides editable settings menus from restricted teacher",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.paladin.test.js",
+      "name": "edits the displayed stage writing guide and refreshes its question without touching the draft",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "retains independent unsent stage drafts while collecting four analyzed revisions in the student package tab",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "opens exact whole-package teacher history and has no stage review write controls",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "protects all immutable package source revisions from deletion alongside legacy sources",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "makes raw Enter sending opt in and preserves multiline, IME and modifier input",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps Enter sending out of formal writing and resets it for a newly opened page",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps a copied revision number when older pages append or a model filter hides its parent",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "does not skip a gap when a mutation returns five newer attempts from another tab",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "looks up an older completed result directly after a filter and newer concurrent attempts",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "refreshes a failed outgoing model outside the history filter and resubmits through retry",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "fetches only five pairs initially and appends more only on clicks without changing selection or draft",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps loaded rows on next-page failure and retries the same cursor",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "deduplicates clicks and ignores a late page after changing the server-side model filter",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps a paged model filter when the selected attempt is trashed",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "preserves the model filter when restoring its last trash item through a direct lookup",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "restores the previous model and page cursor when fetching a new filter fails",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "flattens all legacy conversations into single feedback pairs and filters by saved model (teacher)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "flattens all legacy conversations into single feedback pairs and filters by saved model (student)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "copies a closed conversation attempt with its existing ancestry and keeps history filtering independent from send model",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "reveals a new model result hidden by the history filter and preserves its global number on completion navigation",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "shows no unrelated feedback when a selected model has only trashed attempts",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "shows phase writing guidance for the actual teaching role without changing draft or requests (teacher)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "shows phase writing guidance for the actual teaching role without changing draft or requests (ta)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "shows phase writing guidance for the actual teaching role without changing draft or requests (student)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "lists all course category definitions after the current phase guidance without changing drafts or requests (teacher)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "lists all course category definitions after the current phase guidance without changing drafts or requests (student)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "places writing and feedback above their phase tabs and keeps Raw as an isolated top-level workspace",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "separates writing and feedback tabs while preserving drafts and existing formal state",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "starts an empty stage in writing and supports an empty feedback view without losing a draft",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "starts actual students in phase A and hides the staff testing chat even with permissive flags",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "numbers attempts by recorded date across sessions while retaining immutable formal submission sources",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "shows course rules maintenance only to an explicitly authorized course teacher (teacher)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "shows course rules maintenance only to an explicitly authorized course teacher (ta)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "shows course rules maintenance only to an explicitly authorized course teacher (student)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "confirms the targeted card X without selecting it or losing the current draft",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "protects submitted and returned source cards and waits for formal metadata before offering removal",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "filters trash from normal rounds and comparisons while keeping original numbering and revision ancestry",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "confirms trash of an owned round and restores the complete pair without changing formal statistics (staff=false)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "confirms trash of an owned round and restores the complete pair without changing formal statistics (staff=true)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "retains draft text but clears a trashed revision source and ambiguous request identity",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "manages owned closed sessions without jumping to the active session",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "clears moved-round result links and request snapshots without retaining stale diagnostics after restore",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "preserves the selected round and draft on management failure and excludes trashed failures from retries",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "disables trash on pending rounds and while a trash operation is running, and ignores stale completion after a stage change",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps trash management unavailable for disabled while allowing read-only trash browsing",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps trash management unavailable for preview while allowing read-only trash browsing",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "uses side diagnostic icons with model tooltips and hides the assistant model footer",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "guards model choices by current course role and student POV (teacher)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "guards model choices by current course role and student POV (ta)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "guards model choices by current course role and student POV (student)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "guards model choices by current course role and student POV (preview)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "guards model choices by current course role and student POV (disabled)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps formal history and draft on model changes, resets ambiguous request identity and displays stored round models",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "retries a saved failure with its original model and submits a new comparison under the selected model",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "chooses Raw models per message while retaining the same session, draft and earlier replies",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "labels Raw replies with the actual session response model when messages omit their own model metadata",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "ignores model selection while inference is pending and clears it on role or POV changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "uses keyboard-focusable hierarchical tabs and preserves Raw departure confirmation",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps safe teacher diagnostics independent from request-inspection permission (true)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps safe teacher diagnostics independent from request-inspection permission (false)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "places model setup errors below the raw compose field instead of the page header",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps a failed history refresh below writing after a model failure without losing the draft",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps output failures and same-attempt retry in the composer card instead of the page header",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "shows a reply placeholder while raw inference is pending and clears it on success or failure",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "shows a reply placeholder while premorbid inference is pending and clears it on success or failure",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "links to the completed round from the editor and respects reduced motion (false)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "links to the completed round from the editor and respects reduced motion (true)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "binds each live stage capture to its exact request reply and preserves prior captures across full-history sends",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "captures successful retry only for the retried persisted user",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps Raw captures by session and reply position and clears them on expiry, clear and pagehide",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "disables inspection for students even if a payload is accidentally returned and never exposes it in teacher review",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "drops captures synchronously on account or student-experience changes and ignores late responses",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "locks model changes while leaving Raw and waits for cleanup before selecting a phase",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "finishes loading when returning to Raw on a read-only course",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps the paired original and model feedback without an extra phase-check panel",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "offers teacher-only student draft reading alongside the existing formal snapshots",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps legacy formal snapshots readable across phases without review writes or private draft reads",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps three raw turns on the server session, clears it, and never restores on remount",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "confirms raw departure, fetches persisted stage history and keeps modes separate",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "recovers failed persisted user messages and retries their ID without resending the draft",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "preserves request identity after an ambiguous send failure and escapes untrusted content",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "supports authorized staff records and labels teaching practice as excluded from formal statistics",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "does not let a late raw response append to a stage after switching modes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "retains raw context on 413 and offers a fresh session after expiry",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "explains a stage input limit without suggesting that clearing database history increases context",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "fetches saved stages again after remount and retains closed history in the unified list",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "reminds before browser unload and preserves the raw conversation if clearing fails",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "starts a new stage conversation when only closed history exists",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "honors read-only preview and restricted TA review capabilities",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "lets teaching staff preview every student writing phase without editing or sending",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "creates independent drafts without a restart while keeping old attempts available",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "reclaims raw capacity on pagehide across more than three reloads using keepalive deletion",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "clears raw messages and draft immediately on pagehide and allocates new context on BFcache restore",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "refetches persisted stage history on BFcache restoration without creating raw sessions",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "retries a persisted failed message with original padded content through the composer without duplicate user messages",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "requires explicit account-wide confirmation to recover from raw allocation capacity after unload cleanup fails",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "retains the annotation display choice when selecting another response round without storing it",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "selects one feedback pair without changing the draft and labels all revisions with one number",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "copies an old answer verbatim and submits a new immutable revision with its parent",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "preserves revision parent and request identity on ambiguous failure and clears both when switching stage",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "opens metrics for the selected response including unavailable old metrics and closes on mode switch",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "compares all student inputs in the selected stage while excluding AI responses and other stages",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "retries a failed revision without creating another revision and preserves its padded content",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "filters formal snapshots by selected learner and keeps private round comparisons out of teacher review",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "displays ephemeral raw performance and removes it with the raw conversation",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "copies the exact selected response beside annotation modes without submitting and focuses the editor",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "confirms replacing a draft and preserves its revision parent when revising again is canceled",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "guards phase-tab departure while model filtering and history selection preserve the draft",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "protects formal drafts on teacher review, browser unload and router navigation",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "anchors annotations to the paired assistant and submitted version while leaving drafts and Raw untouched",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "clears snapshot annotation inspection when selecting another formal version",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "opens teaching on student participation before personal AI practice and uses primary tabs instead of the student button",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps primary teacher participation tabs out of the student and student-preview workspace",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps TA participation access independent from statistics permission (true)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps TA participation access independent from statistics permission (false)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "deep links student history to exactly the saved formal version without loading or submitting personal AI drafts",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "keeps old phase correction links as exact read-only history without automatic AI calls",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseAnalysisChat.test.js",
+      "name": "deep links teacher review to a learner and older formal version while invalid or wrong-role targets fail closed",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseClassificationCoverageBadge.test.js",
+      "name": "distinguishes no feedback from analyzed zero even when legacy annotations are present",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseClassificationCoverageBadge.test.js",
+      "name": "renders analyzed zero over zero for the default empty catalog",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseClassificationCoverageBadge.test.js",
+      "name": "reacts to selected stage, answer version and supplied classification snapshot",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseClassificationRules.test.js",
+      "name": "prefills the displayed default description and saves professor changes as actual course rule text",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseClassificationRules.test.js",
+      "name": "preserves existing professor wording and does not invent defaults for renamed or custom categories",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseClassificationRules.test.js",
+      "name": "uses one header close icon, keeps modal focus and restores the opener",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseDashboardPanels.test.js",
+      "name": "renders returned student action, scopes term, pages by five, and removes it on refresh while preserving failure honesty",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseDashboardPanels.test.js",
+      "name": "displays teacher identity, resubmission and English action labels, and ignores old-role responses",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseDashboardPanels.test.js",
+      "name": "loads all authorized historical terms only when opened and preserves exact historical targets across pagination",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseDashboardPanels.test.js",
+      "name": "shows one whole-package task with its exact package link in both languages",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseDashboardPanels.test.js",
+      "name": "marks historical single-stage events as read-only and preserves their stage label",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseDashboardPanels.test.js",
+      "name": "emits global first task URL even when viewing another page",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "shows identical saved classification coverage in every package phase and version for teacher",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "shows identical saved classification coverage in every package phase and version for student",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "switches official phase snapshots without multiplying whole-package review actions or losing the comment",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "reviews one complete package with a class roster including students with no submission",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "returns the whole package once with a required reason and records comments without accepting returned work",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "never falls back from an unavailable or wrong-student exact package target",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "keeps historical packages and archived review read only",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "drops snapshots on identity and page lifecycle changes and ignores late responses",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "distinguishes first submission, resubmission, return, completion and missing without changing server states",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "shows teacher terminology from each official snapshot and clears its tooltip when switching phases",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "omits only the current return event already shown above and preserves distinct review history",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "previews the server-resolved latest ABCD without editable version selectors and submits only freshness ids",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "upserts a private teacher draft and publishes current textarea only with a decision",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "blocks a missing or unsuccessful latest attempt and preserves request identity after a transport failure",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "refreshes preview after revising A only and preserves older official snapshots",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "keeps conflicting teacher draft edits visible and does not expose draft controls to students",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "retains a loaded or unsaved comment when the parent adopts the already selected student and confirms reload discard",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalPackages.test.js",
+      "name": "prefills an unpublished legacy comment as an editable draft without adding a history item",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "makes legacy single-stage snapshots explicitly read only without any phase writes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "keeps legacy formal classification coverage on the selected immutable version for teacher",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "keeps legacy formal classification coverage on the selected immutable version for student",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "hides student submission reminders in personal teaching practice (teacher)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "hides student submission reminders in personal teaching practice (ta)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "does not enable formal submission when the existing version envelope failed to load",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "confirms an immutable selected analysis with its assignment and keeps retry identity after ambiguous failure",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "submits only the selected completed snapshot while preserving separate unsent edits",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "sends the selected version directly without linking an assignment or including unsent text",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "clears an unavailable assignment after refresh so a rejected link cannot trap subsequent submissions",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "keeps practice and unavailable membership out of formal writes ({\"course\":{\"id\":\"c\",\"courseRole\":\"teacher\"}})",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "keeps practice and unavailable membership out of formal writes ({\"course\":{\"id\":\"c\",\"courseRole\":\"ta\"}})",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "keeps practice and unavailable membership out of formal writes ({\"config\":{\"canChat\":true,\"canSubmitFormal\":false}})",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "keeps practice and unavailable membership out of formal writes ({\"config\":{\"canChat\":true,\"isPractice\":true}})",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "keeps practice and unavailable membership out of formal writes ({\"config\":{\"canChat\":false}})",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "makes student experience read only even if a permissive config arrives",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "uses the latest returned version as the explicit predecessor and retains older immutable snapshots",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "returns only the current formal version with a required reason and keeps teacher annotations on the snapshot catalog",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "accepts a submitted version without requiring a return reason and shows the persisted review to the student",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "saves teacher comments without returning or accepting the version and preserves retry identity",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "filters formal snapshots by stage and student while keeping older submitted versions unreturnable",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "compares only the selected learner formal snapshots without adding other learners or private draft rounds",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "defaults course review to the most recently submitted snapshot across students",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "lets grading-authorized TA return formal work independently of statistics permission",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "keeps archived formal work readable while hiding return writes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "does not fetch course formal work in practice or restricted grading ({\"course\":{\"id\":\"c\",\"courseRole\":\"teacher\"},\"review\":false})",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "does not fetch course formal work in practice or restricted grading ({\"course\":{\"id\":\"c\",\"courseRole\":\"ta\"},\"review\":true,\"config\":{\"canReview\":true,\"canReviewFormal\":false}})",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "drops private snapshots and ignores late responses after account or experience changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "shows the complete class roster with per-stage status and never falls back to another learner when missing",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "keeps missing learners visible with grading-only TA access and filters the roster independently of snapshots",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "opens an explicitly linked historical snapshot in read-only student history and rejects unavailable targets",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseFormalSubmissions.test.js",
+      "name": "clears linked snapshots on pagehide and reauthorizes before restoring from browser history",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "exports all pages using the last applied class filters rather than unsent form edits",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "exports the individual full ABCD history with an exact student and assignment scope",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "clears displayed learner metadata when export loses scope ({ __name: 'CaseLearningStatistics', props: { course: { type: [Function Object], required: true }, assignmentId: [Function String], enabled: [Function Boolean] }, setup: [Function setup], render: [Function _sfc_render], __scopeId: 'data-v-2133e594', __file: 'D:/AI_TeachingAssistant/ClientApp/src/components/CaseLearningStatistics.vue' }, 403)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "clears displayed learner metadata when export loses scope ({ __name: 'CaseLearningStatistics', props: { course: { type: [Function Object], required: true }, assignmentId: [Function String], enabled: [Function Boolean] }, setup: [Function setup], render: [Function _sfc_render], __scopeId: 'data-v-2133e594', __file: 'D:/AI_TeachingAssistant/ClientApp/src/components/CaseLearningStatistics.vue' }, 404)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "clears displayed learner metadata when export loses scope ({ __name: 'CaseLearningHistory', props: { course: { type: [Function Object], required: true }, assignmentId: [Function String], studentId: [Function String], stage: { type: [Function String], default: 'premorbid' }, initialMessageId: [Function String], initialTrashed: [Function Boolean], enabled: [Function Boolean], classifications: { type: [Function Array], default: [Function default] } }, setup: [Function setup], render: [Function _sfc_render], __scopeId: 'data-v-6c286476', __file: 'D:/AI_TeachingAssistant/ClientApp/src/components/CaseLearningHistory.vue' }, 403)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "clears displayed learner metadata when export loses scope ({ __name: 'CaseLearningHistory', props: { course: { type: [Function Object], required: true }, assignmentId: [Function String], studentId: [Function String], stage: { type: [Function String], default: 'premorbid' }, initialMessageId: [Function String], initialTrashed: [Function Boolean], enabled: [Function Boolean], classifications: { type: [Function Array], default: [Function default] } }, setup: [Function setup], render: [Function _sfc_render], __scopeId: 'data-v-6c286476', __file: 'D:/AI_TeachingAssistant/ClientApp/src/components/CaseLearningHistory.vue' }, 404)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "renders isolated class counts and explicit overlap without student-body or model requests, and pages server results",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "switches the whole roster group before pagination, keeps search and resets the status and page",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "discards the prior group response and resets grouping when assignment changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "explains package-only formal counts without exposing the retired single-phase entry",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "clears statistics on scope or permission changes and rejects late responses",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "forgets learner data on pagehide and reauthorizes BFcache restoration",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "forgets learner data on pagehide and reauthorizes BFcache restoration",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "does not fetch class or individual data for student even with enabled payload",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "does not fetch class or individual data for ta even with enabled payload",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "shows immutable formal events, model metadata and zero vs unfinished; fetches only clicked Diff pair",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "replaces the formal event list with timeline details and preserves every scoped submission link",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "renders zero-denominator coverage as inapplicable and discards a late comparison after permission revocation",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "changes history stages locally while retaining the header and discarding a slower prior stage",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "clears retained history data if a stage request loses access (401)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "clears retained history data if a stage request loses access (403)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "clears retained history data if a stage request loses access (404)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "closes a deep-linked original version when switching stage without requesting it in the wrong stage",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "seeks an exact deleted version and never substitutes latest when the target is missing",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "opens statistics directly without roster or body loads and keeps scope in every request",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearning.test.js",
+      "name": "protects unsent answers when changing assignment and rejects malformed scope before loading data",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningExportButton.test.js",
+      "name": "downloads once with the server filename and revokes the URL on disposal",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningExportButton.test.js",
+      "name": "shows a server error and allows retry",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningExportButton.test.js",
+      "name": "discards a late workbook after scope changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningExportButton.test.js",
+      "name": "discards a late workbook after disabled changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningExportButton.test.js",
+      "name": "discards a late workbook after account changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningExportButton.test.js",
+      "name": "discards a late workbook after practice changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningExportButton.test.js",
+      "name": "discards a late workbook after pagehide changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningExportButton.test.js",
+      "name": "rejects an invalid successful response without downloading it",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "shows exact-version identified counts and same-stage previous-version arrows even at identical timestamps",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "keeps unfinished values unknown and never skips a failed, missing or pending previous version",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "compares raw identified counts from each saved definition and retains deleted attempts",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "does not guess coverage when exact metadata is incomplete, duplicated or invalid",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "renders every exact attempt in its own Bot control with its actual time",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "preserves repeated timestamps and selected identity across rebucketing and resize",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "shares date columns and moves the previous date left to reserve room for a busy day",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "uses one measured scroll viewport for all rows and never merges 60 exact attempts",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "keeps same-day formal blocks in one row with independent detail links and renames the row",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "retains API order for 60 simultaneous formal events without stacking or merging",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "groups by the local calendar date including year and zero-pads MM/DD",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "keeps incomplete aggregate timestamps as an honest range instead of inventing attempts",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "keeps incomplete aggregate timestamps as an honest range instead of inventing attempts",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "keeps incomplete aggregate timestamps as an honest range instead of inventing attempts",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "uses known singleton and two-attempt endpoints when exact arrays are unavailable",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "keeps zero stage totals and excludes returns from the formal submission total",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "preserves selected formal details and date columns across cloned stage responses",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "supports formal-only data, rejects invalid events and measures the shared viewport",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "shows empty data without invented date groups",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "shows empty data without invented date groups",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "includes formal dates outside the attempt range in the overall bounds",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "retains actual send-icon version subscripts and escapes comments",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseLearningTimeline.test.js",
+      "name": "clears removed selection and disconnects the observer",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "loads both effective full prompts for the trial model and applies edits with the loaded version",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "resets just the chosen model and phase and displays the returned defaults",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "preserves edits after a conflict and warns before model changes, closing or reloading",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "cancels and ignores an older model load while a different model loads",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "clears pending prompts and ignores a late save after account changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "clears pending prompts and ignores a late save after student view changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "clears pending prompts and ignores a late save after course changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "clears pending prompts and ignores a late save after phase changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "clears pending prompts and ignores a late save after teacher role changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "clears pending prompts and ignores a late save after page lifecycle changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "does not expose the editor to a teaching assistant",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "does not expose the editor to a student",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "does not expose the editor to a disabled editor",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "does not expose the editor to Raw",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "does not expose the editor to an unconfigured model",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "bounds each prompt and rejects whitespace, control characters and unmatched surrogates",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseModelPrompts.test.js",
+      "name": "keeps keyboard focus in the modal, warns on departure and restores opener focus",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseNoClassificationsNotice.test.js",
+      "name": "explains completed feedback without classifications as informational success",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseNoClassificationsNotice.test.js",
+      "name": "does not show the success notice for Raw conversation",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseNoClassificationsNotice.test.js",
+      "name": "does not show the success notice for a pending response",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseNoClassificationsNotice.test.js",
+      "name": "does not show the success notice for a failed request",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseNoClassificationsNotice.test.js",
+      "name": "does not show the success notice for a student answer",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseNoClassificationsNotice.test.js",
+      "name": "does not show the success notice for empty feedback",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseNoClassificationsNotice.test.js",
+      "name": "does not show the success notice for missing annotations",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseNoClassificationsNotice.test.js",
+      "name": "does not show the success notice for invalid annotations",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseNoClassificationsNotice.test.js",
+      "name": "does not show the success notice for recognized classifications",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseNoClassificationsNotice.test.js",
+      "name": "does not show the success notice for no feedback yet",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseSettingsMenu.test.js",
+      "name": "case settings menu navigates enabled menu items and returns focus on Escape",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseSettingsMenu.test.js",
+      "name": "case settings menu closes outside and on hidden or disabled state, emitting only explicit enabled selections",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseSettingsMenu.test.js",
+      "name": "case settings menu renders labels as text and keeps popup within the viewport",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseStudentDraftHistory.test.js",
+      "name": "reads only the selected course student stage and appends five pairs only on click",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseStudentDraftHistory.test.js",
+      "name": "clears learner content and ignores an obsolete result when the student or role changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseStudentDraftHistory.test.js",
+      "name": "does not request student history for a TA or student preview",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseStudentDraftHistory.test.js",
+      "name": "drops cached learner content on pagehide and reauthorizes a restored page",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseStudentDraftHistory.test.js",
+      "name": "offers collapsed all-phase terminology from the saved draft rules without a phase-check panel",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseStudentDraftHistory.test.js",
+      "name": "keeps classification coverage tied to each draft reply snapshot and distinguishes zero from unfinished analysis",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseTeachingRules.test.js",
+      "name": "loads two independent current-phase guidance fields and saves through the shared version",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseTeachingRules.test.js",
+      "name": "retains edits on version conflict until explicitly reloaded and closes when phase changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseTeachingRules.test.js",
+      "name": "clears authority and ignores late saves after account or course changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseTeachingRules.test.js",
+      "name": "does not offer guidance editing to ta",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseTeachingRules.test.js",
+      "name": "does not offer guidance editing to student",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseTeachingRules.test.js",
+      "name": "bounds teacher guidance while allowing multiline text and preserves both inputs after a failed save",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseTeachingRules.test.js",
+      "name": "places a close icon in the header, keeps focus inside the modal and restores the opener",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseWritingGuideEditor.test.js",
+      "name": "prefills original text, preserves edits after conflict and reloads only after discard confirmation",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseWritingGuideEditor.test.js",
+      "name": "loads saved course wording, bounds topics and discards late responses after account changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseWritingGuideEditor.test.js",
+      "name": "cannot open editor for student",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseWritingGuideEditor.test.js",
+      "name": "cannot open editor for ta",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseWritingGuideEditor.test.js",
+      "name": "renders saved directions as plain text and preserves fixed phase titles",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CaseWritingGuideEditor.test.js",
+      "name": "puts a close icon in the header and preserves focus cycling and return",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "shows actual generate prompt safely and discloses combined repair calls",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog shows measured speed 0 with a rounded maximum 200 and headroom",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog shows measured speed 128.41 with a rounded maximum 200 and headroom",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog shows measured speed 160 with a rounded maximum 200 and headroom",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog shows measured speed 180 with a rounded maximum 250 and headroom",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog shows measured speed 200 with a rounded maximum 250 and headroom",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog shows measured speed 210 with a rounded maximum 300 and headroom",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog shows measured speed 250 with a rounded maximum 350 and headroom",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog shows measured speed 320 with a rounded maximum 400 and headroom",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog keeps the expanded comparison scale across slower replies and dialog instances",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog does not show an unmeasured speed as a zero-filled gauge (null)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog does not show an unmeasured speed as a zero-filled gauge ({})",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog does not show an unmeasured speed as a zero-filled gauge ({\"tokensPerSecond\":null})",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog does not show an unmeasured speed as a zero-filled gauge ({\"tokensPerSecond\":-1})",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog does not show an unmeasured speed as a zero-filled gauge ({\"tokensPerSecond\":0,\"availableFields\":[]})",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog opens directly on the request tab when requested by course staff",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog shows only authorized captured requests as escaped readable messages and complete copyable JSON",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog labels multiple outgoing bodies as a payload array without copying capture metadata",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog explains missing historical capture and cycles keyboard focus through request controls",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog uses actual values, preserves zero and converts duration units",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog explicitly marks historical missing metrics without fabricating zero",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog respects measured fields while preserving measured zero and legacy metrics",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog closes with Escape, backdrop or close button and returns focus",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ChatPerformanceDialog.test.js",
+      "name": "chat performance dialog uses the native modal API when available and handles native cancel",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseAnnouncements.test.js",
+      "name": "persists a teacher announcement and retains the editor when saving fails",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseAnnouncements.test.js",
+      "name": "renders permitted announcements as plain text and no student management controls",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseProgressSummary.test.js",
+      "name": "shows only the current course student progress including a real zero",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseProgressSummary.test.js",
+      "name": "does not request statistics for restricted TAs or personal data for preview",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseProgressSummary.test.js",
+      "name": "loads teacher statistics even when the account is capable of student preview",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseQuestions.test.js",
+      "name": "opens a dashboard-linked thread only from the authorized course result",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseQuestions.test.js",
+      "name": "does not request a thread outside the returned course threads",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseShowcases.test.js",
+      "name": "renders only the public copy for students with no source or authoring requests",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseShowcases.test.js",
+      "name": "lets TAs prepare drafts but does not offer final publication",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseTools.test.js",
+      "name": "renders compact resources by unit with metadata and a legacy section without tags",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseTools.test.js",
+      "name": "offers static view records even when the material has no timed learning type",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseTools.test.js",
+      "name": "requires a unit for new resources and guides teachers when no unit exists",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseTools.test.js",
+      "name": "lets authorized staff move a material to another unit",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseTools.test.js",
+      "name": "edits membership and clears or replaces a leader without dissolving the group",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseTools.test.js",
+      "name": "keeps dissolution confirmation and reloads the available roster after success",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseTools.test.js",
+      "name": "does not offer group writes to a restricted assistant or an archived course",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseTools.test.js",
+      "name": "keeps a failed edit available and clears its error after a successful retry",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseTools.test.js",
+      "name": "always labels the safe original filename separately from the document title and type",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseUnits.test.js",
+      "name": "renders ordered unit summary cards with canonical workspace links",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseUnits.test.js",
+      "name": "keeps the student curriculum read only",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/CourseUnits.test.js",
+      "name": "keeps the unit form and entered text when saving fails",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ExamManager.test.js",
+      "name": "opens the authorized online agenda selection and keeps the existing student attempt flow",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ExamManager.test.js",
+      "name": "does not look up a foreign online exam id or consume the paper exam query",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ExamManager.test.js",
+      "name": "opens a second authorized exam on a same-component route change and ignores later foreign ids",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/FilePreview.test.js",
+      "name": "automatically loads an image thumbnail and releases its private blob on unmount",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/FilePreview.test.js",
+      "name": "loads PDF on demand and provides a download fallback message",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/FilePreview.test.js",
+      "name": "reports authorization failures and ignores a response after the target changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/FormativeFeedback.test.js",
+      "name": "private formative feedback requires saving unsaved content and never evaluates different saved text silently",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/FormativeFeedback.test.js",
+      "name": "private formative feedback labels feedback as private, nonofficial and fallible; shows revision binding and stale state",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/FormativeFeedback.test.js",
+      "name": "private formative feedback marks feedback stale after a saved revision change",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/FormativeFeedback.test.js",
+      "name": "private formative feedback sends only revision identity and handles loading and timeout without clearing saved draft",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/FormativeFeedback.test.js",
+      "name": "private formative feedback displays persisted failures and never renders staff inspection or raw response fields",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/FormativeFeedback.test.js",
+      "name": "private formative feedback does not enable AI for unconfigured or ineligible questions",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/FormativeFeedback.test.js",
+      "name": "student submission actions removes draft and submission actions in student preview",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/FormativeFeedback.test.js",
+      "name": "student submission actions offers save and submit without assignment AI actions or AI confirmation",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/FormativeFeedback.test.js",
+      "name": "student submission actions warns for stale feedback while never requiring a successful AI grade",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "routes paper exam publication to the whole-class workspace while preserving single-student draft saves",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "preserves a paper exam schedule when its title is edited in the general gradebook",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "removes course weights and linked-item editors while keeping manual maximum scores editable",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "links ordinary online assignments to an assignment route rather than the quiz-only route",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "defaults staff to assessment rows and student columns, with all original management progressively disclosed",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "maps each assessment score to the correct student column with zero, missing grades and publication status",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "paginates vertical detail rows and resets the page when filters change",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "shows students one grade table with actual units, zero and unreleased status, without staff controls",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "hides writes for restricted TAs and archived courses, and avoids all grade APIs in preview",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "keeps grade viewing available if curriculum fails without inventing a unit",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "preserves versioned zero scoring, other unsaved drafts and full-course final math while filtering",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "exports ordered filtered IDs from all detail pages without saving score drafts and uses the server filename",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "sends an explicit empty selection and retains read-only TA/archive export access",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "reports failed or non-XLSX downloads and permits a valid retry",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "discards a pending grade workbook after filter changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "discards a pending grade workbook after course changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "discards a pending grade workbook after account changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "discards a pending grade workbook after practice changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "discards a pending grade workbook after unmount changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "discards a pending grade workbook after pagehide changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "clears loaded grades when export authorization fails with 401",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "clears loaded grades when export authorization fails with 403",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "clears loaded grades when export authorization fails with 404",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/GradebookPanel.test.js",
+      "name": "ignores an old course load after changing course while the first load is pending",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/LearningModelDetails.test.js",
+      "name": "keeps metadata out of the list until hovered and associates the tooltip with its trigger",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/LearningModelDetails.test.js",
+      "name": "supports focus and tap, escapes without reopening, and closes when focus moves away",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/LearningModelDetails.test.js",
+      "name": "allows hovering the tooltip itself and dismisses on pointer exit or an outside tap",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/LearningModelDetails.test.js",
+      "name": "shows missing values without guessing and removes stale metadata after an analysis change",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/LearningModelDetails.test.js",
+      "name": "keeps long metadata in a viewport-bounded tooltip and recomputes its position on scroll",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/LearningRequirementsEditor.test.js",
+      "name": "offers only videos for new gates and preserves an existing static gate without seconds editing",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/OfflineExamGrades.test.js",
+      "name": "opens an authorized agenda exam and ignores foreign exam ids without making another lookup",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/OfflineExamGrades.test.js",
+      "name": "lists only paper midterm/final grade items and saves the full roster with blank distinct from zero",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/OfflineExamGrades.test.js",
+      "name": "publishes one whole exam with versioned roster after all saved scores exist",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/OfflineExamGrades.test.js",
+      "name": "preserves unsaved grades on conflict and blocks publication until drafts are saved",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/OfflineExamGrades.test.js",
+      "name": "creates paper exam settings through existing grade items with optional exam time",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/OfflineExamGrades.test.js",
+      "name": "students see only their published marks and no teacher controls",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/OfflineExamGrades.test.js",
+      "name": "restricted TAs and archived courses are read only, preview sends no grade request",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/OllamaRequestViewer.test.js",
+      "name": "read-only Ollama request viewer explains how to obtain the actual request without offering prompt edits",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/OllamaRequestViewer.test.js",
+      "name": "read-only Ollama request viewer shows assembled prompts, context and parameters safely as text",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAlignmentNotice.test.js",
+      "name": "describes hidden marks accurately in none mode while retaining the phase check",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAlignmentNotice.test.js",
+      "name": "does not claim underlines are already visible before categories have been selected",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAlignmentNotice.test.js",
+      "name": "adds an explicitly application-authored check when old AI praise has only foreign-stage classifications",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAlignmentNotice.test.js",
+      "name": "does not infer missing current-stage content from a partially annotated answer",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAlignmentNotice.test.js",
+      "name": "allows legitimate cross-stage context and preserves stronger model misplaced status separately",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAlignmentNotice.test.js",
+      "name": "does not infer alignment from invalid spans, absent annotations or unknown stages and resets for another original",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "keeps version coverage next to its stage heading in plain and classification modes without counting selected or inferred parent codes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "keeps ABCD tools inside the badge tab and closes category tooltips when returning to plain text",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "keeps original strictly plain and switches category selections into labeled badge mode",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "badges all mentioned phase letters and keeps the current stage independent of category browsing",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "uses the first mentioned phase when the current stage is absent and supports keyboard switching/reset",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "previews a phrase with a short hint and opens its detailed legend only on click",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "keeps a clicked legend pinned while another badge previews only its phrase and preserves selected filters on outside dismissal",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "resizes a merged legend to the viewport while retaining the same evidence cards and immutable source",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "shows one C5 legend card for repeated identical explanations while retaining every original quote",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "keeps different explanations and recognition statuses in separate legend cards",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "groups only identical complete code sets and deduplicates quote occurrences without merging repeated text at different ranges",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "dismisses a nonmodal legend when focus moves to outside-dialog without consuming its Escape key",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "dismisses a nonmodal legend when focus moves to display-tab without consuming its Escape key",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "keeps an opened legend inside viewport bounds when its source scrolls above the viewport",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "starts with no underlines or invisible annotation interaction and selects multiple independent category filters",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "toggles mentioned ABCD and parent codes together while allowing child deselection",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "previews only a hovered or focused badge run and restores persistent filters on leave or blur",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "clears a pointer-clicked badge preview on mouseleave while keeping its legend and selected filters",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "merges consecutive identical badges at the end of each run and keeps intervening classifications and evidence separate",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "keeps overlapping Unicode evidence immutable while stacking only independently selected phase strokes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "shows a decorative badge example and clears selected underlines when choosing plain",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "underlines only selected code matches in badge mode without boxes, preserving mixed-code badges and toggle reset",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "uses keyboard accessible display tabs linked to the same original answer panel",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "places distinct fact badges inside one paragraph separated by \",\" without changing the source",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "places distinct fact badges inside one paragraph separated by \"，\" without changing the source",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "places distinct fact badges inside one paragraph separated by \"、\" without changing the source",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "places distinct fact badges inside one paragraph separated by \";\" without changing the source",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "places distinct fact badges inside one paragraph separated by \"；\" without changing the source",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "places distinct fact badges inside one paragraph separated by \":\" without changing the source",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "places distinct fact badges inside one paragraph separated by \"：\" without changing the source",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "places distinct fact badges inside one paragraph separated by \".\" without changing the source",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "places distinct fact badges inside one paragraph separated by \"。\" without changing the source",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "places distinct fact badges inside one paragraph separated by \"!\" without changing the source",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "places distinct fact badges inside one paragraph separated by \"！\" without changing the source",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "places distinct fact badges inside one paragraph separated by \"?\" without changing the source",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "places distinct fact badges inside one paragraph separated by \"？\" without changing the source",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "places distinct fact badges inside one paragraph separated by \"\\n\" without changing the source",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "switches to inline code references with safe original text and keyboard/touch inspection, then restores underlines",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "separates adjacent codes of the same phase without changing the text or breaking identical-code continuity",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "renders the original read-only answer with short hover hints and a safe detailed legend on keyboard activation",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "supports tap toggle, outside dismissal, legend emphasis and resets on answer version change",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "does not invent underlines or show an empty legend for legacy or invalid annotations",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "shows only mentioned category actions without missing-category lists across stages and revisions",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "defines mentioned buttons on hover or keyboard focus without selecting them",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "keeps definition hints through focus scrolling, allows their own scrolling, and isolates annotation hints",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "keeps a focused definition readable when the pointer leaves its scroll area",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "moves keyboard inspection to the next segment after a pinned legend and opens only its clicked details",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "keeps keyboard tooltip visible during browser focus scrolling",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PhaseAnnotatedAnswer.test.js",
+      "name": "underlines every classified phase without recoloring the original while preserving current-stage and mixed-code caveats",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PortalActivity.test.js",
+      "name": "applies the selected academic scope to both inbox and agenda and reloads on change",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PortalActivity.test.js",
+      "name": "shows course and author context in the inbox and formal exams on the agenda",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PortalActivity.test.js",
+      "name": "retains the agenda while reporting inbox failure and supports retry",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PortalActivity.test.js",
+      "name": "defaults server messages and local agenda to five items and resets the server page on resize",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PortalActivity.test.js",
+      "name": "renders formal case events with version, learner, reviewer and return reason in the existing feed",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PortalPanel.test.js",
+      "name": "starts expanded with native keyboard control and keeps the count and form state when folded",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PortalPanel.test.js",
+      "name": "isolates preferences by account and perspective and opens a folded section for an anchor",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PortalPanel.test.js",
+      "name": "works when browser storage is unavailable and does not persist an anonymous preference",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PortalPanel.test.js",
+      "name": "defaults to five items and paginates all local records with selectable size",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PortalPanel.test.js",
+      "name": "requests server pages and resets to page one when the size changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PracticeRecords.test.js",
+      "name": "reads practice results without allowing grading in student mode",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/PracticeRecords.test.js",
+      "name": "saves independent practice grades with original grading identity",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/QuestionAnswer.test.js",
+      "name": "question answers preserves the essay textarea",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/QuestionAnswer.test.js",
+      "name": "question answers single choice replaces the previous answer",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/QuestionAnswer.test.js",
+      "name": "question answers multiple choice adds and removes selected options",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/QuizAnswerReview.test.js",
+      "name": "shows which selected answer was wrong and which correct answer was missed",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/QuizAnswerReview.test.js",
+      "name": "does not reveal correctness when key visibility is disabled",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/QuizAnswerReview.test.js",
+      "name": "shows unanswered choices and renders essay text safely",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/QuizAnswerReview.test.js",
+      "name": "presents per-question score and explicitly marked student choices",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/QuizAnswerReview.test.js",
+      "name": "withholds hidden scores and displays zero essay grades correctly",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ReplyDiagnostics.test.js",
+      "name": "shows only performance to students and describes its saved model on keyboard focus",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ReplyDiagnostics.test.js",
+      "name": "keeps request access conditional and clears a visible request tooltip after permissions change",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ReplyDiagnostics.test.js",
+      "name": "does not guess a model for older responses without model metadata",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ReplyDiagnostics.test.js",
+      "name": "keeps an expanded tooltip clear of its icon after a short viewport grows",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ReportEvaluation.test.js",
+      "name": "computes consensus independently of incomplete reviews",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ReportEvaluation.test.js",
+      "name": "computes consensus independently of incomplete reviews",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ReportEvaluation.test.js",
+      "name": "computes consensus independently of incomplete reviews",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ReportEvaluation.test.js",
+      "name": "retries failed feedback loading without presenting an empty completion summary",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ReportEvaluation.test.js",
+      "name": "loads the newly selected submission and saves only the current student feedback",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ReportModeFields.test.js",
+      "name": "keeps grading policy separate from optional feedback and preserves the combined consensus mode",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ReportModeFields.test.js",
+      "name": "distinguishes loading, failure and a genuinely empty group list",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ResourceInteractions.test.js",
+      "name": "shows counts and plain text comments while archived/practice interactions are read only",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ResourceInteractions.test.js",
+      "name": "keeps the same request id after an uncertain comment write fails",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ResourceInteractions.test.js",
+      "name": "shows the discussion sidebar, moderator badges and preserves reply drafts on failures",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ResourceLearningStats.test.js",
+      "name": "shows accumulated time only for video resources",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ResourceLearningStats.test.js",
+      "name": "shows the viewed roster, total views and likes without time for static resources",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ResourceTranscript.test.js",
+      "name": "renders student transcripts as text without authoring controls",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ResourceTranscript.test.js",
+      "name": "preserves draft and captured version on conflict, and allows clearing",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ResourceVisual.test.js",
+      "name": "loads an authenticated image thumbnail and falls back to the image icon on failure",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ResourceVisual.test.js",
+      "name": "uses a format icon without fetching a thumbnail for { id: 'pdf', fileName: 'notes.pdf', previewType: 'application/pdf', resourceType: 'file' }",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ResourceVisual.test.js",
+      "name": "uses a format icon without fetching a thumbnail for { id: 'video', fileName: 'YouTube 課程回放', resourceType: 'youtube' }",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/RevisionHistoryList.test.js",
+      "name": "always shows a single flat list of numbered buttons with date subtitles",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/RevisionHistoryList.test.js",
+      "name": "selects a revision without collapsing the list or duplicating its selected summary",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/RevisionHistoryList.test.js",
+      "name": "supports arrow and Home/End navigation with focus and selection on the same button",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/RevisionHistoryList.test.js",
+      "name": "disables all revision actions while busy without hiding their contents",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/RevisionHistoryList.test.js",
+      "name": "has one keyboard entry point and supports empty or missing selections honestly",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/RevisionHistoryList.test.js",
+      "name": "does not mutate or renumber source options and safely renders text",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/RevisionHistoryList.test.js",
+      "name": "shows a separate accessible remove action only for explicitly removable attempts",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/RevisionHistoryList.test.js",
+      "name": "requests removal without selecting a different attempt or changing the current row",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/RevisionHistoryList.test.js",
+      "name": "disables removal while busy and hides it when an attempt becomes protected",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/RevisionHistoryList.test.js",
+      "name": "keeps removal in the selected row Tab order and arrow navigation on selection buttons",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/RevisionHistoryList.test.js",
+      "name": "keeps a pending attempt selectable while its removal is disabled",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ShareResource.test.js",
+      "name": "shares the specific material and falls back to copying that same deep link",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/ShareResource.test.js",
+      "name": "keeps the link selectable when copying is unavailable and treats share cancellation as cancellation",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/StudioFeedback.test.js",
+      "name": "case text feedback annotates only the exact saved answer while keeping unsaved editing separate",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/StudioFeedback.test.js",
+      "name": "case text feedback does not apply annotations to a different answer revision or unfinished feedback",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/StudioFeedback.test.js",
+      "name": "case text feedback hides system stage checks from students while retaining teacher saved-version checks",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/StudioFeedback.test.js",
+      "name": "case text feedback keeps old feedback without annotations compatible and uses the professor feedback labels",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/StudioFeedback.test.js",
+      "name": "case text feedback renders text safely without a grade or executable model HTML",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/StudioFeedback.test.js",
+      "name": "case text feedback offers retry after timeout while explaining saved answers survive",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/StudioFeedback.test.js",
+      "name": "case text feedback keeps teacher feedback read only",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/TeachingPanel.test.js",
+      "name": "confirms the newly edited total instead of releasing an older saved grade",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/TeachingPanel.test.js",
+      "name": "does not write or publish any grade when teacher cancels confirmation",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/UnitAssessmentCreator.test.js",
+      "name": "creates a quiz inside the current unit",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/UnitAssessmentCreator.test.js",
+      "name": "creates a PDF report inside the current unit",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/YouTubeReplay.test.js",
+      "name": "uses the fixed embed origin and reports playback changes and seeks",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/YouTubeReplay.test.js",
+      "name": "shows embed failures instead of pretending playback earns credit",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/YouTubeReplay.test.js",
+      "name": "does not create a player after its view has been disposed",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/components/YouTubeReplay.test.js",
+      "name": "pauses a hidden embed when playback starts and never requests autoplay",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/AiDiagnosticsView.test.js",
+      "name": "requires an explicit own enabled staff course before mounting engineering tools",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/AiDiagnosticsView.test.js",
+      "name": "denies tools without Administrator even when mounted directly (null)",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/AiDiagnosticsView.test.js",
+      "name": "denies tools without Administrator even when mounted directly ({\"id\":\"teacher\",\"role\":\"Member\",\"canTeach\":true})",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/AiDiagnosticsView.test.js",
+      "name": "denies tools without Administrator even when mounted directly ({\"id\":\"student\",\"role\":\"Member\",\"canTeach\":false})",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/AiDiagnosticsView.test.js",
+      "name": "does not bypass course membership when administrator has no own enabled staff courses",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/AiDiagnosticsView.test.js",
+      "name": "rechecks selected course detail before exposing tools ({\"id\":\"own\",\"title\":\"本人授課\",\"code\":\"OWN\",\"termCode\":\"115-1\",\"courseRole\":\"student\",\"caseAnalysisEnabled\":true,\"status\":\"active\"})",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/AiDiagnosticsView.test.js",
+      "name": "rechecks selected course detail before exposing tools ({\"id\":\"own\",\"title\":\"本人授課\",\"code\":\"OWN\",\"termCode\":\"115-1\",\"courseRole\":\"teacher\",\"caseAnalysisEnabled\":false,\"status\":\"active\"})",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/AiDiagnosticsView.test.js",
+      "name": "rechecks selected course detail before exposing tools ({\"id\":\"other\",\"title\":\"本人授課\",\"code\":\"OWN\",\"termCode\":\"115-1\",\"courseRole\":\"teacher\",\"caseAnalysisEnabled\":true,\"status\":\"active\"})",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/AiDiagnosticsView.test.js",
+      "name": "aborts a previous selection and ignores its late response",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/AiDiagnosticsView.test.js",
+      "name": "unmounts existing tools immediately on selection and role changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/AiDiagnosticsView.test.js",
+      "name": "aborts pending list loads and ignores data belonging to a previous identity",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/AiDiagnosticsView.test.js",
+      "name": "clears sensitive tools on pagehide and rechecks course access on pageshow",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/AssessmentsView.test.js",
+      "name": "expands the existing online exam area for an online agenda link",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/AssessmentsView.test.js",
+      "name": "defaults formal exams to the paper gradebook workspace and retains online exams in a closed labeled section",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CourseDetailView.test.js",
+      "name": "remounts exact package navigation when only the package UUID changes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CourseDetailView.test.js",
+      "name": "lets only the owner enable case analysis and reloads the persisted course setting",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CourseDetailView.test.js",
+      "name": "does not expose the owner setting to teaching assistants",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CourseDetailView.test.js",
+      "name": "opens enabled case-analysis courses in the AI tutor by default for teacher",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CourseDetailView.test.js",
+      "name": "opens enabled case-analysis courses in the AI tutor by default for ta",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CourseDetailView.test.js",
+      "name": "opens enabled case-analysis courses in the AI tutor by default for student",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CourseDetailView.test.js",
+      "name": "keeps an explicit home course-content link on the unit list",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CourseDetailView.test.js",
+      "name": "keeps an explicit units course-content link on the unit list",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CourseDetailView.test.js",
+      "name": "keeps courses without the AI tutor on their normal course contents",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CoursesView.test.js",
+      "name": "shows the same professor the courses for their selected portal",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CoursesView.test.js",
+      "name": "shows the same professor the courses for their selected portal",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CoursesView.test.js",
+      "name": "shows owner quick actions and preserves course fields when renaming",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CoursesView.test.js",
+      "name": "publishes drafts and requires a second explicit delete action",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CoursesView.test.js",
+      "name": "identifies teaching courses with YouTube materials without extra course requests",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CoursesView.test.js",
+      "name": "defaults to the configured term, supports historical queries and hides student management badges",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CoursesView.test.js",
+      "name": "shows all accessible years with an explicit explanation when current term is unset",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/CoursesView.test.js",
+      "name": "explains that past courses are filtered when no current-term course exists",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/LearningHistoryView.test.js",
+      "name": "retains legacy static material events without presenting their historical seconds as viewing time",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/LearningHistoryView.test.js",
+      "name": "provides cross-course and cross-term filters at personal level",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/LearningHistoryView.test.js",
+      "name": "keeps the course progress page scoped and hides cross-course controls",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/LearningResourceView.test.js",
+      "name": "runs a local teacher demonstration without session writes, pauses and excludes seeks",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/LearningResourceView.test.js",
+      "name": "runs a local ta demonstration without session writes, pauses and excludes seeks",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/LearningResourceView.test.js",
+      "name": "records formal sessions and keeps preview read-only",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/LearningResourceView.test.js",
+      "name": "pauses the embedded player on visibility loss and waits for the user to resume",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/LearningResourceView.test.js",
+      "name": "records one static material view when the page opens",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/LearningResourceView.test.js",
+      "name": "opens unsupported attachments with a safe original name and an explicit download action",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/LearningResourceView.test.js",
+      "name": "returns a directly opened material to its persisted unit",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/LoginView.test.js",
+      "name": "uses the generic identity and returns to the authorized material after signing in",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/LoginView.test.js",
+      "name": "ignores an external return destination",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/MembersView.test.js",
+      "name": "shows empty student number as read-only text and saves role with original role",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/MembersView.test.js",
+      "name": "reports role conflicts without pretending the role was saved",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/OverviewView.test.js",
+      "name": "shows actionable student tasks, course progress and published grades only",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/OverviewView.test.js",
+      "name": "scopes all student dashboard requests to the configured term and preserves historical selection",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/OverviewView.test.js",
+      "name": "keeps successful sections visible and explains unavailable data",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/OverviewView.test.js",
+      "name": "shows teacher work queues and skips restricted grading/statistics requests",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/OverviewView.test.js",
+      "name": "requests five student tasks by default and supports larger server pages without dropping remaining tasks",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/OverviewView.test.js",
+      "name": "keeps server counters separate and links case metric to the actual review",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/OverviewView.test.js",
+      "name": "shows failed summary as unconfirmed and does not link an empty queue",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/ReportAssignmentView.test.js",
+      "name": "edits PDF maximum scores without displaying or resending a legacy course weight",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/ReportAssignmentView.test.js",
+      "name": "shows every assigned group, keeps missing groups read only and derives member final drafts",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/ReportAssignmentView.test.js",
+      "name": "requires a reason when clearing an existing member override",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/ReportAssignmentView.test.js",
+      "name": "preserves restricted assistant grading visibility",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/ReportAssignmentView.test.js",
+      "name": "requires complete saved drafts before offering whole assignment publication",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/ReportAssignmentView.test.js",
+      "name": "publishes all saved group versions together and preserves collapsed individual adjustments",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/ReportAssignmentView.test.js",
+      "name": "keeps optional adjustments and contribution feedback collapsed for an unadjusted group",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/ReportAssignmentView.test.js",
+      "name": "keeps student results read only and displays only the published score received from the API",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/ReportAssignmentView.test.js",
+      "name": "retries a failed roster load without claiming that no groups submitted",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/UnitWorkspaceView.test.js",
+      "name": "shows a mixed activity path and canonical links",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/UnitWorkspaceView.test.js",
+      "name": "reorders the complete activity list for a teacher",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/UnitWorkspaceView.test.js",
+      "name": "moves an assigned activity to another course unit",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/UnitWorkspaceView.test.js",
+      "name": "keeps a student unit read only",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/UnitWorkspaceView.test.js",
+      "name": "preserves unrestricted assistant activity creation without unit reordering",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/views/UnitWorkspaceView.test.js",
+      "name": "shows a safe return when the unit cannot be loaded",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/academicCalendar.test.js",
+      "name": "keeps an unset current term unset even when newer course records exist",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/academicCalendar.test.js",
+      "name": "supports summer and both partial and exact academic filters without guessing dates",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/answerDiff.test.js",
+      "name": "answer revision differences reconstructs both exact inputs: \"原句。\" → \"原句。\"",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/answerDiff.test.js",
+      "name": "answer revision differences reconstructs both exact inputs: \"\" → \"新答案\"",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/answerDiff.test.js",
+      "name": "answer revision differences reconstructs both exact inputs: \"舊答案\" → \"\"",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/answerDiff.test.js",
+      "name": "answer revision differences reconstructs both exact inputs: \"\" → \"\"",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/answerDiff.test.js",
+      "name": "answer revision differences reconstructs both exact inputs: \"第一行\\n  第二行\\t\" → \"第一行\\n 第二行\\t\\n\"",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/answerDiff.test.js",
+      "name": "answer revision differences reconstructs both exact inputs: \"觀察🙂與👩‍⚕️\" → \"觀察🙃與👩‍⚕️。\"",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/answerDiff.test.js",
+      "name": "answer revision differences reconstructs both exact inputs: \"<script>alert(1)</script>\" → \"<img src=x onerror=alert(1)>\"",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/answerDiff.test.js",
+      "name": "answer revision differences reconstructs both exact inputs: \"abcABC\" → \"ABCabc\"",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/answerDiff.test.js",
+      "name": "answer revision differences reconstructs both exact inputs: \"作答一，補充。\" → \"作答二，補充資料。\"",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/answerDiff.test.js",
+      "name": "answer revision differences identifies exact localized additions and removals",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/answerDiff.test.js",
+      "name": "answer revision differences bounds work for 8,000 differing characters and reports the exact fallback",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/answerDiff.test.js",
+      "name": "answer revision differences retains shared edges when the bounded middle falls back",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/answerDiff.test.js",
+      "name": "answer revision differences reconstructs deterministic mixed edits in either comparison direction",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/assignments.test.js",
+      "name": "assignment dates round trips a UTC deadline through the local datetime input",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/assignments.test.js",
+      "name": "assignment dates keeps optional opening/deadline fields absent",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseAnnotations.test.js",
+      "name": "exact UTF-16 submitted-answer annotations groups identical code sets across punctuation without altering source segments or losing evidence",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseAnnotations.test.js",
+      "name": "exact UTF-16 submitted-answer annotations ends a badge run at unannotated prose or a different complete code set",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseAnnotations.test.js",
+      "name": "exact UTF-16 submitted-answer annotations compares only valid exact-original classifications with the selected stage without judging clinical correctness",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseAnnotations.test.js",
+      "name": "exact UTF-16 submitted-answer annotations keeps Chinese/English, whitespace, special characters and emoji exactly once with overlapping multi-phase codes",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseAnnotations.test.js",
+      "name": "exact UTF-16 submitted-answer annotations uses explicit offsets for repeated phrases and never searches a replacement occurrence",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseAnnotations.test.js",
+      "name": "exact UTF-16 submitted-answer annotations rejects invalid bounds, nonintegers, text mismatch, unsupported codes and split surrogate pairs",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseAnnotations.test.js",
+      "name": "exact UTF-16 submitted-answer annotations handles empty, legacy and malformed data without inventing labels",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseAnnotations.test.js",
+      "name": "exact UTF-16 submitted-answer annotations preserves independent recognition statuses and adjacent annotations",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseAssignmentScope.test.js",
+      "name": "keeps legacy scope separate and rejects invalid assignment context",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseAssignmentScope.test.js",
+      "name": "preserves exact scoped statistics, history and deleted-version targets",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseChatRequestGuide.test.js",
+      "name": "illustrates the selected phase workflow and authorized catalog without using student answers or raw payloads",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseChatRequestGuide.test.js",
+      "name": "keeps Raw Chat descriptions separate from stage prompt tasks",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version counts distinct actual codes across repeated evidence without inferring parent codes or changing input",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version counts only premorbid while validating mixed-phase annotations against the complete catalog",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version counts only illnessCourse while validating mixed-phase annotations against the complete catalog",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version counts only functionalAssessment while validating mixed-phase annotations against the complete catalog",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version counts only psychosocial while validating mixed-phase annotations against the complete catalog",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version respects enabled parent and child in both the numerator and denominator",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version respects legacy enabled flags in both the numerator and denominator",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version respects disabled parent in both the numerator and denominator",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version respects disabled child in both the numerator and denominator",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version respects both disabled in both the numerator and denominator",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version respects missing parent in both the numerator and denominator",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version excludes reserved codes without discarding other known codes in the same annotation",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version keeps enabled codes from an annotation that also contains a disabled family",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version does not count an annotation with unknown code",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version does not count an annotation with wrong text",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version does not count an annotation with wrong repeated-text location",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version does not count an annotation with out-of-bounds offset",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version does not count an annotation with noninteger offset",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version does not count an annotation with split surrogate",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version does not count an annotation with empty evidence id",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version counts recognition independently of clinical status and accepts the original UTF-16 emoji range",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseClassificationCoverage.test.js",
+      "name": "classification coverage of the exact answer version returns explicit zero totals for empty or malformed catalogs and unsupported stages",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseDashboardTarget.test.js",
+      "name": "accepts only bounded known targets and never treats missing or malformed context as a valid deep link",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseDashboardTarget.test.js",
+      "name": "provides bilingual stage, event, status, version and navigation vocabulary",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseDashboardTarget.test.js",
+      "name": "preserves an exact whole-package target and rejects incomplete or ambiguous package context",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseDashboardTarget.test.js",
+      "name": "labels a whole ABCD response without changing historical phase names",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseFeedbackHistory.test.js",
+      "name": "keeps pairing local to the owning session and uses saved reply model before request model",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseFeedbackHistory.test.js",
+      "name": "preserves missing-date legacy order and appends a new undated attempt without renumbering prior attempts",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/caseFeedbackHistory.test.js",
+      "name": "uses server-assigned global numbers when only one history page is loaded",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/courseActivityNavigation.test.js",
+      "name": "course activity navigation builds canonical unit and activity locations",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/courseActivityNavigation.test.js",
+      "name": "course activity navigation returns to the persisted unit or the legacy course area",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/courseNavigation.test.js",
+      "name": "only exposes the course case-analysis section when enabled for that course",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/courseNavigation.test.js",
+      "name": "keeps explicit and protected destinations while defaulting only enabled course entries to the tutor",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/courseResourceList.test.js",
+      "name": "course resource list groups resources by curriculum order and preserves a legacy unclassified section",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/courseResourceList.test.js",
+      "name": "course resource list searches only titles filenames and summaries without legacy tags",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/dashboard.test.js",
+      "name": "limits teacher grading and discussion fanout to the selected academic year and semester",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/dashboard.test.js",
+      "name": "bounds concurrent HTTP requests even when each course fans out into activities",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/dashboard.test.js",
+      "name": "retains successful teacher work when another course fails and excludes archived courses",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/gradebookView.test.js",
+      "name": "gradebook presentation uses actual source IDs and curriculum units without guessing manual-item units",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/gradebookView.test.js",
+      "name": "gradebook presentation keeps zero, omits null and averages normalized scores equally despite unequal legacy weights",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/gradebookView.test.js",
+      "name": "gradebook presentation rounds display midpoint values away from zero, matching the backend decimal policy",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/gradebookView.test.js",
+      "name": "gradebook presentation does not invent submission status and distinguishes unpublished, zero and a changed draft",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/materialFormat.test.js",
+      "name": "shows the original basename and removes invisible controls while preserving Chinese names",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/materialMetadata.test.js",
+      "name": "intersects inclusive teaching dates and keeps undated rows separate",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/materialMetadata.test.js",
+      "name": "sorts dates as calendar strings, places null last, and leaves input intact",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/quizScoringPlan.test.js",
+      "name": "shows a 25/15/20/40 composition and separates automatic from human grading",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/quizScoringPlan.test.js",
+      "name": "distributes remaining cents consistently with the server",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/quizScoringPlan.test.js",
+      "name": "rejects totals and invalid precision instead of presenting an incorrect plan",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/returnPath.test.js",
+      "name": "preserves a concrete material route and its query through login",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/utils/returnPath.test.js",
+      "name": "rejects external, ambiguous, login-loop and API destinations",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/composables/experience.test.js",
+      "name": "retired student preview preserves identity and normal requests disables preview for teaching accounts and clears saved preview preferences",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/composables/experience.test.js",
+      "name": "retired student preview preserves identity and normal requests does not enable practice for actual students or leak the previous user preference",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/composables/experience.test.js",
+      "name": "retired student preview preserves identity and normal requests never adds the retired preview header, even after an old enable request",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/composables/notifications.test.js",
+      "name": "hides zero counts and shows an accessible red badge capped visually at 99+",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/composables/notifications.test.js",
+      "name": "ignores delayed responses from the previous account or view",
+      "status": "passed"
+    },
+    {
+      "file": "/ClientApp/src/composables/notifications.test.js",
+      "name": "acknowledges only the supplied rendered items before refreshing counts",
+      "status": "passed"
+    }
+  ]
+}

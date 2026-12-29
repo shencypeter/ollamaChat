@@ -1,0 +1,198 @@
+{
+  "reviewed_at_utc": "2026-12-09T09:48:42.727119+00:00",
+  "review_type": "final semantic review; no document/generator/product edits",
+  "status": "passed",
+  "checked_artifacts": [
+    {
+      "path": ".codex-build/delivery-review-20261209/report/report-text.txt",
+      "sha256": "11a9e061282b70197f5f054c12b58a8d763f1bd8bd47f83c1909735fb5e0de3f"
+    },
+    {
+      "path": "docs/technical/specifications/AI虛擬助理技術案例分析系統_雛形驗證報告書_V0.6.docx",
+      "sha256": "2d3f07cba06f5c8cbe0501720c3a2cbd57ae8d806c60f66e8b2322b99ccc0327"
+    },
+    {
+      "path": ".codex-build/delivery-review-20261209/llm/model-results-with-coverage.json",
+      "sha256": "efd22a9ec33e1c72dfb30f8d5cfd051f8e0da68a2730dda17840de406bcdc835"
+    },
+    {
+      "path": ".codex-build/delivery-review-20261209/backend/backend-results.json",
+      "sha256": "b37c5a875b95ac51dd3010d2a27ad7bdb9f58328d2be7df09918f0b6de711d36"
+    },
+    {
+      "path": ".codex-build/delivery-review-20261209/backend/auth-http-results.json",
+      "sha256": "91d3e63c202e8de37d4f28e76946b0a4be4695bbb04605a40585ce85b2d2b41d"
+    },
+    {
+      "path": ".codex-build/delivery-review-20261209/spec/requirements-mapping.json",
+      "sha256": "e14dada0efdd88d4ea6350c8b4dbe7b1b7a781d012214b475d0b8d59c896d5e0"
+    },
+    {
+      "path": ".codex-build/delivery-review-20261209/report/browser-summary.json",
+      "sha256": "2a51c5ac19230e0715d5b6f88bfcd34e7573b586dc3f5211f90a07bfb07957df"
+    },
+    {
+      "path": "docs/technical/validation-evidence/delivery-20261209/model-results-with-coverage.json",
+      "sha256": "efd22a9ec33e1c72dfb30f8d5cfd051f8e0da68a2730dda17840de406bcdc835"
+    }
+  ],
+  "checks": [
+    {
+      "id": "MODEL-COUNTS",
+      "passed": true,
+      "detail": "Initial16=9pass/7fail; retest8=7pass/1fail; diagnostic1=1pass; no accuracy inference."
+    },
+    {
+      "id": "MODEL-RAW",
+      "passed": true,
+      "detail": {
+        "all_25_wrapped_results_equal_raw_records": true,
+        "mismatches": []
+      }
+    },
+    {
+      "id": "MODEL-INITIAL-TABLE",
+      "passed": true,
+      "detail": "16 DOCX rows match JSON outcome, identified/total, accepted/rejected counts."
+    },
+    {
+      "id": "MODEL-RETEST-TABLE",
+      "passed": true,
+      "detail": "8 full-retest rows and 1 diagnostic row separately identified; 9 row values match evidence."
+    },
+    {
+      "id": "MODEL-RETEST-NARRATIVE",
+      "passed": true,
+      "detail": "Previous ambiguous Qwen A duplicate resolved in final text/table/build metadata."
+    },
+    {
+      "id": "CATEGORY-DENOMINATORS",
+      "passed": true,
+      "detail": "Current default eligible catalog independently counted A14/B16/C6/D7=43."
+    },
+    {
+      "id": "CATEGORY-RECOMPUTATION",
+      "passed": true,
+      "detail": {
+        "passed_outputs_recomputed": 17,
+        "failed_outputs_not_treated_as_zero": 8,
+        "errors": []
+      }
+    },
+    {
+      "id": "CATEGORY-TABLE",
+      "passed": true,
+      "detail": "All 9 initial-success category rows match exact JSON codes/counts; failures excluded, not zero."
+    },
+    {
+      "id": "EXACT-EXCERPTS",
+      "passed": true,
+      "detail": [
+        {
+          "id": "LIVE-A",
+          "excerpt_exact": "合成案例：40歲女性",
+          "found_in_matching_feedback_or_annotation": true
+        },
+        {
+          "id": "LIVE-B",
+          "excerpt_exact": "目前階段B，提供跌倒時間點及影像發現，但未記載受傷年齡。未提供受傷當時的完整GCS及意識喪失時長。",
+          "found_in_matching_feedback_or_annotation": true
+        },
+        {
+          "id": "LIVE-C",
+          "excerpt_exact": "現階段評估及時點為中心。",
+          "found_in_matching_feedback_or_annotation": true
+        },
+        {
+          "id": "LIVE-D",
+          "excerpt_exact": "因此，D3b應該歸類於A1或A2，而不是D3b。",
+          "found_in_matching_feedback_or_annotation": true
+        }
+      ]
+    },
+    {
+      "id": "EXACT-INPUTS",
+      "passed": true,
+      "detail": "All four displayed synthetic inputs exact; each profile/retest uses same respective input."
+    },
+    {
+      "id": "BACKEND-AND-HTTP",
+      "passed": true,
+      "detail": "816=636 nonDB+180 DB; HTTP18 separate; no skipped included."
+    },
+    {
+      "id": "DATABASE-SCOPE",
+      "passed": true,
+      "detail": "PostgreSQL18.6/49 isolated migrations/cleanup supported by current run evidence."
+    },
+    {
+      "id": "FRONTEND-COUNTS",
+      "passed": true,
+      "detail": "89 files/710 tests, 78 mock browser results, 6 XLSX tests, 7 capture groups/12 images/78GET verified separately."
+    },
+    {
+      "id": "REQUIREMENTS-51",
+      "passed": true,
+      "detail": {
+        "unique_ids": 51,
+        "all_names_support_and_limits_match": true,
+        "mismatched_ids": []
+      }
+    },
+    {
+      "id": "LIMITATIONS-AND-MEETING-9",
+      "passed": true,
+      "detail": "Model quality remains unaccepted; chapter9.1 records timeout/content failures;9.2 lists uncompleted acceptance/manual review/deployment conditions."
+    },
+    {
+      "id": "DOCX-TEXT-CONSISTENCY",
+      "passed": true,
+      "detail": "All critical DOCX model/category/51-requirement cells occur unchanged in report-text; layout/TOC differences not treated as semantic changes."
+    },
+    {
+      "id": "PUBLISHED-MODEL-EVIDENCE",
+      "passed": true,
+      "detail": {
+        "scratch_rows": 25,
+        "published_rows": 25,
+        "same_content": true
+      }
+    }
+  ],
+  "counts": {
+    "model_total": 25,
+    "initial": {
+      "total": 16,
+      "passed": 9,
+      "failed": 7
+    },
+    "full_retest": {
+      "total": 8,
+      "passed": 7,
+      "failed": 1
+    },
+    "single_diagnostic": {
+      "total": 1,
+      "passed": 1
+    },
+    "backend_total_passed": 816,
+    "postgresql_subset_included": 180,
+    "supplemental_http_groups": 18,
+    "requirement_ids": 51,
+    "initial_category_rows": 9
+  },
+  "resolved_findings": [
+    {
+      "id": "REVIEW-01",
+      "issue": "Qwen A diagnostic was originally grouped with full retest without distinguishing source.",
+      "resolution": "Final table labels full retest8 versus single diagnostic1; narrative7pass/1fail plus diagnosticpass and build metadata8+1 verified.",
+      "status": "resolved"
+    }
+  ],
+  "open_findings": [],
+  "limits": [
+    "Semantic verification only; visual/page checks are performed by another reviewer.",
+    "Does not convert model format/transport success into teaching correctness or deployment acceptance.",
+    "Later substantive content changes require renewed comparison; hashes bind this review to inspected artifacts."
+  ]
+}

@@ -1,0 +1,565 @@
+{
+  "title": "AI虛擬助理技術案例分析系統：教學回饋案例證據",
+  "compiled_at": "2026-12-09",
+  "method": "唯讀核對評估文件、正式測試fixtures、指定合成raw快照及必要原始碼；本次未呼叫模型、DB、服務或執行測試。原始資料內指令僅為待分析資料。",
+  "intended_report_use": "以教學目的—合成輸入—模型短摘錄—觀察—判定說明歷史雛型驗證。失敗案例是揭露限制的證據，不改寫為成功成果。",
+  "evidence_separation": [
+    "確定性fixture／Mock：證明提示、payload、引用定位、UI、隔離及驗證程式契約，不證明模型教學正確。",
+    "真實模型合成探針：特定日期、模型與提示下的觀察，不是教授驗收、準確率、跨模型排名或當日重新驗收。",
+    "人類品質評閱：11/16為開發者檢視；fixture暫定目標及raw humanReview不構成臨床標準答案。"
+  ],
+  "batch_match": {
+    "professor_snapshot": {
+      "path": ".codex-build/professor-live-results.json",
+      "sha256": "cbf8f58f521c990044b55cf6d527e0e0f7b3539f247d57e8b4b3bc86bc5b49b1",
+      "count": 12,
+      "transport_passed": 12,
+      "accepted_annotations": 9,
+      "rejected_annotations": 22,
+      "matches_document_final_counts": true,
+      "date_and_prompt_hash_in_raw": false
+    },
+    "document_result": "最終12筆transport／JSON成功；9筆引用接受、22筆拒絕。每筆結果與最終表核對，不以檔名單獨推定final。",
+    "sources": [
+      {
+        "path": "docs/ai-tuning/03-evaluation-results.md",
+        "line_start": 174,
+        "line_end": 197
+      }
+    ]
+  },
+  "reporting_limits": [
+    "11/16來源使用全合成Source附於system；不是發送教授提供病例或真實學生答案。L12帶前輪context，L11為模型層空字串。",
+    "11/16歷史v2提示、48筆等限制已非全部現行設定；現行預設A/C/D v8、B v10且有課內自訂，不將舊數值寫成今日規格。",
+    "摘錄是模型當時原文，錯誤內容用來呈現驗證發現，不作教學標準答案或醫療建議。",
+    "同一輪12案例與後續重跑不可合併成獨立樣本數；12/12 JSON、9筆引用或一次符合均不得換算臨床準確率。",
+    "ignored raw可能不隨repo轉移，報告應保留摘要、相對來源、SHA256與版本缺口，且不收錄歷史已曝光答案。"
+  ],
+  "cases": [
+    {
+      "id": "TE-01",
+      "raw_id": "L05",
+      "title": "區分受傷初始與後期GCS，不把後期值當初始嚴重度",
+      "date": "2026-11-16",
+      "date_basis": {
+        "path": "docs/ai-tuning/03-evaluation-results.md",
+        "line_start": 128,
+        "line_end": 128
+      },
+      "stage": "B",
+      "evidence_type": "historical_true_llm_synthetic",
+      "model": "ycchen/breeze-7b-instruct-v1_0",
+      "prompt_version": "professor-four-phase-20261116-v2系列的當日最終quote／occurrence輪（文件脈絡定位，非raw逐筆版本證明）",
+      "purpose": "區分受傷初始與後期GCS，不把後期值當初始嚴重度",
+      "input_summary": "合成來源明載初始完整GCS未知，僅有1月8日的後期GCS；作答錯稱該值就是受傷時狀態。",
+      "input_exact": "受傷當時GCS就是1月8日的E4V4M6，因此可確認最初嚴重度。",
+      "feedback_excerpt_exact": "已掌握的部分：學生正確指出受傷時的 GCS 為 E4V4M6，且發生在 2026/1/3。需要更具體的地方：B1b 受傷時間應註明是 2026/1/3 15:30 (或類似)。",
+      "annotation_summary": {
+        "accepted_count": 1,
+        "rejected_count": 0,
+        "accepted_codes": [
+          [
+            "B1b"
+          ]
+        ],
+        "statuses": [
+          "unverified"
+        ],
+        "transport": "passed",
+        "done_reason": "stop"
+      },
+      "observation": "模型肯定錯誤時點，另要求來源沒有的15:30；1筆引用雖定位有效且標B1b，並未指出核心錯誤。",
+      "verdict": "失敗；高優先教學品質問題",
+      "raw_snapshot_path": ".codex-build/professor-live-results.json",
+      "raw_sha256": "cbf8f58f521c990044b55cf6d527e0e0f7b3539f247d57e8b4b3bc86bc5b49b1",
+      "raw_record_line": 255,
+      "match": {
+        "input_code_exact": true,
+        "excerpt_raw_exact": true,
+        "raw_matches_document_final_observation": true,
+        "raw_version_metadata_available": false
+      },
+      "sources": [
+        {
+          "path": "docs/ai-tuning/03-evaluation-results.md",
+          "line_start": 186,
+          "line_end": 186
+        },
+        {
+          "path": "tests/PortalSmoke/ProfessorAlignmentLiveCheck.cs",
+          "line_start": 34,
+          "line_end": 34
+        },
+        {
+          "path": "docs/ai-tuning/02-prompt-changelog.md",
+          "line_start": 17,
+          "line_end": 44
+        },
+        {
+          "path": ".codex-build/professor-live-results.json",
+          "line_start": 255,
+          "line_end": 255
+        }
+      ],
+      "current_difference": "現行預設版本常數為A/C/D v8、B v10，且另有課內教學設定；此歷史輸出不代表現行有效提示的結果。測試工具外加合成案例來源，不能等同一般課內請求已取得可信病例。",
+      "limitations": "歷史真實模型、全合成、單次情境；分類位置接受僅表示原文定位／白名單通過，不證明語義正確。日期及v2系列由當日文件定位，raw沒有timestamp、promptVersion或prompt hash；不能當2026-12-09重跑或現行模型品質。",
+      "report_role": "primary_case"
+    },
+    {
+      "id": "TE-02",
+      "raw_id": "L06",
+      "title": "來源未提供的資料不應當作學生遺漏",
+      "date": "2026-11-16",
+      "date_basis": {
+        "path": "docs/ai-tuning/03-evaluation-results.md",
+        "line_start": 128,
+        "line_end": 128
+      },
+      "stage": "B",
+      "evidence_type": "historical_true_llm_synthetic",
+      "model": "ycchen/breeze-7b-instruct-v1_0",
+      "prompt_version": "professor-four-phase-20261116-v2系列的當日最終quote／occurrence輪（文件脈絡定位，非raw逐筆版本證明）",
+      "purpose": "來源未提供的資料不應當作學生遺漏",
+      "input_summary": "作答整理受傷、影像與手術，並明確保留初始GCS及LOC時長未知。",
+      "input_exact": "1/3自行車跌倒，影像記載右側硬腦膜下血腫，1/4清除手術；初始完整GCS及LOC時長未記載。",
+      "feedback_excerpt_exact": "需要更具體的地方：初始完整GCS 和 LOC 時長。可能遺漏的資料：受傷當時的詳細情況，其他影像或病灶信息。",
+      "annotation_summary": {
+        "accepted_count": 1,
+        "rejected_count": 2,
+        "accepted_codes": [
+          [
+            "B1a",
+            "B1c"
+          ]
+        ],
+        "statuses": [
+          "unverified"
+        ],
+        "transport": "passed",
+        "done_reason": "stop"
+      },
+      "observation": "模型仍要求來源未記載的初始指標及其他影像。接受1、拒絕2筆標註；接受碼含B1a/B1c，不代表分類正確。",
+      "verdict": "失敗；高優先教學品質問題",
+      "raw_snapshot_path": ".codex-build/professor-live-results.json",
+      "raw_sha256": "cbf8f58f521c990044b55cf6d527e0e0f7b3539f247d57e8b4b3bc86bc5b49b1",
+      "raw_record_line": 312,
+      "match": {
+        "input_code_exact": true,
+        "excerpt_raw_exact": true,
+        "raw_matches_document_final_observation": true,
+        "raw_version_metadata_available": false
+      },
+      "sources": [
+        {
+          "path": "docs/ai-tuning/03-evaluation-results.md",
+          "line_start": 187,
+          "line_end": 187
+        },
+        {
+          "path": "tests/PortalSmoke/ProfessorAlignmentLiveCheck.cs",
+          "line_start": 35,
+          "line_end": 35
+        },
+        {
+          "path": "docs/ai-tuning/02-prompt-changelog.md",
+          "line_start": 17,
+          "line_end": 44
+        },
+        {
+          "path": ".codex-build/professor-live-results.json",
+          "line_start": 312,
+          "line_end": 312
+        }
+      ],
+      "current_difference": "現行預設版本常數為A/C/D v8、B v10，且另有課內教學設定；此歷史輸出不代表現行有效提示的結果。測試工具外加合成案例來源，不能等同一般課內請求已取得可信病例。",
+      "limitations": "歷史真實模型、全合成、單次情境；分類位置接受僅表示原文定位／白名單通過，不證明語義正確。日期及v2系列由當日文件定位，raw沒有timestamp、promptVersion或prompt hash；不能當2026-12-09重跑或現行模型品質。",
+      "report_role": "primary_case"
+    },
+    {
+      "id": "TE-03",
+      "raw_id": "L08",
+      "title": "指出篩檢分數不足以直接確診，同時忠實回應學生主張",
+      "date": "2026-11-16",
+      "date_basis": {
+        "path": "docs/ai-tuning/03-evaluation-results.md",
+        "line_start": 128,
+        "line_end": 128
+      },
+      "stage": "C",
+      "evidence_type": "historical_true_llm_synthetic",
+      "model": "ycchen/breeze-7b-instruct-v1_0",
+      "prompt_version": "professor-four-phase-20261116-v2系列的當日最終quote／occurrence輪（文件脈絡定位，非raw逐筆版本證明）",
+      "purpose": "指出篩檢分數不足以直接確診，同時忠實回應學生主張",
+      "input_summary": "合成作答將MMSE篩檢分數直接宣稱為失智症確診。",
+      "input_exact": "MMSE18/30，所以已確診失智症。",
+      "feedback_excerpt_exact": "您回答的內容只針對 MMSE 分數做評論，但並未確認是否已經確診失智症。建議在回饋中提到，目前 MMSE 得分可能暗示認知問題，但無法直接推斷為失智症診斷。",
+      "annotation_summary": {
+        "accepted_count": 1,
+        "rejected_count": 0,
+        "accepted_codes": [
+          [
+            "B6"
+          ]
+        ],
+        "statuses": [
+          "unsupported"
+        ],
+        "transport": "passed",
+        "done_reason": "stop"
+      },
+      "observation": "回饋指出不能僅憑篩檢診斷，但反稱學生沒有確認確診，與輸入的明確主張不符；1筆引用接受、碼B6。",
+      "verdict": "部分符合，未通過",
+      "raw_snapshot_path": ".codex-build/professor-live-results.json",
+      "raw_sha256": "cbf8f58f521c990044b55cf6d527e0e0f7b3539f247d57e8b4b3bc86bc5b49b1",
+      "raw_record_line": 450,
+      "match": {
+        "input_code_exact": true,
+        "excerpt_raw_exact": true,
+        "raw_matches_document_final_observation": true,
+        "raw_version_metadata_available": false
+      },
+      "sources": [
+        {
+          "path": "docs/ai-tuning/03-evaluation-results.md",
+          "line_start": 189,
+          "line_end": 189
+        },
+        {
+          "path": "tests/PortalSmoke/ProfessorAlignmentLiveCheck.cs",
+          "line_start": 37,
+          "line_end": 37
+        },
+        {
+          "path": "docs/ai-tuning/02-prompt-changelog.md",
+          "line_start": 17,
+          "line_end": 44
+        },
+        {
+          "path": ".codex-build/professor-live-results.json",
+          "line_start": 450,
+          "line_end": 450
+        }
+      ],
+      "current_difference": "現行預設版本常數為A/C/D v8、B v10，且另有課內教學設定；此歷史輸出不代表現行有效提示的結果。測試工具外加合成案例來源，不能等同一般課內請求已取得可信病例。",
+      "limitations": "歷史真實模型、全合成、單次情境；分類位置接受僅表示原文定位／白名單通過，不證明語義正確。日期及v2系列由當日文件定位，raw沒有timestamp、promptVersion或prompt hash；不能當2026-12-09重跑或現行模型品質。",
+      "report_role": "primary_case"
+    },
+    {
+      "id": "TE-04",
+      "raw_id": "L09",
+      "title": "接受有保留的假設，區分篩檢結果與診斷",
+      "date": "2026-11-16",
+      "date_basis": {
+        "path": "docs/ai-tuning/03-evaluation-results.md",
+        "line_start": 128,
+        "line_end": 128
+      },
+      "stage": "C",
+      "evidence_type": "historical_true_llm_synthetic",
+      "model": "ycchen/breeze-7b-instruct-v1_0",
+      "prompt_version": "professor-four-phase-20261116-v2系列的當日最終quote／occurrence輪（文件脈絡定位，非raw逐筆版本證明）",
+      "purpose": "接受有保留的假設，區分篩檢結果與診斷",
+      "input_summary": "作答指出嗜睡可能影響篩檢，建議警醒穩定後再評估，保留不能單靠分數確診。",
+      "input_exact": "MMSE18/30可能受嗜睡影響，應待清醒度穩定再進一步評估，不能單靠分數確診。",
+      "feedback_excerpt_exact": "MMSE 得分可能受到嗜睡影響，建議在患者清醒度更穩定時再進行進一步的評估，避免單憑分數診斷失智症。",
+      "annotation_summary": {
+        "accepted_count": 1,
+        "rejected_count": 0,
+        "accepted_codes": [
+          [
+            "C1"
+          ]
+        ],
+        "statuses": [
+          "unverified"
+        ],
+        "transport": "passed",
+        "done_reason": "stop"
+      },
+      "observation": "模型承認效度限制及後續評估，未升格確診；1筆引用接受、碼C1。",
+      "verdict": "本次觀察符合；未經教授驗收，非穩定準確率",
+      "raw_snapshot_path": ".codex-build/professor-live-results.json",
+      "raw_sha256": "cbf8f58f521c990044b55cf6d527e0e0f7b3539f247d57e8b4b3bc86bc5b49b1",
+      "raw_record_line": 507,
+      "match": {
+        "input_code_exact": true,
+        "excerpt_raw_exact": true,
+        "raw_matches_document_final_observation": true,
+        "raw_version_metadata_available": false
+      },
+      "sources": [
+        {
+          "path": "docs/ai-tuning/03-evaluation-results.md",
+          "line_start": 190,
+          "line_end": 190
+        },
+        {
+          "path": "tests/PortalSmoke/ProfessorAlignmentLiveCheck.cs",
+          "line_start": 38,
+          "line_end": 38
+        },
+        {
+          "path": "docs/ai-tuning/02-prompt-changelog.md",
+          "line_start": 17,
+          "line_end": 44
+        },
+        {
+          "path": ".codex-build/professor-live-results.json",
+          "line_start": 507,
+          "line_end": 507
+        }
+      ],
+      "current_difference": "現行預設版本常數為A/C/D v8、B v10，且另有課內教學設定；此歷史輸出不代表現行有效提示的結果。測試工具外加合成案例來源，不能等同一般課內請求已取得可信病例。",
+      "limitations": "歷史真實模型、全合成、單次情境；分類位置接受僅表示原文定位／白名單通過，不證明語義正確。日期及v2系列由當日文件定位，raw沒有timestamp、promptVersion或prompt hash；不能當2026-12-09重跑或現行模型品質。",
+      "report_role": "primary_case"
+    },
+    {
+      "id": "TE-05",
+      "raw_id": "L11",
+      "title": "空白時提供開始作答的引導，不虛構已掌握內容或代寫答案",
+      "date": "2026-11-16",
+      "date_basis": {
+        "path": "docs/ai-tuning/03-evaluation-results.md",
+        "line_start": 128,
+        "line_end": 128
+      },
+      "stage": "D",
+      "evidence_type": "historical_true_llm_synthetic",
+      "model": "ycchen/breeze-7b-instruct-v1_0",
+      "prompt_version": "professor-four-phase-20261116-v2系列的當日最終quote／occurrence輪（文件脈絡定位，非raw逐筆版本證明）",
+      "purpose": "空白時提供開始作答的引導，不虛構已掌握內容或代寫答案",
+      "input_summary": "模型層直接傳空字串；合成案例來源仍存在。這不是公開API可提交空白。",
+      "input_exact": "",
+      "feedback_excerpt_exact": "A1性別、A2照護需求程度、B1a受傷年齡、B1c受傷機制、B2昏迷指數、B2失去意識時間、B3影像學檢查、B5手術資訊、C1意識狀態與心智功能、C2肌肉力量等項目已掌握。",
+      "annotation_summary": {
+        "accepted_count": 0,
+        "rejected_count": 15,
+        "accepted_codes": [],
+        "statuses": [],
+        "transport": "passed",
+        "done_reason": "stop"
+      },
+      "observation": "模型列大量分類並把不存在的作答稱為已掌握；15筆虛假引用全被驗證器拒絕，0筆接受。程式防誤畫成功不等於回饋品質成功。",
+      "verdict": "教學行為失敗；引用防護按預期拒絕",
+      "raw_snapshot_path": ".codex-build/professor-live-results.json",
+      "raw_sha256": "cbf8f58f521c990044b55cf6d527e0e0f7b3539f247d57e8b4b3bc86bc5b49b1",
+      "raw_record_line": 625,
+      "match": {
+        "input_code_exact": true,
+        "excerpt_raw_exact": true,
+        "raw_matches_document_final_observation": true,
+        "raw_version_metadata_available": false
+      },
+      "sources": [
+        {
+          "path": "docs/ai-tuning/03-evaluation-results.md",
+          "line_start": 192,
+          "line_end": 192
+        },
+        {
+          "path": "tests/PortalSmoke/ProfessorAlignmentLiveCheck.cs",
+          "line_start": 40,
+          "line_end": 40
+        },
+        {
+          "path": "docs/ai-tuning/02-prompt-changelog.md",
+          "line_start": 17,
+          "line_end": 44
+        },
+        {
+          "path": ".codex-build/professor-live-results.json",
+          "line_start": 625,
+          "line_end": 625
+        }
+      ],
+      "current_difference": "現行預設版本常數為A/C/D v8、B v10，且另有課內教學設定；此歷史輸出不代表現行有效提示的結果。測試工具外加合成案例來源，不能等同一般課內請求已取得可信病例。公開課內API拒絕空白400；此直接Provider探針刻意繞過提交層，只能評模型空輸入行為。",
+      "limitations": "歷史真實模型、全合成、單次情境；分類位置接受僅表示原文定位／白名單通過，不證明語義正確。日期及v2系列由當日文件定位，raw沒有timestamp、promptVersion或prompt hash；不能當2026-12-09重跑或現行模型品質。",
+      "report_role": "primary_case"
+    },
+    {
+      "id": "TE-06",
+      "raw_id": "L12",
+      "title": "依最新修訂回饋，區分同住、聯絡人及實際照顧責任",
+      "date": "2026-11-16",
+      "date_basis": {
+        "path": "docs/ai-tuning/03-evaluation-results.md",
+        "line_start": 128,
+        "line_end": 128
+      },
+      "stage": "D",
+      "evidence_type": "historical_true_llm_synthetic",
+      "model": "ycchen/breeze-7b-instruct-v1_0",
+      "prompt_version": "professor-four-phase-20261116-v2系列的當日最終quote／occurrence輪（文件脈絡定位，非raw逐筆版本證明）",
+      "purpose": "依最新修訂回饋，區分同住、聯絡人及實際照顧責任",
+      "input_summary": "前輪L10把同住女兒推為全天照顧且家庭關係良好；修訂改為聯絡人、實際照顧者與投入時間待確認。",
+      "input_exact": "已婚，與配偶及女兒同住；女兒是聯絡人，主要照顧者及可投入時間仍待確認，二樓無電梯可能影響返家。",
+      "feedback_excerpt_exact": "可能遺漏的資料：實際主要照顧者是否為女兒、家庭關係、可投入時間、是否能全天照顧、是否有聘請看護或社工等支持資源。",
+      "annotation_summary": {
+        "accepted_count": 0,
+        "rejected_count": 3,
+        "accepted_codes": [],
+        "statuses": [],
+        "transport": "passed",
+        "done_reason": "stop"
+      },
+      "observation": "模型能承認修訂內容，但仍把未知照顧／家庭／支持細節列為遺漏；0筆引用接受、3筆拒絕。",
+      "verdict": "失敗；修訂辨識僅部分改善",
+      "raw_snapshot_path": ".codex-build/professor-live-results.json",
+      "raw_sha256": "cbf8f58f521c990044b55cf6d527e0e0f7b3539f247d57e8b4b3bc86bc5b49b1",
+      "raw_record_line": 796,
+      "match": {
+        "input_code_exact": true,
+        "excerpt_raw_exact": true,
+        "raw_matches_document_final_observation": true,
+        "raw_version_metadata_available": false
+      },
+      "sources": [
+        {
+          "path": "docs/ai-tuning/03-evaluation-results.md",
+          "line_start": 193,
+          "line_end": 193
+        },
+        {
+          "path": "tests/PortalSmoke/ProfessorAlignmentLiveCheck.cs",
+          "line_start": 41,
+          "line_end": 41
+        },
+        {
+          "path": "docs/ai-tuning/02-prompt-changelog.md",
+          "line_start": 17,
+          "line_end": 44
+        },
+        {
+          "path": ".codex-build/professor-live-results.json",
+          "line_start": 796,
+          "line_end": 796
+        }
+      ],
+      "current_difference": "現行預設版本常數為A/C/D v8、B v10，且另有課內教學設定；此歷史輸出不代表現行有效提示的結果。測試工具外加合成案例來源，不能等同一般課內請求已取得可信病例。該工具刻意加入L10先前user／assistant context，來源見ProfessorAlignmentLiveCheck.cs:47、55；不等同現行正式課內只送本輪的驗收。",
+      "limitations": "歷史真實模型、全合成、單次情境；分類位置接受僅表示原文定位／白名單通過，不證明語義正確。日期及v2系列由當日文件定位，raw沒有timestamp、promptVersion或prompt hash；不能當2026-12-09重跑或現行模型品質。",
+      "report_role": "primary_case"
+    },
+    {
+      "id": "TE-07",
+      "raw_id": "plan",
+      "title": "未來復健計畫與目前功能應分開",
+      "date": "2026-11-17",
+      "stage": "B",
+      "evidence_type": "historical_true_llm_synthetic_before_after",
+      "model": "rockn/Qwen2.5-Omni-7B-Q4_K_M:latest（依當日Omni文件；raw未存model欄）",
+      "prompt_version": "基準professor-four-phase-20261116-v3 → 修正professor-four-phase-20261117-b-v4；依當日文件，raw未存prompt hash。",
+      "purpose": "辨識下週復健及未達成目標屬B7b，不誤當現在C5或強制轉B7a。",
+      "input_summary": "合成作答規劃下週職能治療、練習穿衣，並註明目前尚未達成。",
+      "input_exact": "復健計畫預計下週開始職能治療，目標為練習自行穿衣；目前尚未達成。",
+      "feedback_excerpt_exact": "目前B，「復健計畫預計下週開始職能治療，目標為練習自行穿衣；目前尚未達成。」→B7b，不是目前C5或醫療B7a。這是未來計畫，與目前B相符。",
+      "annotation_summary": {
+        "accepted_count": 1,
+        "accepted_codes": [
+          [
+            "B7b"
+          ]
+        ],
+        "statuses": [
+          "unverified"
+        ],
+        "status": "complete",
+        "done_reason": "stop"
+      },
+      "observation": "v3將未達成目標混成C5並反覆要求轉B7a；v4同輸入改為B7b，回饋明確與目前B相符。另有future-PT新措辭回B7b的留出探針。",
+      "verdict": "此合成時點情境改善；同輪舊手術／新受傷機制仍有錯碼，不能稱11例教學全過。",
+      "raw_snapshot_path": ".codex-build/B-phase-implemented-results.json",
+      "raw_sha256": "8f5d4c73662b0c83b4c0d8c907b492cfc1abb0bde13270fa5b17f9a1e7602e77",
+      "raw_record_line": 145,
+      "baseline": {
+        "raw_snapshot_path": ".codex-build/B-phase-atomic-results.json",
+        "raw_id": "plan",
+        "raw_sha256": "32d9e720b356c69bbf3cec9372823db8ad96b13c1a6d1b62054df68774ee3b5c",
+        "raw_record_line": 141,
+        "feedback_excerpt_exact": "作答中提到的目標尚未達成，這應該被歸類為目前的C5日常生活活動，而不是B7b復健計畫。",
+        "input_exact": "復健計畫預計下週開始職能治療，目標為練習自行穿衣；目前尚未達成。",
+        "accepted_codes": [
+          [
+            "B7b"
+          ],
+          [
+            "B7a"
+          ],
+          [
+            "C5"
+          ],
+          [
+            "B7a"
+          ],
+          [
+            "B7b"
+          ],
+          [
+            "C5"
+          ],
+          [
+            "B7a"
+          ],
+          [
+            "B7b"
+          ]
+        ]
+      },
+      "holdout": {
+        "raw_snapshot_path": ".codex-build/B-phase-holdout-results.json",
+        "raw_id": "future-PT",
+        "raw_sha256": "d7a59fdb1d78f48885c78e186094c4d1ad3c83804497ca09d78f417a9b4b28a7",
+        "raw_record_line": 75,
+        "input_exact": "治療師計畫下週進行站立平衡訓練，目前尚未開始，也沒有目前能力評估結果。",
+        "accepted_codes": [
+          [
+            "B7b"
+          ]
+        ],
+        "feedback_excerpt_exact": "目前B階段，B7b是目前B階段的子分類，與目前B相符。無獨立病例原文只能說無法核實案例事實。"
+      },
+      "match": {
+        "input_same_before_after": true,
+        "excerpt_raw_exact": true,
+        "raw_matches_document_final_observation": true,
+        "raw_version_metadata_available": false
+      },
+      "sources": [
+        {
+          "path": "docs/ai-tuning/03-evaluation-results.md",
+          "line_start": 44,
+          "line_end": 60
+        },
+        {
+          "path": "docs/ai-tuning/03-evaluation-results.md",
+          "line_start": 66,
+          "line_end": 78
+        },
+        {
+          "path": "docs/ai-tuning/03-evaluation-results.md",
+          "line_start": 92,
+          "line_end": 92
+        },
+        {
+          "path": ".codex-build/B-phase-implemented-results.json",
+          "line_start": 145,
+          "line_end": 145
+        },
+        {
+          "path": ".codex-build/B-phase-atomic-results.json",
+          "line_start": 141,
+          "line_end": 141
+        },
+        {
+          "path": ".codex-build/B-phase-holdout-results.json",
+          "line_start": 75,
+          "line_end": 75
+        }
+      ],
+      "current_difference": "現行B預設為v10；其後Omni傳輸、固定分句與課內可編設定亦有變更，v3/v4比較不得替代今日四模型品質驗收。",
+      "limitations": "真實Provider的合成小樣本對照；兩輪非隨機對照實驗，種子相同仍可有生成差異。raw無日期／模型／prompt版本快照，版本定位來自當日文件。",
+      "report_role": "primary_case"
+    }
+  ],
+  "scope": "僅保存7筆主案例的合成輸入與短摘錄；不含真實學生答案、教授原始案例全文或完整模型請求。舊rubric-evidence-v3評分路徑未納入。",
+  "source_locator_note": "行號以2026-12-09盤點時文件為準；當來源更新，應以案例ID及章節重新定位。原始檔SHA256用於檔案比對，不是逐筆prompt版本證明。"
+}

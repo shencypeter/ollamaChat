@@ -1,0 +1,98 @@
+[
+  {
+    "id": "LIVE-A",
+    "profile": "qwen",
+    "model": "qwen3:8b",
+    "stage": "Premorbid",
+    "input": "合成案例：40歲女性，病前為行政人員，日常生活及家務可獨立完成，每週散步三次。",
+    "started": "2026-12-09T09:30:16.6088263+00:00",
+    "finished": "2026-12-09T09:32:12.5613445+00:00",
+    "promptVersion": "professor-four-phase-20261120-v8",
+    "promptSha256": "0682bceb491f0a3df5cbab18d00a8783c2385ac6760e27261cc8f3967db5ad0c",
+    "ruleVersion": 0,
+    "definitionVersion": "category-definitions-20261201-v1",
+    "result": "passed",
+    "feedback": "目前作答階段為A（病前功能），已記載年齡、性別、職業及日常生活能力，符合A1a、A1b、A1d、A2a的分類。建議補充教育程度、疾病史、利手、慣用語言及家族史等人口學資料（A1c、A1e、A1f、A1g、A1h），以完整病前功能評估。此外，提及「每週散步三次」符合A3健康行為，但建議明確運動類型、強度及持續時間。未提及家事性活動（IADLs）如購物、財務管理等，建議補充以更完整評估病前功能。",
+    "annotations": [
+      {
+        "annotationId": "ann-1",
+        "start": 0,
+        "end": 10,
+        "text": "合成案例：40歲女性",
+        "codes": [
+          "A1a",
+          "A1b",
+          "A1d",
+          "A1e",
+          "A2a"
+        ],
+        "explanation": "已記載年齡、性別、職業、日常生活能力，符合A階段病前功能描述，但未提及教育程度、疾病史等其他人口學資料。",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-2",
+        "start": 0,
+        "end": 10,
+        "text": "合成案例：40歲女性",
+        "codes": [
+          "A1c",
+          "A1f",
+          "A1g",
+          "A1h"
+        ],
+        "explanation": "未提及教育程度、利手、慣用語言及家族史等人口學資料，建議補充以完整病前功能評估。",
+        "status": "unverified"
+      },
+      {
+        "annotationId": "ann-3",
+        "start": 0,
+        "end": 10,
+        "text": "合成案例：40歲女性",
+        "codes": [
+          "A2b"
+        ],
+        "explanation": "未提及家事性活動（IADLs）如購物、財務管理等，建議補充以更完整評估病前功能。",
+        "status": "unverified"
+      }
+    ],
+    "acceptedAnnotations": 3,
+    "proposedAnnotations": 5,
+    "rejectedAnnotations": 2,
+    "codes": [
+      "A1a",
+      "A1b",
+      "A1c",
+      "A1d",
+      "A1e",
+      "A1f",
+      "A1g",
+      "A1h",
+      "A2a",
+      "A2b"
+    ],
+    "metrics": {
+      "totalDurationNanoseconds": 115814034000,
+      "loadDurationNanoseconds": 33996157600,
+      "promptEvalDurationNanoseconds": 5972359000,
+      "evalDurationNanoseconds": 75807898000,
+      "promptTokens": 3917,
+      "cachedPromptTokens": 0,
+      "responseTokens": 625,
+      "tokensPerSecond": 8.24,
+      "roundTripMilliseconds": 115865,
+      "doneReason": "stop",
+      "availableFields": [
+        "roundTripMilliseconds",
+        "totalDurationNanoseconds",
+        "loadDurationNanoseconds",
+        "promptEvalDurationNanoseconds",
+        "evalDurationNanoseconds",
+        "promptTokens",
+        "cachedPromptTokens",
+        "responseTokens",
+        "tokensPerSecond"
+      ]
+    },
+    "scope": "Current production prompt composition and provider; synthetic input only; no HTTP application endpoint or database persistence; no teacher quality approval."
+  }
+]
