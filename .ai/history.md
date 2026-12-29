@@ -1,3 +1,11 @@
+## 2026-12-29 Visual Studio設定頁獨立解析修正（現行）
+
+使用者回報publish config仍不工作。盤點本機.pubxml.user的_PublishTargetUrl與VS實際Output，發現先前profile中的MSBuildProjectDirectory／TargetFramework變數在VS獨立解析時分別指向Properties/PublishProfiles及空值，導致目的地變成Properties/PublishProfiles/bin/Release/publish；完整專案MSBuild測試會成功，因此先前驗證沒有涵蓋這項差異。
+
+FolderProfile的PublishUrl與PublishDir改為相同的固定相對路徑bin/Release/net8.0/publish，升級框架時兩者須一起維護。本機忽略的.user快取同步修正，原檔保存於ignored.codex-build；不改來源Portal或其他profile設定。PublishPipeline.Tests新增獨立評估profile的測試，先紅確認錯目錄，再完整通過原Portal-only／環境優先／缺值與壞JSON拒絕等情境。
+
+已重跑VS18 MSBuild發佈，且使用computer-use直接選取AI_TeachingAssistant的Visual Studio Publish頁按Publish；介面11:59顯示成功，Output明確Connecting to正確bin/Release/net8.0/publish，.user快取與目的地一致。成品DLL／Vue入口與資源位元、CSMU品牌及Portal-only設定相符，來源連線值不輸出。未操作另一個LeaveSystem視窗、未啟站或變更DB／LLM，既有Vite bundle警告保留。README與三份.ai同步更新；本輪未commit／push。
+
 ## 2026-12-29 恢復中山醫學大學識別並整合主分支
 
 使用者澄清通用「AI虛擬助理技術案例分析系統」名稱只供採購文件，現行產品恢復中山醫學大學／CSMU e-Learning。已核對main原識別，恢復共用branding常數、HTML／路由標題、登入機構名與csmu信箱範例、Razor頁面、學習歷程／成績Excel作者與平台欄位；保留共用品牌引用及新增手機登入檢查。採購Word、截圖、合成驗證證據與文件檔名原樣保留，README及目前技術文件明確區分文件用途，不回溯改寫舊決策。
